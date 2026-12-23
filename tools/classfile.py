@@ -145,6 +145,14 @@ class ClassFile:
                 b.take(4)
                 a.names += [self.cp[b.u(2)], self.cp[b.u(2)]]
                 b.take(2)
+        elif kind == b'StackMap':
+            def types():
+                out = []
+                for _ in range(b.u(2)):
+                    t = b.u(1)
+                    out.append((t, self.cp[b.u(2)] if t == 7 else b.u(2) if t == 8 else None))
+                return out
+            a.frames = [(b.u(2), types(), types()) for _ in range(b.u(2))]
         return a
 
     @staticmethod
@@ -190,6 +198,14 @@ class ClassFile:
                 body = u2(len(a.classes)) + b''.join(map(ref, a.classes))
             elif kind == b'ConstantValue':
                 body = ref(a.value)
+            elif kind == b'StackMap':
+                body = u2(len(a.frames))
+                for pc, *rows in a.frames:
+                    body += u2(pc)
+                    for row in rows:
+                        body += u2(len(row))
+                        for t, x in row:
+                            body += bytes([t]) + (ref(x) if t == 7 else u2(x) if t == 8 else b'')
             else:
                 raise NotImplementedError('cannot write attribute %r' % kind)
             return ref(a.name) + struct.pack('>I', len(body)) + body

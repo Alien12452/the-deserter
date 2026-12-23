@@ -14,31 +14,63 @@ original jar and writes `build/deserted.jar`. It fails if a rebuilt class differ
   `sha256sum -c /path/to/orig/SHA256SUMS` in its directory.
 - Classes that are not decompiled yet are also copied, so the jar stays complete.
 
+## Setup
+
+Put these files in `toolchain/`. They are not in the repository; `make` checks
+them against `toolchain/SHA256SUMS`.
+
+| File | From |
+|---|---|
+| `tools.jar` | JDK 1.4.2, `lib/tools.jar`: <https://archive.org/details/jdk1.4.2> |
+| `cldcapi11.jar`, `midpapi20.jar`, `mmapi.jar` | Sun Java Wireless Toolkit 2.5.2_01, `lib/`: <https://archive.org/details/sun_java_wireless_toolkit-2.5.2_01-linuxi486.bin> |
+
+Both are third-party uploads, not downloads from Oracle. The compiler is plain
+Java and runs on a current JVM.
+
 ## The original toolchain
 
-Inferred from the constant pools of the shipped classes:
+Inferred from the shipped classes:
 
 | Step | Evidence |
 |---|---|
-| `javac -g`, 1.3 or 1.4 with `-target 1.1` | Version 45.3. Inherited methods are referenced through the class that declares them. `b.class` only fits if the debug strings of `-g` were present. |
+| `javac -g -target 1.1` | JDK 1.4.2 reproduces the bytecode exactly; other 1.3/1.4 releases have not been tried. `b.class` only fits if the debug strings of `-g` were present. |
 | RetroGuard | Class names sit in string slots freed by the old field names, which is its "reuse the first blank entry" rule. |
 | ProGuard before 3.x, `-overloadaggressively` | Fields share a name and differ only by type. New entries are appended unsorted; the 3.1 source sorts the pool. |
-| `preverify` | `StackMap` is the last string in the pool. |
+| `preverify` | Adds the `StackMap` attributes, with its constants last in the pool. |
 
-The exact versions are unknown. `tools/postprocess.py` reimplements the effect of
-these steps from the published RetroGuard 1.1 and ProGuard 2.1 sources; the
-original tools are not run.
+`tools/postprocess.py` reimplements the effect of the last three steps, from the
+published RetroGuard 1.1 and ProGuard 2.1 sources and from the shipped classes.
+The original versions of those tools are not run, and their exact versions are
+unknown. `tools/stackmap.py` was checked by removing the `StackMap` data from all
+four shipped classes and regenerating it: every file came back identical.
 
 ## Mappings
 
 `mappings/*.map` gives each class and member its source name, its name after
-RetroGuard and its final name. The middle name usually disappears, but it
-affects the order of the constant pool. Several choices can fit, so these names
-are not evidence of what the original build used.
+RetroGuard and its final name. A final name of `-` means ProGuard removed the
+member as unused.
+
+The middle name usually disappears, but it affects the order of the constant
+pool. Several choices can fit, so these names are not evidence of what the
+original build used.
+
+## Reading the constant pool
+
+When the bytecode matches but the pool does not, the order says something about
+the original source:
+
+- **A constant appears before any code that uses it.** A removed method used it
+  first. Such methods are reconstructed in `src/` and marked with a comment; their
+  bodies are guesses that touch the right members in the right order.
+- **A string sits among the methods' names and descriptors.** It is a real original
+  name that is also used elsewhere. This is how `setImage` in `AnimatedSprite` is known.
+- **Everything is shifted by a few slots.** Each distinct field, parameter and local
+  variable name takes a slot, so the number of different names matters. This is why
+  the parameter of `allocateImages` shares its name with a field.
+
+All other names in `src/` are ours.
 
 ## Not done yet
 
-- `StackMap` generation. The tool stops with an error on any method with branches.
-- A period compiler. A modern `javac` is enough for `b.class`, but it compiles
-  string concatenation with `StringBuilder` where this game uses `StringBuffer`,
-  among other differences. See the `JAVAC` variable in the `Makefile`.
+- `c.class` (the main game) and `z.class` (the MIDlet). `stubs/` has placeholders
+  with the members that finished classes call.

@@ -1,0 +1,5 @@
+# The MIDlet keeps its name through both passes; the manifest refers to it.
+# Only the members used by the classes decompiled so far.
+class   z                 -                                      z       z
+method  resourceName      (ILjava/lang/String;)Ljava/lang/String;  a     a
+method  openResource      (I)Ljava/io/InputStream;               c       a

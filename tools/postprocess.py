@@ -11,8 +11,11 @@ import argparse
 import pathlib
 import re
 
-from classfile import (BRANCH_OPS, CLASS, METHOD, NAT, REFS, STRING, UTF8, ClassFile, Entry,
-                       instructions)
+from classfile import CLASS, NAT, REFS, STRING, UTF8, ClassFile, Entry
+from stackmap import Hierarchy, add_stackmaps
+
+
+REMOVED = b'-'  # final name of members that ProGuard dropped as unused
 
 
 class Names:
@@ -194,7 +197,15 @@ def drop_unused(cf):
 
 
 def proguard(cf, names):
-    """Rename again, appending any string or name-and-type that does not exist yet."""
+    """Remove unused members, then rename again, appending any string or
+    name-and-type that does not exist yet."""
+    owner = cf.this.v[0].v[0]
+
+    def kept(m):
+        return names.member(owner, m.name.v[0], m.desc.v[0]) != REMOVED
+
+    cf.fields = list(filter(kept, cf.fields))
+    cf.methods = list(filter(kept, cf.methods))
     drop_unused(cf)
 
     def string(s):
@@ -219,7 +230,6 @@ def proguard(cf, names):
             owner, name, desc = e.v[0].v[0].v[0], e.v[1].v[0].v[0], e.v[1].v[1].v[0]
             if (owner, name, desc) in names.members:
                 renamed[id(e)] = names.members[owner, name, desc]
-    owner = cf.this.v[0].v[0]
     for m in cf.fields + cf.methods:
         desc = m.desc.v[0]
         m.name = string(names.member(owner, m.name.v[0], desc))
@@ -235,34 +245,31 @@ def proguard(cf, names):
     drop_unused(cf)
 
 
-def preverify(cf):
-    """The real tool adds StackMap attributes; straight-line code needs none."""
-    for m in cf.methods:
-        for a in m.attrs:
-            if a.name.v[0] == b'Code' and (
-                    a.handlers or any(op in BRANCH_OPS - {169} for _, op, _ in instructions(a.code))):
-                raise NotImplementedError(
-                    '%s.%s has branches: StackMap generation is not implemented yet'
-                    % (cf.this.v[0].v[0].decode(), m.name.v[0].decode()))
-
-
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument('classes', type=pathlib.Path, help='directory of javac output')
     ap.add_argument('maps', type=pathlib.Path, help='directory of .map files')
     ap.add_argument('out', type=pathlib.Path)
+    ap.add_argument('--lib', nargs='+', required=True, help='API jars, for the class hierarchy')
+    ap.add_argument('--stubs', type=pathlib.Path, help='placeholders for classes not decompiled yet')
     args = ap.parse_args()
     first, second, owners = load_maps(sorted(args.maps.glob('*.map')))
     args.out.mkdir(parents=True, exist_ok=True)
-    for path in sorted(args.classes.glob('*.class')):
+    hierarchy, built = Hierarchy(args.lib), []
+    stubs = sorted(args.stubs.glob('*.class')) if args.stubs else []
+    for path in stubs + sorted(args.classes.glob('*.class')):
         if path.stem not in owners:
             raise SystemExit('no mapping for class %s' % path.stem)
         cf = ClassFile(path.read_bytes())
         javac_layout(cf)
         retroguard(cf, first)
         proguard(cf, second)
-        preverify(cf)
-        (args.out / (owners[path.stem] + '.class')).write_bytes(cf.write())
+        hierarchy.add(cf)
+        if path not in stubs:
+            built.append((args.out / (owners[path.stem] + '.class'), cf))
+    for path, cf in built:
+        add_stackmaps(cf, hierarchy)
+        path.write_bytes(cf.write())
 
 
 if __name__ == '__main__':
