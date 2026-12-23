@@ -15,6 +15,7 @@ import javax.microedition.lcdui.Displayable;
 import javax.microedition.lcdui.Form;
 import javax.microedition.lcdui.List;
 import javax.microedition.lcdui.TextBox;
+import javax.microedition.lcdui.TextField;
 import javax.microedition.midlet.MIDlet;
 import javax.microedition.rms.RecordEnumeration;
 import javax.microedition.rms.RecordStore;
@@ -23,38 +24,64 @@ import javax.microedition.rms.RecordStoreException;
 /**
  * The application: lifecycle, localized strings, high scores, saved settings
  * and access to the resource archive.
+ *
+ * startApp creates the GameScreen, which then runs the game and comes back here for
+ * texts, resources and saving.
+ *
+ * As in GameScreen, some code is odd because it has to compile to the original bytes.
+ * Constants.java has the names for the numbers used here.
  */
 public class DeserterMidlet extends MIDlet implements CommandListener {
+    /** Nothing uses this. */
     public String unusedText = null;
+
+    // High scores, best first
     public String playerName;
     static final int MAX_SCORES = 5;
     public int scoreCount;
     public String[] scoreNames;
     public int[] scoreValues;
+
+    // Names of the record stores
     private String scoreStore;
     private String settingsStore;
+
     protected Display display;
+    /** The last attempt to save something failed. */
     boolean saveFailed;
     protected Command quitCommand;
     private Hashtable settings = new Hashtable();
+    /** All texts by number; see Text. */
     protected String[] strings = new String[0];
+
+    // The current settings; GameScreen.setOption changes these
     public boolean soundOn;
     public boolean vibrationOn;
     public boolean backlightOn;
     public boolean musicOn;
+
+    // The resource archive; openResource and loadResource set the size and type
     static String archiveName;
     static int resourceSize;
     static int resourceType;
+    /** The archive without its header, or null if it could not be loaded. */
     static byte[] archive;
+    /** Set when the class is loaded, but nothing uses it. */
     static long startTime;
+
+    // The box for the name of the player
     public Command saveCommand;
+    /** Never created in this version. */
     public Command okCommand;
     public Command cancelCommand;
     TextBox nameBox;
-    /** 0 while the name box is open, then 1 = OK, 2 = save, 3 = cancel. */
+    /** One of NameBox; askName waits for it to change. */
     private int nameBoxResult;
+
     GameScreen screen;
+    /** Ask whether to play sound before the game starts. */
     boolean askForSound;
+    /** The question, with the answers on and off. */
     private List soundList;
     private boolean soundAnswered = true;
 
@@ -66,6 +93,8 @@ public class DeserterMidlet extends MIDlet implements CommandListener {
     public DeserterMidlet() {
     }
 
+    // ---- High scores ----
+
     public void clearScores() {
         playerName = "";
         scoreNames = new String[MAX_SCORES];
@@ -73,6 +102,7 @@ public class DeserterMidlet extends MIDlet implements CommandListener {
         scoreCount = 0;
     }
 
+    /** The place of a new score, from 0; it goes below equal ones. */
     int findRank(int score) {
         int i = 0;
         while (i < scoreCount && score <= scoreValues[i]) {
@@ -81,13 +111,15 @@ public class DeserterMidlet extends MIDlet implements CommandListener {
         return i;
     }
 
+    /** Enter a score if it is good enough; returns the state to go to. */
     public int submitScore(int score) {
         if (findRank(score) < MAX_SCORES) {
             enterScore(score);
         }
-        return 3;
+        return GameScreen.STATE_SCORES;
     }
 
+    /** Ask for the name and save the score. False if the player cancelled. */
     public boolean enterScore(int score) {
         if (!askName(null)) {
             return false;
@@ -102,12 +134,13 @@ public class DeserterMidlet extends MIDlet implements CommandListener {
     }
 
     public String limitName(String name) {
-        if (name.length() > 12) {
-            name = name.substring(0, 12);
+        if (name.length() > Limit.NAME_MAX) {
+            name = name.substring(0, Limit.NAME_MAX);
         }
         return name;
     }
 
+    /** Add a score and move the lower ones down. False if it is too low. */
     public boolean insertScore(int score, String name) {
         int rank = findRank(score);
         if (rank == MAX_SCORES) {
@@ -125,6 +158,7 @@ public class DeserterMidlet extends MIDlet implements CommandListener {
         return true;
     }
 
+    /** The reverse of packScores. */
     public void readScores(DataInputStream in) {
         try {
             if (in != null) {
@@ -140,6 +174,7 @@ public class DeserterMidlet extends MIDlet implements CommandListener {
         }
     }
 
+    /** The scores as they are saved: a count, names and scores, then the last name entered. */
     public byte[] packScores() {
         try {
             ByteArrayOutputStream bytes = new ByteArrayOutputStream();
@@ -156,11 +191,18 @@ public class DeserterMidlet extends MIDlet implements CommandListener {
         }
     }
 
+    // ---- Texts ----
+
+    /** File name of a resource that is not in the archive, such as /_C0.mid. */
     public static final String resourceName(int id, String extension) {
         return "/_" + Integer.toHexString(id).toUpperCase() + "." + extension;
     }
 
-    /** Load the string table, using the first language that the locale starts with. */
+    /**
+     * Load the texts. The file starts with a count of languages, then the name of each
+     * and where its texts are. This picks the first language that the locale starts
+     * with, or else the last one. Its texts follow a count and the highest id.
+     */
     public void readStrings(String file, String locale) throws IOException {
         DataInputStream in = new DataInputStream(getClass().getResourceAsStream(file));
         int languages = in.readInt();
@@ -171,6 +213,7 @@ public class DeserterMidlet extends MIDlet implements CommandListener {
         do {
             language = in.readUTF();
             offset = in.readInt();
+            // How much has been read: the offset, and the string with its length
             position += 4 + language.length() + 2;
             i++;
         } while (i < languages && !locale.startsWith(language));
@@ -189,6 +232,7 @@ public class DeserterMidlet extends MIDlet implements CommandListener {
         }
     }
 
+    /** Try the full locale, then only its language, then the file without a locale. */
     void loadStrings() {
         String localeName;
         if ((localeName = System.getProperty("microedition.locale")) == null) {
@@ -220,6 +264,7 @@ public class DeserterMidlet extends MIDlet implements CommandListener {
         return strings[id];
     }
 
+    /** Load texts, resources and saved data. */
     public void init() {
         loadStrings();
         scoreStore = "RSHS7";
@@ -230,6 +275,9 @@ public class DeserterMidlet extends MIDlet implements CommandListener {
         }
     }
 
+    // ---- Settings and saved data ----
+
+    /** Change a setting, or remove it if the value is null. */
     public void putSetting(String key, String value, boolean save) {
         if (value == null) {
             settings.remove(key);
@@ -257,9 +305,10 @@ public class DeserterMidlet extends MIDlet implements CommandListener {
         return new String(loadResource(id)).trim().getBytes();
     }
 
+    /** The first record of a store, or null. */
     public byte[] loadRecord(String name) {
-        if (name.length() > 32) {
-            name = name.substring(0, 32);
+        if (name.length() > Limit.RECORD_NAME) {
+            name = name.substring(0, Limit.RECORD_NAME);
         }
         try {
             RecordStore store = null;
@@ -304,9 +353,10 @@ public class DeserterMidlet extends MIDlet implements CommandListener {
         saveRecord(scoreStore, data);
     }
 
+    /** Replace the record of a store. The old one is deleted last, so it is not lost if this fails. */
     public void saveRecord(String name, byte[] data) {
-        if (name.length() > 32) {
-            name = name.substring(0, 32);
+        if (name.length() > Limit.RECORD_NAME) {
+            name = name.substring(0, Limit.RECORD_NAME);
         }
         RecordStore store = null;
         try {
@@ -334,6 +384,7 @@ public class DeserterMidlet extends MIDlet implements CommandListener {
         }
     }
 
+    /** A count, then all names and values. */
     public void saveSettings() {
         try {
             ByteArrayOutputStream bytes = new ByteArrayOutputStream();
@@ -352,12 +403,14 @@ public class DeserterMidlet extends MIDlet implements CommandListener {
         }
     }
 
+    // ---- Checks at the start ----
+
     /**
      * True once a time-limited copy has run out. String 98 holds the limit in
      * days; without it the game never expires.
      */
     protected boolean isExpired() {
-        String limit = getString(98);
+        String limit = getString(Text.TIME_LIMIT);
         if (limit == null) {
             return false;
         }
@@ -367,6 +420,7 @@ public class DeserterMidlet extends MIDlet implements CommandListener {
         } catch (Exception e) {
             return true;
         }
+        // This store has the time of the last start, and the total time since the first
         String name = "TS";
         long now = System.currentTimeMillis();
         long last = now;
@@ -389,6 +443,7 @@ public class DeserterMidlet extends MIDlet implements CommandListener {
         } catch (Exception e) {
         }
         saveRecord(name, bytes.toByteArray());
+        // Also expired if the clock was set back
         return last > now || elapsed > 24L * 60 * 60 * 1000 * days;
     }
 
@@ -397,14 +452,14 @@ public class DeserterMidlet extends MIDlet implements CommandListener {
         display = Display.getDisplay(this);
         String error = null;
         if (isExpired()) {
-            error = getString(99);
+            error = getString(Text.EXPIRED);
         } else if (saveFailed) {
-            error = getString(26);
+            error = getString(Text.NO_MEMORY);
         }
-        quitCommand = new Command(getString(9), Command.CANCEL, 10);
+        quitCommand = new Command(getString(Text.QUIT), Command.CANCEL, 10);
         if (error != null) {
             if (!(display.getCurrent() instanceof Form)) {
-                Form form = new Form(getString(14));
+                Form form = new Form(getString(Text.ERROR));
                 form.append(error);
                 form.setCommandListener(this);
                 form.addCommand(quitCommand);
@@ -415,6 +470,9 @@ public class DeserterMidlet extends MIDlet implements CommandListener {
         return true;
     }
 
+    // ---- Resources ----
+
+    /** Read a whole file of unknown length. */
     public static byte[] readFile(String name) {
         try {
             DataInputStream in = new DataInputStream(name.getClass().getResourceAsStream(name));
@@ -455,10 +513,12 @@ public class DeserterMidlet extends MIDlet implements CommandListener {
         }
     }
 
+    /** Type of the last resource. From 3 on they are sounds, but all are 0 in this version. */
     public int getResourceType() {
         return resourceType;
     }
 
+    /** Load the whole archive into memory, if there is enough of it. */
     public static void openArchive(String name) {
         closeArchive();
         archiveName = name;
@@ -471,8 +531,9 @@ public class DeserterMidlet extends MIDlet implements CommandListener {
     }
 
     /**
-     * Open a resource. The archive starts with an entry count, then 10 bytes per
-     * entry: id, type, offset and size.
+     * Open a resource. The archive starts with a count of entries in one byte. Each
+     * entry has an id and a type of one byte, then an offset and a size of four. The
+     * offsets count from the end of the last entry.
      */
     public static InputStream openResource(int id) {
         try {
@@ -481,7 +542,7 @@ public class DeserterMidlet extends MIDlet implements CommandListener {
                 in = new DataInputStream(new ByteArrayInputStream(archive));
             } else {
                 in = new DataInputStream(archiveName.getClass().getResourceAsStream(archiveName));
-                in.skip(4);
+                in.skip(Archive.HEADER);
             }
             int count = in.read() & 0xFF;
             int entryId;
@@ -499,7 +560,8 @@ public class DeserterMidlet extends MIDlet implements CommandListener {
             if (id != entryId) {
                 return null;
             }
-            in.skip((count - i) * 10 + offset);
+            // Skip the other entries
+            in.skip((count - i) * Archive.ENTRY + offset);
             resourceSize = size;
             resourceType = type;
             return in;
@@ -508,6 +570,7 @@ public class DeserterMidlet extends MIDlet implements CommandListener {
         }
     }
 
+    /** Read a resource, or return null. This does the same as openResource, but straight from memory. */
     public static synchronized byte[] loadResource(int id) {
         try {
             if (archive != null) {
@@ -519,6 +582,7 @@ public class DeserterMidlet extends MIDlet implements CommandListener {
                 int i = 0;
                 int position = 1;
                 do {
+                    // The fields are read byte by byte, the highest first
                     entryId = archive[position] & 0xFF;
                     type = archive[position + 1] & 0xFF;
                     offset = (archive[position + 2] & 0xFF) << 24 | (archive[position + 3] & 0xFF) << 16
@@ -526,14 +590,14 @@ public class DeserterMidlet extends MIDlet implements CommandListener {
                     size = (archive[position + 6] & 0xFF) << 24 | (archive[position + 7] & 0xFF) << 16
                             | (archive[position + 8] & 0xFF) << 8 | archive[position + 9] & 0xFF;
                     i++;
-                    position += 10;
+                    position += Archive.ENTRY;
                 } while (i < count && id != entryId);
                 if (id != entryId) {
                     return null;
                 }
                 resourceType = type;
                 byte[] data = new byte[size];
-                position += (count - i) * 10 + offset;
+                position += (count - i) * Archive.ENTRY + offset;
                 System.arraycopy(archive, position, data, 0, size);
                 return data;
             }
@@ -547,11 +611,13 @@ public class DeserterMidlet extends MIDlet implements CommandListener {
         }
     }
 
+    // ---- Name of the player ----
+
     protected void createNameBox() {
-        nameBox = new TextBox(getString(18), playerName, 12, 0);
-        saveCommand = new Command(getString(21), Command.OK, 0);
+        nameBox = new TextBox(getString(Text.ENTER_NAME), playerName, Limit.NAME_MAX, TextField.ANY);
+        saveCommand = new Command(getString(Text.SAVE), Command.OK, 0);
         nameBox.addCommand(saveCommand);
-        cancelCommand = new Command(getString(22), Command.BACK, 0);
+        cancelCommand = new Command(getString(Text.CANCEL), Command.BACK, 0);
         nameBox.addCommand(cancelCommand);
         nameBox.setCommandListener(this);
         clearScores();
@@ -559,7 +625,7 @@ public class DeserterMidlet extends MIDlet implements CommandListener {
 
     /** Ask for the player's name and wait; false if it was cancelled. */
     public boolean askName(Alert alert) {
-        nameBoxResult = 0;
+        nameBoxResult = NameBox.OPEN;
         nameBox.setString(playerName != null ? playerName : "");
         Display display = Display.getDisplay(this);
         if (alert != null) {
@@ -568,27 +634,28 @@ public class DeserterMidlet extends MIDlet implements CommandListener {
             show(nameBox);
         }
         try {
-            while (nameBoxResult == 0) {
+            while (nameBoxResult == NameBox.OPEN) {
                 Thread.sleep(250);
             }
         } catch (Exception e) {
             return false;
         }
-        return nameBoxResult < 3;
+        return nameBoxResult < NameBox.CANCEL;
     }
 
+    /** Handle the commands of the name box and the error form. */
     public void processCommand(Command command, Displayable displayable) {
         if (command == okCommand || command == saveCommand) {
             playerName = limitName(nameBox.getString());
-            if (playerName.length() < 3) {
-                show(new Alert(getString(1), getString(23), null, null));
+            if (playerName.length() < Limit.NAME_MIN) {
+                show(new Alert(getString(Text.HIGHSCORES), getString(Text.NAME_TOO_SHORT), null, null));
             } else if (command == saveCommand) {
-                nameBoxResult = 2;
+                nameBoxResult = NameBox.SAVE;
             } else {
-                nameBoxResult = 1;
+                nameBoxResult = NameBox.OK;
             }
         } else if (command == cancelCommand) {
-            nameBoxResult = 3;
+            nameBoxResult = NameBox.CANCEL;
         } else if (command == quitCommand) {
             try {
                 destroyApp(true);
@@ -600,6 +667,9 @@ public class DeserterMidlet extends MIDlet implements CommandListener {
         }
     }
 
+    // ---- Start, pause and end ----
+
+    /** Called by the phone to start the game, and again to resume it after a pause. */
     public void startApp() {
         if (screen != null) {
             screen.showNotify();
@@ -623,9 +693,11 @@ public class DeserterMidlet extends MIDlet implements CommandListener {
         }
     }
 
+    /** Ask whether to play sound, unless it is off already. commandAction gets the answer. */
     private void askForSound() {
         if (musicOn || soundOn) {
-            soundList = new List(getString(3), List.IMPLICIT, new String[] {getString(7), getString(8)}, null);
+            soundList = new List(getString(Text.SOUND_EFFECTS), List.IMPLICIT,
+                    new String[] {getString(Text.ON), getString(Text.OFF)}, null);
             soundList.setCommandListener(this);
             soundAnswered = false;
             display.setCurrent(soundList);
@@ -641,6 +713,7 @@ public class DeserterMidlet extends MIDlet implements CommandListener {
             boolean on = soundList.isSelected(0);
             soundList = null;
             if (!on) {
+                // The first two settings are sound and music; see GameScreen.createSettings
                 boolean[] flags = screen.getSettings();
                 int i = 0;
                 flags[i++] = false;
@@ -660,6 +733,7 @@ public class DeserterMidlet extends MIDlet implements CommandListener {
 
     public void destroyApp(boolean unconditional) {
         screen.stop();
+        // This saves the settings
         screen.set();
         notifyDestroyed();
     }

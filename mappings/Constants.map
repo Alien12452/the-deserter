@@ -17,3 +17,7 @@ class   Icon         -  -  -
 class   Limit        -  -  -
 class   Layout       -  -  -
 class   Color        -  -  -
+class   NameBox      -  -  -
+class   Archive      -  -  -
+class   ImageInfo    -  -  -
+class   Scale        -  -  -

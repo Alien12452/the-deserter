@@ -169,16 +169,28 @@ interface Text {
     int MUSIC = 4;
     int VIBRATION = 5;
     int BACKLIGHT = 6;
+    int ON = 7;
+    int OFF = 8;
     int QUIT = 9;
     int ABOUT = 10;
     int BACK = 12;
     int CONTINUE = 13;
+    int ERROR = 14;
+    int ENTER_NAME = 18;
     int OPTIONS = 19;
+    int SAVE = 21;
+    int CANCEL = 22;
+    int NAME_TOO_SHORT = 23;
+    int NO_MEMORY = 26;
     int START = 31;
     int OK = 35;
     int NEW_GAME = 40;
     int ARE_YOU_SURE = 41;
     int CREDITS = 42;
+    /** Days until the game expires; missing from sr.ini, so it never does. */
+    int TIME_LIMIT = 98;
+    /** Also missing. */
+    int EXPIRED = 99;
     int HELP_TEXT = 200;
     // More of the help text; missing from sr.ini
     int HELP_TEXT2 = 199;
@@ -242,6 +254,11 @@ interface Limit {
     /** Entries in each menu except the inventory. */
     int MENU_ITEMS = 15;
     int INVENTORY = 20;
+    /** Characters in a player's name. */
+    int NAME_MIN = 3;
+    int NAME_MAX = 12;
+    /** Characters in the name of a record store, as MIDP allows. */
+    int RECORD_NAME = 32;
 }
 
 /** Positions and sizes on the screen, in pixels. */
@@ -277,4 +294,32 @@ interface Color {
     int MENU = 0x352525;
     int SELECTED = 0x206020;
     int DISABLED = 0x606060;
+}
+
+/** Values of DeserterMidlet.nameBoxResult. */
+interface NameBox {
+    int OPEN = 0;
+    int OK = 1;
+    int SAVE = 2;
+    int CANCEL = 3;
+}
+
+/** Layout of res.raw; see DeserterMidlet.openResource. */
+interface Archive {
+    /** The length of the rest of the file. */
+    int HEADER = 4;
+    int ENTRY = 10;
+}
+
+/** What AnimatedSprite.load reads for each image, three numbers in a row. */
+interface ImageInfo {
+    int ID = 0;
+    int FRAME_WIDTH = 1;
+    int FRAME_HEIGHT = 2;
+    int SIZE = 3;
+}
+
+/** Values of AnimatedSprite.scale, which is 8.8 fixed point. */
+interface Scale {
+    int FULL = 256;
 }

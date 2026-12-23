@@ -9,46 +9,66 @@ import javax.microedition.lcdui.game.Sprite;
 /**
  * A sprite with timed animation sequences. Its frames come either from separate
  * Image strips or from raw palettized pixels stored in the sprite file itself.
+ *
+ * A sprite has several sequences, and each one is a list of steps. A step says which
+ * image and frame to show, where, for how long, and whether it is mirrored. advance
+ * moves on to the next step in time.
+ *
+ * As in GameScreen, some code is odd because it has to compile to the original bytes.
  */
 public class AnimatedSprite extends Sprite {
+    /** The only type of sprite file that load accepts. */
     static final int FILE_TYPE = 4096;
 
+    // What to draw, taken from the current step
     int frame;
+
+    // Frames; one entry per image, or per frame with raw pixels
     int[] frameWidths;
     int[] frameHeights;
     /** Frames in each image; named like an array in GameScreen, see there. */
     int[] numbers;
+    /** Added to the position of the sprite. */
     int offsetX;
     int offsetY;
     Image[] images;
+    /** Used by all frames if sharedPalette is set. */
     public int[] palette;
     public int[] originalPalette;
+    /** One for each frame otherwise. */
     public int[][] palettes;
     public byte[][] pixels;
-    /** 8.8 fixed point; 256 is full size. */
-    int scale = 256;
+    /** 8.8 fixed point; nothing changes it in this version. */
+    int scale = Scale.FULL;
     boolean flipX;
     boolean flipY;
     /** True if frames are raw pixels instead of Images. */
     boolean rawPixels;
     public boolean sharedPalette;
-    /** Per palette: true if it has at most 16 colours and pixels are packed two per byte. */
+    /** For each palette: it has at most 16 colours, so there are two pixels per byte. */
     public boolean[] packed;
     int collisionX;
     int collisionY;
     int collisionWidth;
     int collisionHeight;
+
+    // Sequences; the first index is the sequence, the second the step
     boolean[] looping = new boolean[0];
     boolean[][] stepFlipX;
     boolean[][] stepFlipY;
     byte[][] stepImage;
+    /** In milliseconds. */
     short[][] stepDuration;
     short[][] stepOffsetX;
     short[][] stepOffsetY;
     short[][] stepFrame;
+
     int sequence;
     int step;
+    /** Milliseconds since the step began. */
     int elapsed;
+
+    // ---- Images ----
 
     void init() {
     }
@@ -85,6 +105,7 @@ public class AnimatedSprite extends Sprite {
         numbers = new int[images];
     }
 
+    /** Set one of the images. The name is original; Sprite has a method with the same one. */
     protected void setImage(int index, Image image, int frameWidth, int frameCount, int frameHeight) {
         super.setImage(image, frameWidth, frameHeight);
         images[index] = image;
@@ -100,6 +121,9 @@ public class AnimatedSprite extends Sprite {
         }
     }
 
+    // ---- Drawing ----
+
+    /** Draw the current frame at an offset, usually the corner of the scene. */
     public synchronized void draw(GameScreen screen, Graphics g, int x, int y) {
         if (!isVisible()) {
             return;
@@ -111,10 +135,10 @@ public class AnimatedSprite extends Sprite {
         x += getX() + offsetX;
         y += getY() + offsetY;
         if (rawPixels) {
-            int w = frameWidths[frame];
-            int h = frameHeights[frame];
-            int scaledWidth = w * scale >> 8;
-            int scaledHeight = h * scale >> 8;
+            int fullWidth = frameWidths[frame];
+            int fullHeight = frameHeights[frame];
+            int scaledWidth = fullWidth * scale >> 8;
+            int scaledHeight = fullHeight * scale >> 8;
             int left = x;
             int top = y;
             int right = x + scaledWidth;
@@ -136,16 +160,18 @@ public class AnimatedSprite extends Sprite {
             if (left >= right || top >= bottom) {
                 return;
             }
-            if (scale == 256) {
-                screen.drawPacked(g, pixels[frame], packed[sharedPalette ? 0 : frame], w, h,
+            if (scale == Scale.FULL) {
+                // Raw frames each have their own pixels, but may share the first palette
+                screen.drawPacked(g, pixels[frame], packed[sharedPalette ? 0 : frame], fullWidth, fullHeight,
                         sharedPalette ? palette : palettes[frame], x, y, flipX, flipY,
                         left, top, right, bottom);
             } else {
-                screen.drawPackedScaled(g, pixels[frame], packed[sharedPalette ? 0 : frame], w, h,
+                screen.drawPackedScaled(g, pixels[frame], packed[sharedPalette ? 0 : frame], fullWidth, fullHeight,
                         sharedPalette ? palette : palettes[frame], x, y, scaledWidth, scaledHeight, flipX, flipY,
                         left, top, right, bottom);
             }
         } else {
+            // Sprite draws at its own position, so move it for a moment
             int oldX = getX();
             int oldY = getY();
             setPosition(x, y);
@@ -154,6 +180,7 @@ public class AnimatedSprite extends Sprite {
         }
     }
 
+    /** Change the image and keep the position. */
     void selectImage(int index) {
         if (!rawPixels) {
             int x = getX();
@@ -168,10 +195,12 @@ public class AnimatedSprite extends Sprite {
         offsetY = y;
     }
 
+    /** Mirror the sprite. An Image can only be mirrored one way, and x goes first. */
     void setFlip(boolean x, boolean y) {
         flipX = x;
         flipY = y;
         if (!rawPixels) {
+            // setTransform can move the sprite
             int oldX = getX();
             int oldY = getY();
             if (x) {
@@ -185,7 +214,9 @@ public class AnimatedSprite extends Sprite {
         }
     }
 
-    /** Expand 4-bit-per-channel colours to 8 bits per channel. */
+    // ---- Raw pixels ----
+
+    /** Turn colours with 4 bits each for alpha, red, green and blue into ones with 8 bits. */
     int[] convertPalette(int[] out, short[] raw) {
         if (raw == null) {
             return null;
@@ -193,10 +224,11 @@ public class AnimatedSprite extends Sprite {
         if (out == null) {
             out = new int[raw.length];
         }
-        int c;
+        int color;
         for (int i = 0; i < raw.length; i++) {
-            c = raw[i];
-            out[i] = (c & 0xF000) << 16 | (c & 0xF000) << 12 | (c & 0xF00) << 12 | (c & 0xF0) << 8 | (c & 0xF) << 4;
+            color = raw[i];
+            out[i] = (color & 0xF000) << 16 | (color & 0xF000) << 12
+                    | (color & 0xF00) << 12 | (color & 0xF0) << 8 | (color & 0xF) << 4;
         }
         return out;
     }
@@ -206,18 +238,23 @@ public class AnimatedSprite extends Sprite {
         palette = convertPalette(palette, raw);
     }
 
-    void setRawPixels(boolean x) throws IOException {
-        rawPixels = x;
+    void setRawPixels(boolean on) throws IOException {
+        rawPixels = on;
     }
 
-    void setSharedPalette(boolean x) {
-        sharedPalette = x;
+    void setSharedPalette(boolean on) {
+        sharedPalette = on;
     }
 
+    /**
+     * Read the palettes and pixels of all frames. With 16 colours or fewer, colour n is also
+     * stored at n * 16. That way the upper half of a byte is an index as it is, which saves a
+     * shift for every pixel in GameScreen.drawPacked. A count of 0 means 256 colours.
+     */
     void readPixels(DataInputStream in) throws IOException {
         int colors;
-        int w;
-        int h;
+        int fullWidth;
+        int fullHeight;
         int count;
         int sharedColors = 0;
         short[] raw;
@@ -250,8 +287,8 @@ public class AnimatedSprite extends Sprite {
         frameWidths = new int[count];
         frameHeights = new int[count];
         for (int i = 0; i < count; i++) {
-            w = frameWidths[i] = in.readByte() & 0xFF;
-            h = frameHeights[i] = in.readByte() & 0xFF;
+            fullWidth = frameWidths[i] = in.readByte() & 0xFF;
+            fullHeight = frameHeights[i] = in.readByte() & 0xFF;
             if (!sharedPalette) {
                 colors = in.readByte() & 0xFF;
                 if (colors == 0) {
@@ -274,14 +311,15 @@ public class AnimatedSprite extends Sprite {
                 colors = sharedColors;
             }
             if (colors <= 16) {
-                pixels[i] = new byte[(w + 1) / 2 * h];
+                pixels[i] = new byte[(fullWidth + 1) / 2 * fullHeight];
             } else {
-                pixels[i] = new byte[w * h];
+                pixels[i] = new byte[fullWidth * fullHeight];
             }
             in.readFully(pixels[i]);
         }
     }
 
+    /** Sprite has no way to ask for the rectangle, so keep a copy. */
     public void defineCollisionRectangle(int x, int y, int width, int height) {
         super.defineCollisionRectangle(x, y, width, height);
         collisionX = x;
@@ -289,6 +327,8 @@ public class AnimatedSprite extends Sprite {
         collisionWidth = width;
         collisionHeight = height;
     }
+
+    // ---- Creating and loading ----
 
     AnimatedSprite() {
         super(Image.createImage(1, 1));
@@ -315,6 +355,10 @@ public class AnimatedSprite extends Sprite {
         advance(0);
     }
 
+    /**
+     * Load a sprite from its own file or from the archive. The file has a version, the type,
+     * two flags, the images or the pixels, and then the sequences with their steps.
+     */
     public static AnimatedSprite load(GameScreen screen, int id) throws IOException {
         AnimatedSprite sprite = null;
         InputStream stream = "".getClass().getResourceAsStream(DeserterMidlet.resourceName(id, "sex"));
@@ -322,6 +366,7 @@ public class AnimatedSprite extends Sprite {
             stream = DeserterMidlet.openResource(id);
         }
         DataInputStream in = new DataInputStream(stream);
+        // Read but not checked
         int version = in.readInt();
         sprite = new AnimatedSprite();
         int imageCount = 0;
@@ -337,12 +382,12 @@ public class AnimatedSprite extends Sprite {
             sprite.setSharedPalette(in.readBoolean());
             if (!rawPixels) {
                 imageCount = count = in.readByte() & 0xFF;
-                imageInfo = new int[3 * imageCount];
+                imageInfo = new int[ImageInfo.SIZE * imageCount];
                 sprite.allocateImages(count);
                 for (int i = 0; i < count; i++) {
-                    imageInfo[i * 3 + 0] = in.readByte() & 0xFF;
-                    imageInfo[i * 3 + 1] = in.readByte() & 0xFF;
-                    imageInfo[i * 3 + 2] = in.readByte() & 0xFF;
+                    imageInfo[i * ImageInfo.SIZE + ImageInfo.ID] = in.readByte() & 0xFF;
+                    imageInfo[i * ImageInfo.SIZE + ImageInfo.FRAME_WIDTH] = in.readByte() & 0xFF;
+                    imageInfo[i * ImageInfo.SIZE + ImageInfo.FRAME_HEIGHT] = in.readByte() & 0xFF;
                 }
             } else {
                 sprite.readPixels(in);
@@ -368,9 +413,11 @@ public class AnimatedSprite extends Sprite {
             System.gc();
             if (!rawPixels) {
                 for (int i = 0; i < imageCount; i++) {
-                    image = screen.loadImage(imageInfo[i * 3 + 0]);
-                    width = imageInfo[i * 3 + 1];
-                    sprite.setImage(i, image, width, image.getWidth() / width, imageInfo[i * 3 + 2]);
+                    image = screen.loadImage(imageInfo[i * ImageInfo.SIZE + ImageInfo.ID]);
+                    width = imageInfo[i * ImageInfo.SIZE + ImageInfo.FRAME_WIDTH];
+                    // The frames are side by side
+                    sprite.setImage(i, image, width, image.getWidth() / width,
+                            imageInfo[i * ImageInfo.SIZE + ImageInfo.FRAME_HEIGHT]);
                 }
             }
             if (count > 0) {
@@ -401,6 +448,8 @@ public class AnimatedSprite extends Sprite {
         stepFlipY[index] = new boolean[count];
     }
 
+    // ---- Animation ----
+
     /** Advance the animation by the given time and apply the step it lands on. */
     public synchronized void advance(long time) {
         if (stepImage == null) {
@@ -413,6 +462,7 @@ public class AnimatedSprite extends Sprite {
                 if (looping[sequence]) {
                     step %= stepFrame[sequence].length;
                 } else {
+                    // Stay on the last step
                     step--;
                 }
             }
@@ -423,6 +473,7 @@ public class AnimatedSprite extends Sprite {
         setFlip(stepFlipX[sequence][step], stepFlipY[sequence][step]);
     }
 
+    /** Start a sequence from its first step. */
     public synchronized void setSequence(int index) {
         sequence = index;
         step = elapsed = 0;
@@ -440,10 +491,12 @@ public class AnimatedSprite extends Sprite {
         super.paint(g);
     }
 
+    /** Steps in the current sequence. */
     public int getStepCount() {
         return stepFrame[sequence].length;
     }
 
+    /** The last step was reached; never true for a sequence that repeats. */
     public boolean isFinished() {
         return !looping[sequence] && step == stepFrame[sequence].length - 1;
     }

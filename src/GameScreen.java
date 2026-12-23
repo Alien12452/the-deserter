@@ -25,9 +25,9 @@ import javax.microedition.media.control.VolumeControl;
  * The game itself: loading screen, menus, sound, saved game, the script
  * interpreter that drives the story, and the in-game display and controls.
  *
- * The state (STATE_*) says which screen is up: the loading screen, a menu or the game. While it is STATE_GAME, the mode (MODE_*) says what the
- * game is waiting for. gameThread calls update and then refresh for every frame, and
- * key presses arrive in handleAction.
+ * The state (STATE_*) says which screen is up: the loading screen, a menu or the game.
+ * While it is STATE_GAME, the mode (MODE_*) says what the game is waiting for. gameThread
+ * calls update and then refresh for every frame, and key presses arrive in handleAction.
  *
  * The story is in the scripts. Choosing an entry of a menu triggers an event such as
  * "on_look", and interpret runs the part of the current script for that event.
