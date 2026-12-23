@@ -615,7 +615,7 @@ public class DeserterMidlet extends MIDlet implements CommandListener {
         if (!checkStart()) {
             return;
         }
-        screen.prepare();
+        screen.loadSettings();
         if (askForSound) {
             askForSound();
         } else {

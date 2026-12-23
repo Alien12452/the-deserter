@@ -24,6 +24,17 @@ import javax.microedition.media.control.VolumeControl;
 /**
  * The game itself: loading screen, menus, sound, saved game, the script
  * interpreter that drives the story, and the in-game display and controls.
+ *
+ * The state (STATE_*) says which screen is up: the loading screen, a menu or the game. While it is STATE_GAME, the mode (MODE_*) says what the
+ * game is waiting for. gameThread calls update and then refresh for every frame, and
+ * key presses arrive in handleAction.
+ *
+ * The story is in the scripts. Choosing an entry of a menu triggers an event such as
+ * "on_look", and interpret runs the part of the current script for that event.
+ *
+ * The code has to compile to the original bytes, so some of it is odd on purpose. See
+ * docs/pipeline.md before changing names of fields, parameters or local variables.
+ * Constants.java has the names for the numbers used here.
  */
 public class GameScreen extends GameCanvas implements PlayerListener, Runnable, CommandListener {
     public DeserterMidlet midlet;
@@ -43,8 +54,9 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
     static final int TRANSPARENT = 0;
 
     private static final int[] KEY_FLAGS = {
-        1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048, 4096, 8192, 16384, 32768, 65536,
-        131072, 262144, 524288, 1048576, 2097152, 4194304, 8388608, 16777216
+        1, 1 << 1, 1 << 2, 1 << 3, 1 << 4, 1 << 5, 1 << 6, 1 << 7, 1 << 8, 1 << 9,
+        1 << 10, 1 << 11, 1 << 12, 1 << 13, 1 << 14, 1 << 15, 1 << 16, 1 << 17, 1 << 18, 1 << 19,
+        1 << 20, 1 << 21, 1 << 22, 1 << 23, 1 << 24
     };
 
     // Loading screen and game loop
@@ -90,13 +102,14 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         KEY_STAR, KEY_POUND, 0, -12, 0, 0, -3, -4, -1, -2, -5, -5, KEY_STAR, KEY_NUM0, KEY_POUND
     };
     private int[] numberActions = {
-        0x800000, 0x50000, 0x40000, 0x60000, 0x10000, 0x100000, 0x20000, 0x90000, 0x80000, 0xA0000,
-        0x400000, 0x1000000
+        Button.NUM0_2, Button.UP | Button.LEFT, Button.UP, Button.UP | Button.RIGHT,
+        Button.LEFT, Button.SELECT, Button.RIGHT, Button.DOWN | Button.LEFT,
+        Button.DOWN, Button.DOWN | Button.RIGHT, Button.STAR2, Button.POUND2
     };
     Command backCommand;
     Command startCommand;
 
-    // Settings; the options are indices into settings, or -1
+    // Settings. The options are indices into settings, or -1 if there is no such option
     protected int soundOption = -1;
     protected int musicOption = -1;
     protected int vibrationOption = -1;
@@ -105,14 +118,18 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
     boolean[] settings;
     // Unused and removed from the shipped class.
     Vector cheatNames;
+    /** The last keys, four bits each, to compare with cheats. */
     private int typedDigits;
+    /** Cheat codes; there are none in this version. */
     private int[] cheats;
     private int cheatCount;
     long elapsedTime;
     long lastTime;
     boolean visible;
+    /** Bits from Button. */
     protected long heldKeys;
     protected long pressedKeys;
+    /** The state when the game was hidden, or -1. */
     int hiddenState;
 
     // Sound
@@ -179,8 +196,11 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
     public StringBuffer[] takeItems;
     public StringBuffer[] talkItems;
     public StringBuffer[][] inventory;
+    /** What to do if a script has nothing for the event; see Reaction. */
     public byte reaction;
+    /** 1 if a long text waits to be shown. */
     public byte textPending;
+    /** The sprite that the script waits for, or -1. */
     public byte awaitedSprite = -1;
     /** Whose inventory is in use. */
     public byte character;
@@ -188,16 +208,20 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
     static final int TEXT_LINES = 9;
     public int scriptPosition = 0;
     public int variableCount;
+    /** The highlighted entry of the open menu. */
     public int selection;
+    /** The current menu; see Menu. */
     public int menu;
     public int itemCount;
     public int roomCount;
     public int objectCount;
+    /** Position of a script, and which file it is in; see loadScript. */
     public int scriptOffset;
     public int eventCount;
     public int backgroundId;
     public int timerIndex;
     public Image backgroundImage;
+    /** The entries of the open menu. */
     public StringBuffer[] items;
     public boolean itemsChanged;
     public boolean messagePending;
@@ -209,6 +233,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
     public int widestItem;
     public boolean[] spritePaused;
     public AnimatedSprite[] sprites;
+    /** Index into sprites for the numbers that scripts use. */
     public byte[] spriteIndex;
     public byte[] spriteSequence;
     public String[] pictureNames;
@@ -216,19 +241,26 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
     public short[] pictureIds;
     public short[] pictureX;
     public short[] pictureY;
+    /** Pictures are drawn from layer 1 upwards. */
     public byte[] pictureLayer;
+    /** 1 if the picture is drawn over the sprites. */
     public byte[] pictureInFront;
     public boolean[] pictureVisible;
 
     // Script interpreter
     public byte[] script;
+    /** What the event is about; see Argument. */
     public String[] arguments;
     public String[] roomNames;
+    /** The next instruction in script. */
     int codePosition;
     int stackPosition;
+    /** ScriptKind.ROOM or ScriptKind.OBJECT; also the index into numbers and scriptNames. */
     public int scriptKind;
     public byte[] stack;
+    /** Holds one value between instructions. */
     ScriptValue register;
+    /** The operands and result of the current instruction. */
     ScriptValue second;
     ScriptValue first;
     ScriptValue result;
@@ -241,6 +273,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
     public StringBuffer nextRoom;
     public byte[] stateBytes;
     public byte[] byteVariables;
+    /** Type of each script variable; the value is in byteVariables or booleanVariables. */
     public byte[] variableTypes;
     public boolean[] booleanVariables;
     public byte[] timerDelays;
@@ -248,37 +281,57 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
     public String[] timerEvents;
     public byte timerCount;
     public boolean gameWon = false;
+    /** True until the script reaches its end, even while it waits for a text or an animation. */
     public boolean scriptRunning = false;
     public byte pictureCount = 0;
     public StringBuffer savedItem = new StringBuffer();
     boolean eventFound;
     boolean timerSet = false;
     public String[] scriptEvents;
+    /** Start of each event in the script, relative to the start of the script. */
     public short[] eventOffsets;
     public byte eventIndex;
     public String[] scriptNames;
 
     // What the game is doing; see update()
+    /** Only used within one step, when a text was closed early. */
     static final int MODE_DONE = 0;
+    /** An action is over; back to the menus. */
     static final int MODE_READY = 2;
+    /** Choosing a menu. */
     static final int MODE_MENU = 3;
+    /** A menu is open. */
     static final int MODE_ITEMS = 5;
+    /** An entry was chosen. */
     static final int MODE_ITEM_CHOSEN = 6;
+    /** Showing a long text. */
     static final int MODE_TEXT = 10;
     static final int MODE_TEXT_UNUSED = 11;
+    /** A script has set a new long text. */
     static final int MODE_NEW_TEXT = 12;
+    /** Opening the chosen menu. */
     static final int MODE_OPEN_ITEMS = 14;
+    /** Choosing what to do with an object of the inventory. */
     static final int MODE_ACTIONS = 17;
+    /** Nothing sets this; the picture is not drawn. */
     static final int MODE_BLANK = 18;
+    /** An object of the inventory was chosen. */
     static final int MODE_OBJECT_CHOSEN = 19;
+    /** Choosing what to use the object with or talk about it to. */
     static final int MODE_TARGETS = 20;
     static final int MODE_UNUSED_23 = 23;
+    /** The story is over. */
     static final int MODE_WON = 24;
+    /** The final text is up, and nothing follows it. */
     static final int MODE_THE_END = 25;
+    /** The end of the text was reached. */
     static final int MODE_TEXT_READ = 28;
     static final int MODE_UNUSED_29 = 29;
+    /** A script has just run or was interrupted. */
     static final int MODE_SCRIPT = 32;
+    /** Waiting for an animation. */
     static final int MODE_ANIMATION = 33;
+    /** The final text was just set. */
     static final int MODE_WON_TEXT = 34;
 
     /** Where each script starts. The original name is unknown, but another class used it too. */
@@ -286,17 +339,21 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
     public int room;
 
     // In-game display
+    /** The same as midlet. */
     public DeserterMidlet owner;
+    /** One more than the first visible line of longTextLines. */
     int textLine;
     short[] lineBreaks = new short[25];
     short[] menuX;
     int actionMenuWidth;
+    /** A loop counter that is a field, like line below. */
     int counter;
     int chosenAction;
     int highlighted;
     int actionDone;
     int actionMenuX;
     int firstItem;
+    /** The mode to go back to after a script. */
     int returnMode;
     int visibleItems;
     int itemMenuX;
@@ -309,11 +366,14 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
     long frameTime;
     long lastPaint;
     long unusedTime;
+    /** The last key as one of Input. action is the same, but is used up by update. */
     long key;
     long action;
+    /** The end of the long text is visible. */
     boolean textDone;
     boolean textHidden;
     boolean itemsOpen;
+    /** Also draw the upper part of the frame. */
     boolean paintAll = true;
     boolean firstPaint = true;
     boolean introduction;
@@ -333,8 +393,11 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
     int itemMenuWidth;
     int mode;
     int line;
+    /** The characters in fontImage, 22 in a row. */
     String fontCharacters = " ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz\u00c4\u00d6\u00dc\u00e4\u00f6\u00fc\u00df.,;-+!?\"'><$():/1234567890*\u00e7\u00e2\u00e0\u00e1\u00ea\u00e8\u00e9\u00ee\u00f4\u00f2\u00f3\u00fb\u00f9\u00fa\u00ab\u00bb&\u00f1\u00ed\u00a1\u00bf_\u00ba\u00c9\u00ec\u00c8\u00c0\u00ef\u00c7\u00ca";
     byte[][] unusedData = new byte[5][];
+
+    // ---- Pixel buffer ----
 
     public void initBuffer(DeserterMidlet midlet) {
         this.midlet = midlet;
@@ -579,6 +642,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         bufferChanged = true;
     }
 
+    /** The same, stretched to another size. Positions in the picture are 16.16 fixed point. */
     public void drawPackedScaled(Graphics g, byte[] data, boolean packed, int width, int height, int[] palette,
             int x, int y, int toWidth, int toHeight, boolean flipX, boolean flipY,
             int left, int top, int right, int bottom) {
@@ -696,6 +760,8 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         drawPacked(g, data, packed, width, height, palette, x, y, false, false, 0, 0, bufferWidth, bufferHeight);
     }
 
+    // ---- Settings ----
+
     public int getWidth() {
         return super.getWidth();
     }
@@ -712,31 +778,31 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
     }
 
     public void initKeys(DeserterMidlet midlet) {
-        int unused1, unused2, unused3; // three slots are reserved, but nothing uses them
+        int unused1, unused2, unused3; // the original reserves room for three more variables
         initBuffer(midlet);
-        loadingData = DeserterMidlet.loadResource(5);
+        loadingData = DeserterMidlet.loadResource(Resource.LOADING_DATA);
         barX = getWidth() / 3;
         barY = getHeight() - 20;
         barWidth = 40;
         barHeight = 6;
-        foreground = 0xFFFFFF;
-        background = 0;
+        foreground = Color.WHITE;
+        background = Color.BLACK;
         arrowWidth = 10;
         arrowHeight = 7;
         arrowX = getWidth() - arrowWidth;
         arrowY = getHeight() - arrowHeight;
-        numberActions[0] = 0x800000;
-        numberActions[1] = 0x50000;
-        numberActions[2] = 0x40000;
-        numberActions[3] = 0x60000;
-        numberActions[4] = 0x10000;
-        numberActions[5] = 0x100000;
-        numberActions[6] = 0x20000;
-        numberActions[7] = 0x90000;
-        numberActions[8] = 0x80000;
-        numberActions[9] = 0xA0000;
-        numberActions[10] = 0x400000;
-        numberActions[11] = 0x1000000;
+        numberActions[0] = Button.NUM0_2;
+        numberActions[1] = Button.UP | Button.LEFT;
+        numberActions[2] = Button.UP;
+        numberActions[3] = Button.UP | Button.RIGHT;
+        numberActions[4] = Button.LEFT;
+        numberActions[5] = Button.SELECT;
+        numberActions[6] = Button.RIGHT;
+        numberActions[7] = Button.DOWN | Button.LEFT;
+        numberActions[8] = Button.DOWN;
+        numberActions[9] = Button.DOWN | Button.RIGHT;
+        numberActions[10] = Button.STAR2;
+        numberActions[11] = Button.POUND2;
         keyCodes[0] = KEY_NUM0;
         keyCodes[1] = KEY_NUM1;
         keyCodes[2] = KEY_NUM2;
@@ -766,6 +832,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         createSettings();
     }
 
+    /** Vibration and backlight have no setting in this version, so their options stay -1. */
     int createSettings() {
         int count = 0;
         soundOption = count++;
@@ -787,7 +854,8 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         return data.numbers;
     }
 
-    void prepare() {
+    /** Settings are saved as one digit each, 1 for on. */
+    void loadSettings() {
         String data = midlet.getSetting("cfg");
         if (data == null) {
             data = "1111";
@@ -798,6 +866,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         setSettings(settings);
     }
 
+    /** Save the settings. The odd name is the original one. */
     void set() {
         StringBuffer text = new StringBuffer();
         for (int i = 0; i < settings.length; i++) {
@@ -816,6 +885,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         settings[option] = on;
         if (option == soundOption) {
             midlet.soundOn = on;
+            // This and the same below do nothing, but are in the original
             if (on && musicOption != -1) {
             }
             if (!on) {
@@ -839,6 +909,8 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
     public boolean getOption(int option) {
         return settings[option];
     }
+
+    // ---- Loading screen and main loop ----
 
     public Image loadImage(int id) throws IOException {
         try {
@@ -889,6 +961,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
             }
         } else if (thread == gameThread) {
             synchronized (this) {
+                // Not needed after loading
                 barBackground = arrowBackground = null;
                 System.gc();
             }
@@ -904,11 +977,13 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
     public void paintOther(Graphics g) {
     }
 
+    /** The splash image in the middle of the screen. */
     private final void paintSplash(Graphics g) {
         g.setColor(background);
         g.fillRect(0, 0, getWidth(), getHeight());
         if (splash != null) {
-            g.drawImage(splash, (getWidth() - splash.getWidth()) / 2, (getHeight() - splash.getHeight()) / 2, 20);
+            g.drawImage(splash, (getWidth() - splash.getWidth()) / 2, (getHeight() - splash.getHeight()) / 2,
+                    Graphics.TOP | Graphics.LEFT);
         }
     }
 
@@ -920,7 +995,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
             }
             if (loaded) {
                 if (barBackground != null) {
-                    g.drawImage(barBackground, barX, barY, 20);
+                    g.drawImage(barBackground, barX, barY, Graphics.TOP | Graphics.LEFT);
                 }
                 paintLoaded(g);
             } else if (progress > 0) {
@@ -936,6 +1011,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         }
     }
 
+    /** The blinking arrow that says the game is ready. */
     public void paintArrow(Graphics g) {
         if (blink && backCommand == null) {
             for (int i = 0; i < 5; i++) {
@@ -945,31 +1021,32 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
                 g.drawLine(arrowX + i, arrowY + i, arrowX + 8 - i, arrowY + i);
             }
         } else if (arrowBackground != null) {
-            g.drawImage(arrowBackground, arrowX, arrowY, 20);
+            g.drawImage(arrowBackground, arrowX, arrowY, Graphics.TOP | Graphics.LEFT);
         }
     }
 
+    /** Show the logo, then the title. Keep what is behind the bar and the arrow, to erase them. */
     public void loadSplash() {
         try {
-            splash = loadImage(0);
+            splash = loadImage(Resource.LOGO);
             refresh();
             Thread.sleep(4000);
         } catch (Exception e) {
         }
         try {
-            splash = loadImage(2);
+            splash = loadImage(Resource.SPLASH);
             barBackground = Image.createImage(barWidth, barHeight);
             Graphics g = barBackground.getGraphics();
             g.setColor(background);
             g.fillRect(0, 0, barWidth, barHeight);
             g.drawImage(splash, (getWidth() - splash.getWidth()) / 2 - barX,
-                    (getHeight() - splash.getHeight()) / 2 - barY, 20);
+                    (getHeight() - splash.getHeight()) / 2 - barY, Graphics.TOP | Graphics.LEFT);
             arrowBackground = Image.createImage(arrowWidth, arrowHeight);
             g = arrowBackground.getGraphics();
             g.setColor(background);
             g.fillRect(0, 0, arrowWidth, arrowHeight);
             g.drawImage(splash, (getWidth() - splash.getWidth()) / 2 - arrowX,
-                    (getHeight() - splash.getHeight()) / 2 - arrowY, 20);
+                    (getHeight() - splash.getHeight()) / 2 - arrowY, Graphics.TOP | Graphics.LEFT);
             refresh();
         } catch (Exception e) {
         }
@@ -983,6 +1060,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         lastTime = System.currentTimeMillis();
     }
 
+    /** The main loop, once per frame. */
     public void runGame() {
         lastTime = System.currentTimeMillis();
         if (hiddenState == STATE_GAME) {
@@ -1024,6 +1102,8 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         }
     }
 
+    // ---- Screens ----
+
     public int currentState() {
         return state;
     }
@@ -1039,6 +1119,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         }
     }
 
+    /** Switch to another screen. Some cases continue into the next one on purpose. */
     public void setState(int id) {
         previousState = state;
         stop();
@@ -1047,7 +1128,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         switch (id) {
             case STATE_QUIT:
                 try {
-                    splash = loadImage(0);
+                    splash = loadImage(Resource.LOGO);
                 } catch (Exception e) {
                 }
                 state = id;
@@ -1097,6 +1178,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         state = id;
     }
 
+    /** Empty in this version, like cheat, paintOther, actionReleased and menuSelected. */
     public void resumeGame() {
     }
 
@@ -1107,18 +1189,22 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
     public void actionReleased(long actions) {
     }
 
+    /** Leave the loading screen with any key, and the game with back or the right soft key. */
     public void checkAction(long actions) {
         if (state == STATE_LOADING) {
             if (loaded) {
                 setState(STATE_MENU);
             }
         } else if (state == STATE_GAME) {
-            if ((actions & 16384) > 0 || (actions & 8192) > 0) {
+            if ((actions & Button.RIGHT_SOFT) > 0 || (actions & Button.BACK) > 0) {
                 setState(STATE_PAUSED);
             }
         }
     }
 
+    // ---- Keys ----
+
+    /** The bits for a key; a number key also has those of a direction. */
     int getActions(int keyCode) {
         int actions = 0;
         for (int i = 0; i < keyCodes.length; i++) {
@@ -1209,6 +1295,8 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         heldKeys = pressedKeys = 0;
     }
 
+    // ---- Starting and stopping ----
+
     void startGameThread() {
         gameThread = new Thread(this);
         gameThread.setPriority(Thread.MIN_PRIORITY);
@@ -1260,7 +1348,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
 
     public void handleCommand(Command command, Displayable displayable) {
         if (command == backCommand || command == startCommand) {
-            checkAction(16384);
+            checkAction(Button.RIGHT_SOFT);
         }
     }
 
@@ -1270,6 +1358,8 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         alert.setCommandListener(this);
         show(alert);
     }
+
+    // ---- Sound ----
 
     public void initSounds(DeserterMidlet midlet) {
         initKeys(midlet);
@@ -1513,22 +1603,24 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         }
     }
 
+    // ---- Menus outside the game ----
+
     public void initMenus(DeserterMidlet midlet) {
         initSounds(midlet);
         createCommands();
-        helpLabel = midlet.getString(2);
-        optionsLabel = midlet.getString(19);
-        scoresLabel = midlet.getString(1);
-        quitLabel = midlet.getString(9);
-        newGameLabel = midlet.getString(40);
+        helpLabel = midlet.getString(Text.HELP);
+        optionsLabel = midlet.getString(Text.OPTIONS);
+        scoresLabel = midlet.getString(Text.HIGHSCORES);
+        quitLabel = midlet.getString(Text.QUIT);
+        newGameLabel = midlet.getString(Text.NEW_GAME);
         createConfirmForm();
-        menuIcons = new Image[7];
+        menuIcons = new Image[Icon.COUNT];
         for (int i = 0; i < menuIcons.length; i++) {
-            menuIcons[i] = loadIcon(6 + i);
+            menuIcons[i] = loadIcon(Resource.MENU_ICONS + i);
         }
-        String text = midlet.getString(200);
-        String text2 = midlet.getString(199);
-        String text3 = midlet.getString(198);
+        String text = midlet.getString(Text.HELP_TEXT);
+        String text2 = midlet.getString(Text.HELP_TEXT2);
+        String text3 = midlet.getString(Text.HELP_TEXT3);
         if (text2 != null) {
             text += text2;
         }
@@ -1536,40 +1628,40 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
             text += text3;
         }
         createHelp(text);
-        aboutLabel = midlet.getString(10);
-        aboutForm = new Form(midlet.getString(10));
-        appendText(aboutForm, midlet.getString(42) + midlet.getAppProperty("MIDlet-Version")
+        aboutLabel = midlet.getString(Text.ABOUT);
+        aboutForm = new Form(midlet.getString(Text.ABOUT));
+        appendText(aboutForm, midlet.getString(Text.CREDITS) + midlet.getAppProperty("MIDlet-Version")
                 + "\n(2005/02/07 17:58h)");
         aboutForm.setCommandListener(this);
         aboutForm.addCommand(formBackCommand);
     }
 
     public void createConfirmForm() {
-        confirmForm = new Form(midlet.getString(40));
-        confirmForm.append(midlet.getString(41));
+        confirmForm = new Form(midlet.getString(Text.NEW_GAME));
+        confirmForm.append(midlet.getString(Text.ARE_YOU_SURE));
         confirmForm.addCommand(okCommand);
         confirmForm.addCommand(cancelCommand);
         confirmForm.setCommandListener(this);
     }
 
     public void createCommands() {
-        okCommand = new Command(midlet.getString(35), Command.OK, 0);
-        cancelCommand = new Command(midlet.getString(12), Command.BACK, 0);
-        formBackCommand = new Command(midlet.getString(12), Command.BACK, 0);
+        okCommand = new Command(midlet.getString(Text.OK), Command.OK, 0);
+        cancelCommand = new Command(midlet.getString(Text.BACK), Command.BACK, 0);
+        formBackCommand = new Command(midlet.getString(Text.BACK), Command.BACK, 0);
     }
 
     public synchronized void createMenu() {
         boolean saved = hasSavedGame();
-        menuList = new List(midlet.getString(201), List.IMPLICIT);
-        startLabel = midlet.getString(started ? 0 : saved ? 13 : 31);
-        menuList.append(startLabel, menuIcons[0]);
+        menuList = new List(midlet.getString(Text.TITLE), List.IMPLICIT);
+        startLabel = midlet.getString(started ? Text.RESUME : saved ? Text.CONTINUE : Text.START);
+        menuList.append(startLabel, menuIcons[Icon.START]);
         if (saved || started) {
-            menuList.append(newGameLabel, menuIcons[0]);
+            menuList.append(newGameLabel, menuIcons[Icon.START]);
         }
-        menuList.append(helpLabel, menuIcons[1]);
-        menuList.append(optionsLabel, menuIcons[2]);
-        menuList.append(aboutLabel, menuIcons[1]);
-        menuList.append(quitLabel, menuIcons[4]);
+        menuList.append(helpLabel, menuIcons[Icon.INFO]);
+        menuList.append(optionsLabel, menuIcons[Icon.OPTIONS]);
+        menuList.append(aboutLabel, menuIcons[Icon.INFO]);
+        menuList.append(quitLabel, menuIcons[Icon.QUIT]);
         menuList.setCommandListener(this);
         if (menuCommand != null) {
             menuList.addCommand(menuCommand);
@@ -1589,7 +1681,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
     }
 
     public void showScores() {
-        Form form = new Form(midlet.getString(1));
+        Form form = new Form(midlet.getString(Text.HIGHSCORES));
         StringBuffer text = new StringBuffer();
         for (int i = 0; i < midlet.scoreCount; i++) {
             text.append(i + 1);
@@ -1606,7 +1698,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
     }
 
     public void createHelp(String text) {
-        helpForm = new Form(midlet.getString(2));
+        helpForm = new Form(midlet.getString(Text.HELP));
         appendText(helpForm, text);
         helpForm.setCommandListener(this);
         helpForm.addCommand(formBackCommand);
@@ -1639,18 +1731,18 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
     }
 
     public void showOptions() {
-        optionsList = new List(midlet.getString(19), List.IMPLICIT);
+        optionsList = new List(midlet.getString(Text.OPTIONS), List.IMPLICIT);
         if (soundOption != -1) {
-            optionsList.append(midlet.getString(3), null);
+            optionsList.append(midlet.getString(Text.SOUND_EFFECTS), null);
         }
         if (musicOption != -1) {
-            optionsList.append(midlet.getString(4), null);
+            optionsList.append(midlet.getString(Text.MUSIC), null);
         }
         if (vibrationOption != -1) {
-            optionsList.append(midlet.getString(5), null);
+            optionsList.append(midlet.getString(Text.VIBRATION), null);
         }
         if (backlightOption != -1) {
-            optionsList.append(midlet.getString(6), null);
+            optionsList.append(midlet.getString(Text.BACKLIGHT), null);
         }
         if (extraOptions != null) {
             for (int i = 0; i < extraOptions.length; i++) {
@@ -1672,13 +1764,14 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         setOption(option, on);
         if (optionsList != null) {
             String label = optionsList.getString(option);
-            optionsList.set(option, label, menuIcons[on ? 6 : 5]);
+            optionsList.set(option, label, menuIcons[on ? Icon.ON : Icon.OFF]);
         }
     }
 
     public void menuSelected(String label) {
     }
 
+    /** Handle a choice in one of the menus outside the game. */
     public void commandAction(Command command, Displayable displayable) {
         handleCommand(command, displayable);
         if (displayable == menuList) {
@@ -1697,7 +1790,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
                 setState(STATE_QUIT);
             } else {
                 setState(previousState);
-                confirmForm.setTitle(midlet.getString(40));
+                confirmForm.setTitle(midlet.getString(Text.NEW_GAME));
             }
             return;
         }
@@ -1767,6 +1860,8 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         initMenus(midlet);
     }
 
+    // ---- Events and scripts ----
+
     public void initGame(DeserterMidlet midlet) throws IOException {
         initMenu(midlet);
         numbers = new int[2];
@@ -1776,27 +1871,27 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         longText = new StringBuffer();
         inventoryText = new StringBuffer();
         nextRoom = new StringBuffer();
-        timerDelays = new byte[3];
-        timerStarts = new long[3];
-        timerEvents = new String[3];
-        pictureNames = new String[6];
-        pictureIds = new short[6];
-        pictureX = new short[6];
-        pictureY = new short[6];
-        pictureLayer = new byte[6];
-        pictureInFront = new byte[6];
-        pictureVisible = new boolean[6];
-        spritePaused = new boolean[5];
-        items = new StringBuffer[20];
-        itemCounts = new byte[6];
-        lookItems = new StringBuffer[15];
-        useItems = new StringBuffer[15];
-        walkItems = new StringBuffer[15];
-        takeItems = new StringBuffer[15];
-        talkItems = new StringBuffer[15];
-        inventory = new StringBuffer[2][20];
+        timerDelays = new byte[Limit.TIMERS];
+        timerStarts = new long[Limit.TIMERS];
+        timerEvents = new String[Limit.TIMERS];
+        pictureNames = new String[Limit.PICTURES];
+        pictureIds = new short[Limit.PICTURES];
+        pictureX = new short[Limit.PICTURES];
+        pictureY = new short[Limit.PICTURES];
+        pictureLayer = new byte[Limit.PICTURES];
+        pictureInFront = new byte[Limit.PICTURES];
+        pictureVisible = new boolean[Limit.PICTURES];
+        spritePaused = new boolean[Limit.SPRITES];
+        items = new StringBuffer[Limit.INVENTORY];
+        itemCounts = new byte[Menu.COUNT];
+        lookItems = new StringBuffer[Limit.MENU_ITEMS];
+        useItems = new StringBuffer[Limit.MENU_ITEMS];
+        walkItems = new StringBuffer[Limit.MENU_ITEMS];
+        takeItems = new StringBuffer[Limit.MENU_ITEMS];
+        talkItems = new StringBuffer[Limit.MENU_ITEMS];
+        inventory = new StringBuffer[2][Limit.INVENTORY];
         messageLines = new Vector();
-        itemWidths = new int[6];
+        itemWidths = new int[Menu.COUNT];
     }
 
     /** Run the script for an event and show a default answer if it did nothing. */
@@ -1806,35 +1901,35 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         resetTimer();
         if (!scriptRunning) {
             switch (reaction) {
-                case 0:
+                case Reaction.BAD_IDEA:
                     longText.setLength(0);
-                    longText.append(getString(548));
+                    longText.append(getString(Text.BAD_IDEA));
                     textPending = 1;
                     break;
-                case 1:
-                    reaction = 0;
+                case Reaction.NONE:
+                    reaction = Reaction.BAD_IDEA;
                     break;
-                case 2:
+                case Reaction.NOTHING_FOUND:
                     longText.setLength(0);
-                    longText.append(getString(547));
+                    longText.append(getString(Text.NOTHING_FOUND));
                     textPending = 1;
-                    reaction = 0;
+                    reaction = Reaction.BAD_IDEA;
                     break;
-                case 3:
-                    String argument = arguments[2];
-                    arguments[2] = arguments[3];
-                    arguments[3] = argument;
-                    selectScript(arguments[2], 1);
-                    reaction = 0;
+                case Reaction.SWAP_OBJECTS:
+                    String argument = arguments[Argument.OBJECT];
+                    arguments[Argument.OBJECT] = arguments[Argument.SECOND_OBJECT];
+                    arguments[Argument.SECOND_OBJECT] = argument;
+                    selectScript(arguments[Argument.OBJECT], ScriptKind.OBJECT);
+                    reaction = Reaction.BAD_IDEA;
                     runEvent(event);
                     break;
             }
         }
     }
 
-    /** Kind 0 is the script of a room, 1 that of an object. */
+    /** Make the script of a room or an object the current one; see ScriptKind. */
     public void selectScript(String name, int kind) {
-        if (kind == 0) {
+        if (kind == ScriptKind.ROOM) {
             for (int i = 0; i < roomCount; i++) {
                 if (roomNames[i].equals(name)) {
                     scriptOffset = roomOffsets[i];
@@ -1842,7 +1937,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
                     break;
                 }
             }
-        } else if (kind == 1) {
+        } else if (kind == ScriptKind.OBJECT) {
             for (int i = 0; i < objectCount; i++) {
                 if (objectNames[i].equals(name)) {
                     scriptOffset = objectOffsets[i];
@@ -1856,8 +1951,10 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         scriptKind = kind;
     }
 
+    /** Load the file with the current script if necessary, and read the list of its events. */
     public void loadScript() {
         int oldFile = loadedScript;
+        // The upper two of 16 bits are the file, or a higher bit is set for files 4 to 7
         int file = (scriptOffset & 0xFFFF) >> 14;
         scriptPosition = (short) (scriptOffset & 0xFFFF & 0x3FFF);
         if ((scriptOffset & 0x10000) == 0x10000) {
@@ -1874,7 +1971,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
             loadedScript = file;
             System.gc();
             try {
-                script = DeserterMidlet.loadResource(48 + loadedScript);
+                script = DeserterMidlet.loadResource(Resource.SCRIPTS + loadedScript);
             } catch (Exception e) {
             }
         }
@@ -1911,6 +2008,8 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         return 0;
     }
 
+    // ---- Script values and stack ----
+
     byte readByte() {
         return script[codePosition++];
     }
@@ -1925,18 +2024,19 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
 
     ScriptValue readVariable() {
         ScriptValue value = new ScriptValue();
-        value.type = 6;
+        value.type = Type.VARIABLE;
         value.byteValue = readByte();
         return convert(value);
     }
 
+    /** Values are on the stack with their type last. Strings are backwards or have a length. */
     ScriptValue pop() {
         int data;
         int count;
         int left;
         ScriptValue value = new ScriptValue();
         value.type = popByte();
-        if (value.type == 3) {
+        if (value.type == Type.STRING) {
             left = 255;
             count = 0;
             data = stack[stackPosition--] & 0xFF;
@@ -1949,19 +2049,19 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
                 left--;
                 data = stack[stackPosition--] & 0xFF;
             }
-        } else if (value.type >= 16 && value.type <= 42) {
-            data = value.type - 16 << 8;
+        } else if (value.type >= Type.LONG_STRING && value.type <= Type.LONG_STRING_LAST) {
+            data = value.type - Type.LONG_STRING << 8;
             count = data + (popByte() & 0xFF);
             value.stringValue.append(new String(stack, stackPosition - count + 1, count));
             stackPosition -= count;
         } else {
             switch (value.type) {
-                case 1:
-                case 6:
-                case 10:
+                case Type.BYTE:
+                case Type.VARIABLE:
+                case Type.NUMBER:
                     value.byteValue = popByte();
                     break;
-                case 4:
+                case Type.BOOLEAN:
                     count = 0;
                     data = 0;
                     for (; count < 4; count++) {
@@ -1973,24 +2073,25 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         return convert(value);
     }
 
+    /** Push a value; strings go backwards after a zero byte. */
     void push(ScriptValue pushed) {
         int position;
         int number;
         int data = 0;
         pushed = convert(pushed);
-        if (pushed.type == 3) {
+        if (pushed.type == Type.STRING) {
             pushByte((byte) 0);
             for (position = pushed.stringValue.length(); position > 0; position--) {
                 stack[++stackPosition] = (byte) (pushed.stringValue.charAt(position - 1) & 0xFF);
             }
         } else {
             switch (pushed.type) {
-                case 1:
-                case 6:
-                case 10:
+                case Type.BYTE:
+                case Type.VARIABLE:
+                case Type.NUMBER:
                     pushByte(pushed.byteValue);
                     break;
-                case 4:
+                case Type.BOOLEAN:
                     number = pushed.booleanValue ? 1 : 0;
                     data = number;
                     for (position = 0; position < 4; position++, data <<= 8) {
@@ -2001,28 +2102,30 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         pushByte(pushed.type);
     }
 
+    /** Make both forms of a variable agree. */
     public void convertVariable(int variable) {
         switch (variableTypes[variable]) {
-            case 1:
+            case Type.BYTE:
                 booleanVariables[variable] = byteVariables[variable] != 0;
                 break;
-            case 4:
+            case Type.BOOLEAN:
                 byteVariables[variable] = (byte) (booleanVariables[variable] ? 1 : 0);
         }
     }
 
+    /** Fill in the other forms of a value from the one that its type says is valid. */
     ScriptValue convert(ScriptValue converted) {
         switch (converted.type) {
-            case 1:
+            case Type.BYTE:
                 converted.booleanValue = converted.byteValue != 0;
                 converted.stringValue.setLength(0);
                 converted.stringValue.append(converted.byteValue);
                 break;
-            case 3:
+            case Type.STRING:
                 converted.booleanValue = converted.stringValue.equals("true");
                 converted.byteValue = 0;
                 break;
-            case 4:
+            case Type.BOOLEAN:
                 converted.byteValue = (byte) (converted.booleanValue ? 1 : 0);
                 if (converted.booleanValue) {
                     converted.stringValue.setLength(0);
@@ -2032,12 +2135,14 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
                     converted.stringValue.append("false");
                 }
                 break;
-            case 10:
+            case Type.NUMBER:
                 converted.stringValue.setLength(0);
                 converted.stringValue.append(converted.byteValue);
         }
         return converted;
     }
+
+    // ---- Script interpreter ----
 
     /**
      * Run the script of an event, or go on with a script that was interrupted
@@ -2073,240 +2178,242 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         while (eventFound || scriptRunning) {
             scriptRunning = true;
             opcode = readByte() & 0xFF;
-            if (opcode >= 37 && opcode <= 63) {
-                number = opcode - 37 << 8;
+            if (opcode >= Op.PUSH_STRING && opcode <= Op.PUSH_STRING_LAST) {
+                number = opcode - Op.PUSH_STRING << 8;
                 low = readByte() & 0xFF;
                 System.arraycopy(script, codePosition, stack, ++stackPosition, number + low);
                 codePosition += number + low;
+                // The string is copied as it is, followed by its length and type
                 stackPosition += number + low - 1;
                 pushByte((byte) (low & 0xFF));
-                pushByte((byte) (opcode - 21 & 0xFF));
-            } else if (opcode >= 208 && opcode <= 255) {
-                switch (opcode - 208) {
-                    case 0:
+                pushByte((byte) (opcode - (Op.PUSH_STRING - Type.LONG_STRING) & 0xFF));
+            } else if (opcode >= Op.CALL && opcode <= Op.CALL_LAST) {
+                switch (opcode - Op.CALL) {
+                    case Call.PUSH_ROOM_NAME:
                         pushRoomName();
-                        reaction = 1;
+                        reaction = Reaction.NONE;
                         break;
-                    case 2:
+                    case Call.SET_TIMER:
                         setTimer();
-                        reaction = 1;
+                        reaction = Reaction.NONE;
                         break;
-                    case 3:
+                    case Call.CHANGE_ROOM:
                         changeRoom();
-                        reaction = 1;
+                        reaction = Reaction.NONE;
                         break;
-                    case 4:
+                    case Call.WIN:
                         gameWon = true;
-                        reaction = 1;
+                        reaction = Reaction.NONE;
                         break;
-                    case 5:
+                    case Call.SET_MESSAGE:
                         setMessage();
-                        reaction = 1;
+                        reaction = Reaction.NONE;
                         break;
-                    case 6:
+                    case Call.SET_LONG_TEXT:
                         setLongText();
-                        reaction = 1;
-                        if (script[codePosition] != 21) {
+                        reaction = Reaction.NONE;
+                        if (script[codePosition] != Op.END) {
                             return;
                         }
                         break;
-                    case 7:
+                    case Call.SET_BACKGROUND:
                         setBackground();
                         backgroundChanged = sceneChanged = true;
-                        reaction = 1;
+                        reaction = Reaction.NONE;
                         break;
-                    case 8:
+                    case Call.ADD_PICTURE:
                         addPicture();
-                        reaction = 1;
+                        reaction = Reaction.NONE;
                         break;
-                    case 9:
+                    case Call.SHOW_PICTURE:
                         showPicture();
-                        reaction = 1;
+                        reaction = Reaction.NONE;
                         break;
-                    case 10:
+                    case Call.HIDE_PICTURE:
                         hidePicture();
-                        reaction = 1;
+                        reaction = Reaction.NONE;
                         break;
-                    case 11:
+                    case Call.PUSH_OBJECT:
                         pushObject();
                         break;
-                    case 12:
+                    case Call.PUSH_SECOND_OBJECT:
                         pushSecondObject();
                         break;
-                    case 13:
+                    case Call.ADD_WALK:
                         addWalk();
-                        reaction = 1;
+                        reaction = Reaction.NONE;
                         break;
-                    case 14:
+                    case Call.REMOVE_WALK:
                         removeWalk();
-                        reaction = 1;
+                        reaction = Reaction.NONE;
                         break;
-                    case 15:
+                    case Call.ADD_LOOK:
                         addLook();
-                        reaction = 1;
+                        reaction = Reaction.NONE;
                         break;
-                    case 16:
+                    case Call.REMOVE_LOOK:
                         removeLook();
-                        reaction = 1;
+                        reaction = Reaction.NONE;
                         break;
-                    case 17:
+                    case Call.ADD_USE:
                         addUse();
-                        reaction = 1;
+                        reaction = Reaction.NONE;
                         break;
-                    case 18:
+                    case Call.REMOVE_USE:
                         removeUse();
-                        reaction = 1;
+                        reaction = Reaction.NONE;
                         break;
-                    case 19:
+                    case Call.ADD_TAKE:
                         addTake();
-                        reaction = 1;
+                        reaction = Reaction.NONE;
                         break;
-                    case 20:
+                    case Call.REMOVE_TAKE:
                         removeTake();
-                        reaction = 1;
+                        reaction = Reaction.NONE;
                         break;
-                    case 21:
+                    case Call.ADD_LOOK2:
                         addLook2();
-                        reaction = 1;
+                        reaction = Reaction.NONE;
                         break;
-                    case 22:
+                    case Call.REMOVE_LOOK2:
                         removeLook2();
-                        reaction = 1;
+                        reaction = Reaction.NONE;
                         break;
-                    case 23:
+                    case Call.ADD_TALK:
                         addTalk();
-                        reaction = 1;
+                        reaction = Reaction.NONE;
                         break;
-                    case 24:
+                    case Call.REMOVE_TALK:
                         removeTalk();
-                        reaction = 1;
+                        reaction = Reaction.NONE;
                         break;
-                    case 25:
+                    case Call.ADD_INVENTORY:
                         addInventory();
-                        reaction = 1;
+                        reaction = Reaction.NONE;
                         break;
-                    case 26:
+                    case Call.REMOVE_INVENTORY:
                         removeInventory();
-                        reaction = 1;
+                        reaction = Reaction.NONE;
                         break;
-                    case 27:
+                    case Call.SHOW_FIRST_STEP:
                         showFirstStep();
-                        reaction = 1;
+                        reaction = Reaction.NONE;
                         break;
-                    case 28:
+                    case Call.SHOW_LAST_STEP:
                         showLastStep();
-                        reaction = 1;
+                        reaction = Reaction.NONE;
                         break;
-                    case 31:
+                    case Call.PLAY_SPRITE:
                         playSprite();
-                        reaction = 1;
-                        if (script[codePosition] != 21) {
+                        reaction = Reaction.NONE;
+                        if (script[codePosition] != Op.END) {
                             return;
                         }
                         break;
-                    case 32:
+                    case Call.HIDE_SPRITE:
                         hideSprite();
-                        reaction = 1;
+                        reaction = Reaction.NONE;
                         break;
-                    case 35:
+                    case Call.SET_CHARACTER:
                         setCharacter();
-                        reaction = 1;
+                        reaction = Reaction.NONE;
                         break;
-                    case 36:
+                    case Call.ADD_SPRITE:
                         addSprite();
-                        reaction = 1;
+                        reaction = Reaction.NONE;
                         break;
-                    case 37:
+                    case Call.AWAIT_SPRITE:
                         byte index = pop().byteValue;
-                        reaction = 1;
+                        reaction = Reaction.NONE;
                         awaitedSprite = index;
-                        if (script[codePosition] != 21) {
+                        if (script[codePosition] != Op.END) {
                             return;
                         }
                         break;
-                    case 38:
+                    case Call.MOVE_PICTURE_TO_FRONT:
                         movePictureToFront();
-                        reaction = 1;
+                        reaction = Reaction.NONE;
                         break;
-                    case 39:
+                    case Call.PLAY_SOUND:
                         playScriptSound();
-                        reaction = 1;
+                        reaction = Reaction.NONE;
                 }
             } else {
                 switch (opcode) {
-                    case 2:
+                    case Op.LOAD:
                         second = readVariable();
                         result.booleanValue = booleanVariables[second.byteValue];
                         result.byteValue = byteVariables[second.byteValue];
                         result.type = variableTypes[second.byteValue];
                         push(result);
                         break;
-                    case 4:
+                    case Op.STORE:
                         second = pop();
                         first = pop();
-                        if (first.type == 6) {
+                        if (first.type == Type.VARIABLE) {
                             booleanVariables[first.byteValue] = second.booleanValue;
                             byteVariables[first.byteValue] = second.byteValue;
                             variableTypes[first.byteValue] = second.type;
                         }
                         break;
-                    case 10:
+                    case Op.POP_REGISTER:
                         register = pop();
                         break;
-                    case 9:
+                    case Op.PUSH_REGISTER:
                         push(register);
                         break;
-                    case 11:
+                    case Op.TO_BOOLEAN:
                         second = pop();
                         result = second;
-                        result.type = 4;
-                        if (second.type == 1) {
+                        result.type = Type.BOOLEAN;
+                        if (second.type == Type.BYTE) {
                             result.booleanValue = second.byteValue != 0;
                         }
                         push(result);
                         break;
-                    case 12:
+                    case Op.OR:
                         second = pop();
                         first = pop();
                         result = first;
-                        if (first.type == 4) {
+                        if (first.type == Type.BOOLEAN) {
                             result.booleanValue = second.booleanValue || first.booleanValue;
                         }
                         push(result);
                         break;
-                    case 13:
+                    case Op.AND:
                         second = pop();
                         first = pop();
                         result = first;
-                        if (first.type == 4) {
+                        if (first.type == Type.BOOLEAN) {
                             result.booleanValue = second.booleanValue && first.booleanValue;
                         }
                         push(result);
                         break;
-                    case 15:
+                    case Op.NOT:
                         second = pop();
                         result = second;
-                        if (second.type == 4) {
+                        if (second.type == Type.BOOLEAN) {
                             result.booleanValue = !second.booleanValue;
                         }
                         push(result);
                         break;
-                    case 17:
+                    // Make a boolean variable true, or add one to a number
+                    case Op.INCREMENT:
                         second = readVariable();
                         switch (variableTypes[second.byteValue]) {
-                            case 4:
+                            case Type.BOOLEAN:
                                 booleanVariables[second.byteValue] = true;
                                 break;
-                            case 1:
+                            case Type.BYTE:
                                 byteVariables[second.byteValue]++;
                         }
                         break;
-                    case 19:
+                    case Op.JUMP:
                         number = readByte() & 0xFF;
                         number |= (readByte() & 0xFF) << 8;
                         codePosition = numbers[scriptKind] + number;
                         break;
-                    case 20:
+                    case Op.JUMP_IF_FALSE:
                         number = (short) (readByte() & 0xFF);
                         number += (short) (readByte() & 0xFF) << 8;
                         second = pop();
@@ -2314,35 +2421,36 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
                             codePosition = numbers[scriptKind] + number;
                         }
                         break;
-                    case 24:
+                    case Op.EQUAL:
                         second = pop();
                         first = pop();
-                        result.type = 4;
+                        result.type = Type.BOOLEAN;
                         switch (first.type) {
-                            case 4:
+                            case Type.BOOLEAN:
                                 result.booleanValue = second.booleanValue == first.booleanValue;
                                 break;
-                            case 1:
+                            case Type.BYTE:
                                 result.booleanValue = second.byteValue == first.byteValue;
                                 break;
-                            case 3:
-                                result.booleanValue = first.stringValue.toString().equals(second.stringValue.toString());
+                            case Type.STRING:
+                                result.booleanValue = first.stringValue.toString()
+                                        .equals(second.stringValue.toString());
                         }
                         push(result);
                         break;
-                    case 32:
+                    case Op.PUSH_BYTE:
                         pushByte(readByte());
-                        pushByte((byte) 1);
+                        pushByte((byte) Type.BYTE);
                         break;
-                    case 35:
+                    case Op.PUSH_NUMBER:
                         pushByte(readByte());
-                        pushByte((byte) 10);
+                        pushByte((byte) Type.NUMBER);
                         break;
-                    case 36:
+                    case Op.PUSH_VARIABLE:
                         pushByte(readByte());
-                        pushByte((byte) 6);
+                        pushByte((byte) Type.VARIABLE);
                         break;
-                    case 21:
+                    case Op.END:
                         scriptRunning = false;
                         if (!timerSet) {
                             saveGame();
@@ -2355,85 +2463,89 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         }
     }
 
+    // ---- Functions for scripts ----
+
     void pushObject() {
         ScriptValue value = new ScriptValue();
-        value.type = 3;
-        value.stringValue.append(arguments[2]);
+        value.type = Type.STRING;
+        value.stringValue.append(arguments[Argument.OBJECT]);
         push(value);
     }
 
     void pushSecondObject() {
         ScriptValue value = new ScriptValue();
-        value.type = 3;
-        value.stringValue.append(arguments[3]);
+        value.type = Type.STRING;
+        value.stringValue.append(arguments[Argument.SECOND_OBJECT]);
         push(value);
     }
 
     void pushRoomName() {
         ScriptValue value = new ScriptValue();
-        value.type = 3;
-        value.stringValue.append(scriptNames[0]);
+        value.type = Type.STRING;
+        value.stringValue.append(scriptNames[ScriptKind.ROOM]);
         push(value);
     }
 
     void addLook() {
-        itemCounts[0] = addItem(lookItems, itemCounts[0], 0);
+        itemCounts[Menu.LOOK] = addItem(lookItems, itemCounts[Menu.LOOK], Menu.LOOK);
     }
 
     void removeLook() {
-        itemCounts[0] = removeItem(lookItems, itemCounts[0], 0);
+        itemCounts[Menu.LOOK] = removeItem(lookItems, itemCounts[Menu.LOOK], Menu.LOOK);
     }
 
     void addUse() {
-        itemCounts[1] = addItem(useItems, itemCounts[1], 1);
+        itemCounts[Menu.USE] = addItem(useItems, itemCounts[Menu.USE], Menu.USE);
     }
 
     void removeUse() {
-        itemCounts[1] = removeItem(useItems, itemCounts[1], 1);
+        itemCounts[Menu.USE] = removeItem(useItems, itemCounts[Menu.USE], Menu.USE);
     }
 
     void addTake() {
-        itemCounts[2] = addItem(takeItems, itemCounts[2], 2);
+        itemCounts[Menu.TAKE] = addItem(takeItems, itemCounts[Menu.TAKE], Menu.TAKE);
     }
 
     void removeTake() {
-        itemCounts[2] = removeItem(takeItems, itemCounts[2], 2);
+        itemCounts[Menu.TAKE] = removeItem(takeItems, itemCounts[Menu.TAKE], Menu.TAKE);
     }
 
     void addWalk() {
-        itemCounts[3] = addItem(walkItems, itemCounts[3], 3);
+        itemCounts[Menu.WALK] = addItem(walkItems, itemCounts[Menu.WALK], Menu.WALK);
     }
 
     void removeWalk() {
-        itemCounts[3] = removeItem(walkItems, itemCounts[3], 3);
+        itemCounts[Menu.WALK] = removeItem(walkItems, itemCounts[Menu.WALK], Menu.WALK);
     }
 
+    /** Scripts have two instructions for this and for removeLook; they do the same. */
     void addLook2() {
-        itemCounts[0] = addItem(lookItems, itemCounts[0], 0);
+        itemCounts[Menu.LOOK] = addItem(lookItems, itemCounts[Menu.LOOK], Menu.LOOK);
     }
 
     void removeLook2() {
-        itemCounts[0] = removeItem(lookItems, itemCounts[0], 0);
+        itemCounts[Menu.LOOK] = removeItem(lookItems, itemCounts[Menu.LOOK], Menu.LOOK);
     }
 
     void addTalk() {
-        itemCounts[4] = addItem(talkItems, itemCounts[4], 4);
+        itemCounts[Menu.TALK] = addItem(talkItems, itemCounts[Menu.TALK], Menu.TALK);
     }
 
     void removeTalk() {
-        itemCounts[4] = removeItem(talkItems, itemCounts[4], 4);
+        itemCounts[Menu.TALK] = removeItem(talkItems, itemCounts[Menu.TALK], Menu.TALK);
     }
 
     void addInventory() {
-        inventoryCounts[character] = addItem(inventory[character], inventoryCounts[character], 5);
-        itemCounts[5] = inventoryCounts[character];
+        inventoryCounts[character] = addItem(inventory[character], inventoryCounts[character], Menu.INVENTORY);
+        itemCounts[Menu.INVENTORY] = inventoryCounts[character];
     }
 
     void removeInventory() {
-        inventoryCounts[character] = removeItem(inventory[character], inventoryCounts[character], 5);
-        itemCounts[5] = inventoryCounts[character];
+        inventoryCounts[character] = removeItem(inventory[character], inventoryCounts[character], Menu.INVENTORY);
+        itemCounts[Menu.INVENTORY] = inventoryCounts[character];
     }
 
+    /** A short text for the bar between the picture and the long text. */
     void setMessage() {
         messageText.setLength(0);
         messageText = pop().stringValue;
@@ -2478,6 +2590,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         sceneChanged = true;
     }
 
+    /** Show a sprite without moving it. */
     void showFirstStep() {
         byte index = pop().byteValue;
         if (spriteIndex[index] != -1) {
@@ -2521,6 +2634,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         }
     }
 
+    /** Position 255, 255 means that the picture is left out. */
     void addPicture() {
         pictureVisible[pictureCount] = false;
         pictureInFront[pictureCount] = 0;
@@ -2559,10 +2673,12 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         }
     }
 
+    /** Play a sound effect. */
     void playScriptSound() {
+        // The first value is read but has no effect
         byte repeats = pop().byteValue;
         int sound = parseHex(pop().stringValue.toString());
-        if (sound != 195) {
+        if (sound != Resource.MISSING_SOUND) {
             try {
                 playSound(1, sound, 1, false);
             } catch (Exception e) {
@@ -2570,9 +2686,10 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         }
     }
 
+    /** Switch between Mulder and Scully. */
     void setCharacter() {
         character = pop().byteValue;
-        itemCounts[5] = inventoryCounts[character];
+        itemCounts[Menu.INVENTORY] = inventoryCounts[character];
     }
 
     void changeRoom() {
@@ -2601,6 +2718,8 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         timerSet = true;
         timerStarts[slot] = System.currentTimeMillis();
     }
+
+    // ---- Menu entries ----
 
     /** Insert the name on the stack in alphabetical order; returns the new count. */
     byte addItem(StringBuffer[] list, byte count, int id) {
@@ -2666,7 +2785,9 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         }
     }
 
-    /** Resource numbers in scripts have their two hex digits swapped. */
+    // ---- Saved game ----
+
+    /** Read a number of two hex digits. */
     public int parseHex(String hexText) {
         int parsed = 0;
         hexText = hexText.toUpperCase();
@@ -2677,6 +2798,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         return parsed;
     }
 
+    /** Settings 1 and 2 are the two parts of the saved game. */
     public void readSavedGame() {
         try {
             savedState = owner.getSetting("1");
@@ -2688,20 +2810,22 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         }
     }
 
+    /** Save the variables, room and character, and both inventories as text. */
     public void saveGame() {
         inventoryText.setLength(0);
         int i;
-        for (i = 0; i < inventoryCounts[0]; i++) {
+        for (i = 0; i < inventoryCounts[Person.MULDER]; i++) {
             if (i != 0) {
                 inventoryText.append("|");
             }
-            inventoryText.append(inventory[0][i].toString());
+            inventoryText.append(inventory[Person.MULDER][i].toString());
         }
-        if (inventoryCounts[1] > 0) {
+        // Entries are separated by |, and the two inventories by ||
+        if (inventoryCounts[Person.SCULLY] > 0) {
             inventoryText.append("|");
-            for (i = 0; i < inventoryCounts[1]; i++) {
+            for (i = 0; i < inventoryCounts[Person.SCULLY]; i++) {
                 inventoryText.append("|");
-                inventoryText.append(inventory[1][i].toString());
+                inventoryText.append(inventory[Person.SCULLY][i].toString());
             }
         }
         for (i = 0; i < variableCount; i++) {
@@ -2717,12 +2841,13 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         }
     }
 
+    /** The reverse of saveGame. */
     public void restoreGame() {
         stateBytes = savedState.getBytes();
         savedItem.setLength(0);
         int i;
         for (i = 0; i < variableCount; i++) {
-            variableTypes[i] = 1;
+            variableTypes[i] = Type.BYTE;
             byteVariables[i] = stateBytes[i];
             convertVariable(i);
         }
@@ -2731,7 +2856,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         character = stateBytes[i + 1];
         inventoryText.setLength(0);
         inventoryText.append(savedInventory);
-        int index = 0;
+        int index = Person.MULDER;
         while (inventoryText.length() > 0) {
             if (inventoryText.charAt(0) != '|') {
                 savedItem.append(inventoryText.charAt(0));
@@ -2742,7 +2867,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
                 savedItem.setLength(0);
                 inventoryText.deleteCharAt(0);
                 if (inventoryText.charAt(0) == '|') {
-                    index = 1;
+                    index = Person.SCULLY;
                     inventoryText.deleteCharAt(0);
                 }
             }
@@ -2751,7 +2876,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
             inventory[index][inventoryCounts[index]].setLength(0);
             inventory[index][inventoryCounts[index]++].append(savedItem.toString());
         }
-        itemCounts[5] = inventoryCounts[character];
+        itemCounts[Menu.INVENTORY] = inventoryCounts[character];
     }
 
     public GameScreen(DeserterMidlet midlet) throws IOException {
@@ -2760,41 +2885,45 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         owner = midlet;
     }
 
+    // ---- Loading and starting the game ----
+
+    /** Load everything while the loading screen is up. */
     public void loadGame() throws IOException {
         try {
-            mulderImage = loadImage(224);
-            scullyImage = loadImage(225);
+            mulderImage = loadImage(Resource.MULDER);
+            scullyImage = loadImage(Resource.SCULLY);
         } catch (Exception e) {
         }
         try {
-            menuImage = loadImage(63);
-            frameImage = loadImage(57);
+            menuImage = loadImage(Resource.MENU);
+            frameImage = loadImage(Resource.FRAME);
         } catch (Exception e) {
         }
-        sprites = new AnimatedSprite[5];
-        spriteIndex = new byte[5];
-        spriteSequence = new byte[5];
-        pictures = new Image[6];
+        sprites = new AnimatedSprite[Limit.SPRITES];
+        spriteIndex = new byte[Limit.SPRITES];
+        spriteSequence = new byte[Limit.SPRITES];
+        pictures = new Image[Limit.PICTURES];
         byte file = 0;
         caption = "";
-        menuX = new short[6];
+        menuX = new short[Menu.COUNT];
         setProgress(40);
-        scriptEvents = new String[20];
-        eventOffsets = new short[20];
+        scriptEvents = new String[Limit.EVENTS];
+        eventOffsets = new short[Limit.EVENTS];
         int x = 9;
-        int width = 37;
+        int width = Layout.MENU_ICON;
         actionNames = new String[4];
-        for (counter = 0; counter < 6; counter++) {
+        for (counter = 0; counter < Menu.COUNT; counter++) {
             menuX[counter] = (short) (x + counter * width);
             if (counter < 4) {
-                actionNames[counter] = midlet.getString(514 + counter);
+                actionNames[counter] = midlet.getString(Text.OBJECT_MENU + counter);
             }
         }
         setProgress(50);
         targets = new Vector();
-        script = DeserterMidlet.loadResource(48);
+        script = DeserterMidlet.loadResource(Resource.SCRIPTS);
         int count;
         scriptPosition = 0;
+        // The first file starts with four counts, the object names, and where each script is
         firstRoom = script[scriptPosition++];
         roomCount = script[scriptPosition++];
         objectCount = script[scriptPosition++];
@@ -2802,7 +2931,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         objectNames = new String[objectCount];
         roomOffsets = new int[roomCount];
         objectOffsets = new int[objectCount];
-        eventNames = new String[20];
+        eventNames = new String[Limit.EVENTS];
         roomNames = new String[roomCount];
         for (counter = 0; counter < objectCount; counter++) {
             count = script[scriptPosition++];
@@ -2848,10 +2977,11 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         }
         setProgress(60);
         try {
-            int sound = loadSound(193);
-            int sound2 = loadSound(194);
-            int sound3 = loadSound(196);
-            int sound4 = loadSound(192);
+            // Load these now, so that they play without a delay
+            int sound = loadSound(Resource.SOUND_193);
+            int sound2 = loadSound(Resource.SOUND_194);
+            int sound3 = loadSound(Resource.SOUND_196);
+            int sound4 = loadSound(Resource.THEME_MUSIC);
         } catch (Exception e) {
         }
         message = new String[2];
@@ -2862,23 +2992,23 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         System.gc();
         setProgress(65);
         for (counter = 0; counter < roomCount; counter++) {
-            roomNames[counter] = midlet.getString(300 + counter);
+            roomNames[counter] = midlet.getString(Text.ROOM_NAMES + counter);
         }
         setProgress(70);
-        for (counter = 0; counter < 20; counter++) {
-            eventNames[counter] = midlet.getString(400 + counter);
+        for (counter = 0; counter < Limit.EVENTS; counter++) {
+            eventNames[counter] = midlet.getString(Text.EVENT_NAMES + counter);
         }
         setProgress(75);
         for (counter = 0; counter < 7; counter++) {
-            menuNames[counter] = midlet.getString(501 + counter);
+            menuNames[counter] = midlet.getString(Text.MENU_NAMES + counter);
         }
         stack = new byte[4096];
-        for (int i = 0; i < 20; i++) {
-            if (i < 15) {
-                if (i < 6) {
+        for (int i = 0; i < Limit.INVENTORY; i++) {
+            if (i < Limit.MENU_ITEMS) {
+                if (i < Limit.PICTURES) {
                     pictureVisible[i] = false;
                 }
-                if (i < 6) {
+                if (i < Menu.COUNT) {
                     itemCounts[i] = 0;
                 }
                 lookItems[i] = new StringBuffer();
@@ -2887,13 +3017,13 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
                 takeItems[i] = new StringBuffer();
                 talkItems[i] = new StringBuffer();
             }
-            inventory[0][i] = new StringBuffer();
-            inventory[1][i] = new StringBuffer();
+            inventory[Person.MULDER][i] = new StringBuffer();
+            inventory[Person.SCULLY][i] = new StringBuffer();
             items[i] = new StringBuffer();
         }
         setProgress(80);
-        inventoryCounts[0] = 0;
-        inventoryCounts[1] = 0;
+        inventoryCounts[Person.MULDER] = 0;
+        inventoryCounts[Person.SCULLY] = 0;
         booleanVariables = new boolean[VARIABLES];
         byteVariables = new byte[VARIABLES];
         variableTypes = new byte[VARIABLES];
@@ -2902,7 +3032,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         for (int i = 0; counter < VARIABLES; counter++) {
             byteVariables[counter] = 0;
             booleanVariables[counter] = false;
-            variableTypes[counter] = 1;
+            variableTypes[counter] = Type.BYTE;
         }
         setProgress(90);
         arguments = new String[4];
@@ -2910,11 +3040,11 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         readSavedGame();
         savedGame = savedState != null;
         setProgress(100);
-        playSound(-1, 192, 1, true);
+        playSound(-1, Resource.THEME_MUSIC, 1, true);
     }
 
     public void newGame() {
-        character = 0;
+        character = Person.MULDER;
         gameWon = scriptRunning = false;
         backgroundImage = null;
         for (int i = 0; i < textLines.length; i++) {
@@ -2928,23 +3058,24 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         for (int i = 0; i < VARIABLES; i++) {
             booleanVariables[i] = false;
             byteVariables[i] = 0;
-            variableTypes[i] = 1;
-            if (i < 20) {
-                inventory[0][i] = new StringBuffer();
-                inventory[1][i] = new StringBuffer();
+            variableTypes[i] = Type.BYTE;
+            if (i < Limit.INVENTORY) {
+                inventory[Person.MULDER][i] = new StringBuffer();
+                inventory[Person.SCULLY][i] = new StringBuffer();
             }
         }
-        itemCounts[5] = 0;
-        inventoryCounts[0] = 0;
-        inventoryCounts[1] = 0;
+        itemCounts[Menu.INVENTORY] = 0;
+        inventoryCounts[Person.MULDER] = 0;
+        inventoryCounts[Person.SCULLY] = 0;
         nextRoom.setLength(0);
         nextRoom.append(roomNames[firstRoom]);
         repaint();
         serviceRepaints();
-        showMessage(getString(543));
-        showText(getString(546));
+        showMessage(getString(Text.WELCOME));
+        showText(getString(Text.INTRODUCTION));
     }
 
+    /** Whether there is a saved game that was not continued yet. */
     public boolean hasSavedGame() {
         return savedGame;
     }
@@ -2970,10 +3101,13 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         paintAll = true;
     }
 
+    // ---- One step of the game ----
+
     /** One step of the game. */
     public void update(long time) {
         resetTimer();
-        if (timerCount > 0 && textPending == 0 && mode != MODE_ACTIONS && mode != MODE_OBJECT_CHOSEN && mode != MODE_TARGETS && !scriptRunning) {
+        if (timerCount > 0 && textPending == 0 && mode != MODE_ACTIONS && mode != MODE_OBJECT_CHOSEN
+                && mode != MODE_TARGETS && !scriptRunning) {
             for (timerIndex = 0; timerIndex < timerCount; timerIndex++) {
                 if (timerDelays[timerIndex] != 0
                         && timerDelays[timerIndex] * 1000 < System.currentTimeMillis() - timerStarts[timerIndex]) {
@@ -2984,7 +3118,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         }
         unusedTime = 0;
         switch (mode) {
-            case 2:
+            case MODE_READY:
                 if (scriptRunning) {
                     trigger("a");
                     break;
@@ -3001,12 +3135,12 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
                 returnMode = MODE_READY;
                 if (itemAdded) {
                     while (itemCounts[menu] == 0) {
-                        if (action == 90) {
+                        if (action == Input.LEFT) {
                             if (--menu < 0) {
-                                menu = 5;
+                                menu = Menu.INVENTORY;
                             }
-                        } else if (++menu > 5) {
-                            menu = 0;
+                        } else if (++menu > Menu.INVENTORY) {
+                            menu = Menu.LOOK;
                         }
                     }
                 }
@@ -3014,13 +3148,14 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
                 captionChanged = true;
                 mode = MODE_MENU;
                 break;
-            case 5:
-                if (action == 94) {
+            case MODE_ITEMS:
+                if (action == Input.SELECT) {
                     action = 0;
+                    // To MODE_ITEM_CHOSEN
                     mode++;
                 }
                 break;
-            case 3:
+            case MODE_MENU:
                 if (nextRoom.length() > 0) {
                     setCaption(menuNames[0]);
                     enterRoom();
@@ -3028,43 +3163,43 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
                     mode = MODE_OPEN_ITEMS;
                 }
                 break;
-            case 14:
+            case MODE_OPEN_ITEMS:
                 action = reaction = 0;
                 mode = MODE_ITEMS;
                 switch (menu) {
-                    case 0:
-                        setItems(lookItems, itemCounts[0]);
+                    case Menu.LOOK:
+                        setItems(lookItems, itemCounts[Menu.LOOK]);
                         event = "on_look";
-                        reaction = 2;
-                        argumentIndex = 2;
+                        reaction = Reaction.NOTHING_FOUND;
+                        argumentIndex = Argument.OBJECT;
                         break;
-                    case 1:
-                        setItems(useItems, itemCounts[1]);
+                    case Menu.USE:
+                        setItems(useItems, itemCounts[Menu.USE]);
                         event = "on_use";
-                        argumentIndex = 2;
+                        argumentIndex = Argument.OBJECT;
                         break;
-                    case 2:
-                        setItems(takeItems, itemCounts[2]);
+                    case Menu.TAKE:
+                        setItems(takeItems, itemCounts[Menu.TAKE]);
                         event = "on_take";
-                        argumentIndex = 2;
+                        argumentIndex = Argument.OBJECT;
                         break;
-                    case 3:
-                        setItems(walkItems, itemCounts[3]);
+                    case Menu.WALK:
+                        setItems(walkItems, itemCounts[Menu.WALK]);
                         event = "on_walk";
-                        argumentIndex = 2;
+                        argumentIndex = Argument.OBJECT;
                         break;
-                    case 4:
-                        setItems(talkItems, itemCounts[4]);
+                    case Menu.TALK:
+                        setItems(talkItems, itemCounts[Menu.TALK]);
                         event = "on_talk";
-                        argumentIndex = 2;
+                        argumentIndex = Argument.OBJECT;
                         break;
-                    case 5:
+                    case Menu.INVENTORY:
                         setItems(inventory[character], inventoryCounts[character]);
                         event = "inv";
-                        argumentIndex = 3;
+                        argumentIndex = Argument.SECOND_OBJECT;
                 }
                 break;
-            case 6:
+            case MODE_ITEM_CHOSEN:
                 itemsOpen = false;
                 showMessage(items[selection].toString());
                 if (event.equals("inv")) {
@@ -3081,8 +3216,8 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
                     mode = MODE_READY;
                 }
                 break;
-            case 10:
-                if (action == 3) {
+            case MODE_TEXT:
+                if (action == Input.CLOSE) {
                     textDone = true;
                     mode = MODE_DONE;
                 }
@@ -3102,12 +3237,12 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
                     }
                 }
                 break;
-            case 12:
+            case MODE_NEW_TEXT:
                 showText(longText.toString());
                 break;
-            case 19:
+            case MODE_OBJECT_CHOSEN:
                 if (returnMode != MODE_TARGETS) {
-                    selectScript(inventory[character][selection].toString(), 1);
+                    selectScript(inventory[character][selection].toString(), ScriptKind.OBJECT);
                 }
                 for (itemCount = 0; itemCount < actionNames.length; itemCount++) {
                     items[itemCount].setLength(0);
@@ -3117,41 +3252,42 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
                 mode = MODE_ACTIONS;
                 action = key = unusedTime = selection = firstItem = 0;
                 break;
-            case 17:
-                if (key == 94) {
+            case MODE_ACTIONS:
+                if (key == Input.SELECT) {
                     returnMode = MODE_ACTIONS;
                     chosenAction = selection;
-                    arguments[3] = scriptNames[1];
-                    arguments[2] = scriptNames[1];
+                    arguments[Argument.SECOND_OBJECT] = scriptNames[ScriptKind.OBJECT];
+                    arguments[Argument.OBJECT] = scriptNames[ScriptKind.OBJECT];
                     targets.removeAllElements();
                     switch (selection) {
-                        case 0:
+                        case ObjectMenu.LOOK:
                             event = "inv_look";
-                            reaction = 2;
+                            reaction = Reaction.NOTHING_FOUND;
                             trigger(event);
                             break;
-                        case 1:
+                        case ObjectMenu.TALK:
                             event = "on_talkinv";
-                            if (itemCounts[4] >= 0) {
-                                for (counter = 0; counter < itemCounts[4]; counter++) {
+                            if (itemCounts[Menu.TALK] >= 0) {
+                                for (counter = 0; counter < itemCounts[Menu.TALK]; counter++) {
                                     targets.addElement(talkItems[counter]);
                                 }
                             }
-                        case 2:
-                            if (selection == 2) {
+                        case ObjectMenu.USE:
+                            if (selection == ObjectMenu.USE) {
                                 event = "on_useinv";
-                                if (itemCounts[1] >= 0) {
-                                    for (counter = 0; counter < itemCounts[1]; counter++) {
+                                if (itemCounts[Menu.USE] >= 0) {
+                                    for (counter = 0; counter < itemCounts[Menu.USE]; counter++) {
                                         targets.addElement(useItems[counter]);
                                     }
                                 }
                             }
-                        case 3:
-                            if (selection == 3) {
+                        case ObjectMenu.COMBINE:
+                            if (selection == ObjectMenu.COMBINE) {
                                 event = "inv_useinv";
-                                if (itemCounts[5] >= 0) {
-                                    for (counter = 0; counter < itemCounts[5]; counter++) {
-                                        if (!inventory[character][counter].toString().equals(scriptNames[1])) {
+                                if (itemCounts[Menu.INVENTORY] >= 0) {
+                                    for (counter = 0; counter < itemCounts[Menu.INVENTORY]; counter++) {
+                                        if (!inventory[character][counter].toString()
+                                                .equals(scriptNames[ScriptKind.OBJECT])) {
                                             targets.addElement(inventory[character][counter]);
                                         }
                                     }
@@ -3169,41 +3305,41 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
                     action = selection = firstItem = 0;
                 }
                 break;
-            case 20:
-                if (action == 94) {
+            case MODE_TARGETS:
+                if (action == Input.SELECT) {
                     for (counter = 0; counter < TEXT_LINES; counter++) {
                         textLines[counter].setLength(0);
                     }
                     longTextLines.removeAllElements();
                     returnMode = MODE_TARGETS;
-                    arguments[2] = targets.elementAt(selection).toString();
+                    arguments[Argument.OBJECT] = targets.elementAt(selection).toString();
                     if (event.equals("inv_useinv")) {
-                        selectScript(arguments[2], 1);
-                        reaction = 3;
+                        selectScript(arguments[Argument.OBJECT], ScriptKind.OBJECT);
+                        reaction = Reaction.SWAP_OBJECTS;
                     } else {
-                        selectScript(scriptNames[0], 0);
+                        selectScript(scriptNames[ScriptKind.ROOM], ScriptKind.ROOM);
                     }
-                    if (!arguments[3].equals("")) {
+                    if (!arguments[Argument.SECOND_OBJECT].equals("")) {
                         trigger(event);
                     }
                     action = 0;
                 }
                 break;
-            case 24:
-                showMessage(midlet.getString(549));
-                showText(midlet.getString(550));
+            case MODE_WON:
+                showMessage(midlet.getString(Text.CONGRATULATIONS));
+                showText(midlet.getString(Text.THE_END));
                 action = 0;
                 setCaption("");
-                playSound(-1, 192, 1, false);
+                playSound(-1, Resource.THEME_MUSIC, 1, false);
                 counter = 0;
                 mode = MODE_WON_TEXT;
                 break;
-            case 34:
+            case MODE_WON_TEXT:
                 mode = MODE_THE_END;
                 break;
-            case 32:
+            case MODE_SCRIPT:
                 if (!scriptRunning && (event.equals("inv_useinv") || event.equals("inv_look"))) {
-                    selectScript(scriptNames[0], 0);
+                    selectScript(scriptNames[ScriptKind.ROOM], ScriptKind.ROOM);
                 }
                 if (textPending == 1) {
                     mode = MODE_NEW_TEXT;
@@ -3216,7 +3352,8 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
                     mode = MODE_TEXT_READ;
                 }
                 break;
-            case 33:
+            case MODE_ANIMATION:
+                // The test for null comes too late, but this is how the original does it
                 if (sprites[spriteIndex[awaitedSprite]].isFinished() || sprites[spriteIndex[awaitedSprite]] == null) {
                     if (returnMode != MODE_TEXT_READ) {
                         mode = MODE_READY;
@@ -3230,26 +3367,33 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         resetTimer();
     }
 
+    // ---- Drawing the game ----
+
+    /** Draw whatever is on: loading screen, or picture, menus and text. */
     public void draw(Graphics g) {
-        g.setClip(0, 0, 240, 320);
+        g.setClip(0, 0, Layout.WIDTH, Layout.HEIGHT);
         if (currentState() != STATE_GAME) {
             paintState(g);
             if (firstPaint) {
                 try {
-                    fontImage = loadImage(56);
-                    arrowsImage = loadImage(62);
+                    fontImage = loadImage(Resource.FONT);
+                    arrowsImage = loadImage(Resource.ARROWS);
                 } catch (Exception e) {
                 }
                 firstPaint = false;
             }
             if (currentState() == STATE_QUIT) {
                 for (line = 0; line < 5; line++) {
-                    drawText(g, getString(530 + line), 120 - textWidth(getString(530 + line)) / 2, 250 + line * 13);
+                    drawText(g, getString(Text.QUIT_SCREEN + line),
+                            Layout.WIDTH / 2 - textWidth(getString(Text.QUIT_SCREEN + line)) / 2,
+                            250 + line * Layout.LINE);
                 }
             }
             if (currentState() == STATE_LOADING && barBackground == null) {
                 for (line = 0; line < 4; line++) {
-                    drawText(g, getString(536 + line), 120 - textWidth(getString(536 + line)) / 2, 250 + line * 13);
+                    drawText(g, getString(Text.LOADING_SCREEN + line),
+                            Layout.WIDTH / 2 - textWidth(getString(Text.LOADING_SCREEN + line)) / 2,
+                            250 + line * Layout.LINE);
                 }
             }
             return;
@@ -3261,24 +3405,27 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         }
         lastPaint = System.currentTimeMillis();
         if (mode != MODE_BLANK) {
-            g.setColor(0);
+            g.setColor(Color.BLACK);
             if (introduction) {
-                g.fillRect(33, 25, 174, 100);
-                drawText(g, getString(544), 120 - textWidth(getString(544)) / 2, 65);
-                drawText(g, getString(545), 120 - textWidth(getString(545)) / 2, 80);
+                g.fillRect(Layout.SCENE_X, Layout.SCENE_Y, Layout.SCENE_WIDTH, Layout.SCENE_HEIGHT);
+                drawText(g, getString(Text.INTRO_TITLE),
+                        Layout.WIDTH / 2 - textWidth(getString(Text.INTRO_TITLE)) / 2, 65);
+                drawText(g, getString(Text.INTRO_SUBTITLE),
+                        Layout.WIDTH / 2 - textWidth(getString(Text.INTRO_SUBTITLE)) / 2, 80);
             } else {
                 if (backgroundId == -1) {
-                    g.setColor(0);
-                    g.fillRect(33, 25, 174, 100);
+                    g.setColor(Color.BLACK);
+                    g.fillRect(Layout.SCENE_X, Layout.SCENE_Y, Layout.SCENE_WIDTH, Layout.SCENE_HEIGHT);
                 } else if (backgroundImage != null) {
-                    g.setClip(33, 25, backgroundImage.getWidth(), backgroundImage.getHeight());
-                    g.drawImage(backgroundImage, 33 + shakeX, 25 + shakeY, 0);
+                    g.setClip(Layout.SCENE_X, Layout.SCENE_Y, backgroundImage.getWidth(), backgroundImage.getHeight());
+                    g.drawImage(backgroundImage, Layout.SCENE_X + shakeX, Layout.SCENE_Y + shakeY, 0);
                 }
                 for (line = 0; line < pictureCount; line++) {
                     for (int i = 0; i < pictureCount; i++) {
                         if (pictureVisible[i] && pictureLayer[i] == line + 1 && pictureInFront[i] == 0
                                 && pictures[i] != null) {
-                            g.drawImage(pictures[i], pictureX[i] + 33 + shakeX, pictureY[i] + 25 + shakeY, 0);
+                            g.drawImage(pictures[i], pictureX[i] + Layout.SCENE_X + shakeX,
+                                    pictureY[i] + Layout.SCENE_Y + shakeY, 0);
                         }
                     }
                 }
@@ -3288,7 +3435,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
                             if (!spritePaused[line]) {
                                 sprites[spriteIndex[line]].advance(frameTime);
                             }
-                            sprites[spriteIndex[line]].draw(this, g, 33 + shakeX, 25 + shakeY);
+                            sprites[spriteIndex[line]].draw(this, g, Layout.SCENE_X + shakeX, Layout.SCENE_Y + shakeY);
                         }
                     } catch (Exception e) {
                     }
@@ -3297,49 +3444,56 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
                     for (int i = 0; i < pictureCount; i++) {
                         if (pictureVisible[i] && pictureLayer[i] == line + 1 && pictureInFront[i] == 1
                                 && pictures[i] != null) {
-                            g.drawImage(pictures[i], pictureX[i] + 33 + shakeX, pictureY[i] + 25 + shakeY, 0);
+                            g.drawImage(pictures[i], pictureX[i] + Layout.SCENE_X + shakeX,
+                                    pictureY[i] + Layout.SCENE_Y + shakeY, 0);
                         }
                     }
                 }
             }
-            g.setClip(0, 0, 240, 320);
+            g.setClip(0, 0, Layout.WIDTH, Layout.HEIGHT);
             if (mode != MODE_MENU && mode != MODE_ITEMS && mode != MODE_ITEM_CHOSEN && !paintAll && !introduction) {
-                g.setClip(0, 180, 240, 140);
+                g.setClip(0, 180, Layout.WIDTH, 140);
             }
-            g.drawImage(frameImage, 0, 0, 20);
+            g.drawImage(frameImage, 0, 0, Graphics.TOP | Graphics.LEFT);
+            // Modes 4 and 7 are never set
             if (mode >= MODE_MENU && mode <= 7 || mode == MODE_OPEN_ITEMS || itemsOpen) {
-                g.setClip(menuX[menu], 143, 37, 37);
-                g.drawImage(menuImage, menuX[menu] - menu * 37, 143, 20);
+                g.setClip(menuX[menu], Layout.BAR_Y, Layout.MENU_ICON, Layout.MENU_ICON);
+                g.drawImage(menuImage, menuX[menu] - menu * Layout.MENU_ICON, Layout.BAR_Y,
+                        Graphics.TOP | Graphics.LEFT);
             }
-            g.setClip(0, 0, 240, 320);
+            g.setClip(0, 0, Layout.WIDTH, Layout.HEIGHT);
             if (!textHidden) {
                 for (line = 0; line < TEXT_LINES; line++) {
-                    drawText(g, textLines[line].toString(), 10, 188 + line * 13);
+                    drawText(g, textLines[line].toString(), Layout.TEXT_X, Layout.TEXT_Y + line * Layout.LINE);
                 }
-                drawText(g, caption, 3, 307);
+                drawText(g, caption, 3, Layout.CAPTION_Y);
                 if (longTextLines.size() > TEXT_LINES) {
                     if (textLine <= 1) {
-                        g.setClip(185, 320 - arrowsImage.getHeight() - 1 + 4,
+                        g.setClip(Layout.ARROWS_X, Layout.HEIGHT - arrowsImage.getHeight() - 1 + 4,
                                 arrowsImage.getWidth(), arrowsImage.getHeight() - 4);
                     } else if (textLine > longTextLines.size() - TEXT_LINES) {
-                        g.setClip(185, 320 - arrowsImage.getHeight() - 1,
+                        g.setClip(Layout.ARROWS_X, Layout.HEIGHT - arrowsImage.getHeight() - 1,
                                 arrowsImage.getWidth(), arrowsImage.getHeight() - 4);
                     }
-                    g.drawImage(arrowsImage, 185, 320 - arrowsImage.getHeight() - 1, 20);
+                    g.drawImage(arrowsImage, Layout.ARROWS_X, Layout.HEIGHT - arrowsImage.getHeight() - 1,
+                            Graphics.TOP | Graphics.LEFT);
                 }
             }
-            g.setClip(0, 0, 240, 320);
+            g.setClip(0, 0, Layout.WIDTH, Layout.HEIGHT);
             if (!introduction && mode != MODE_WON && mode != MODE_THE_END) {
-                if (character == 0) {
+                if (character == Person.MULDER) {
                     if (mulderImage != null) {
-                        g.drawImage(mulderImage, 120 - mulderImage.getWidth() / 2, 320 - mulderImage.getHeight(), 20);
+                        g.drawImage(mulderImage, Layout.WIDTH / 2 - mulderImage.getWidth() / 2,
+                                Layout.HEIGHT - mulderImage.getHeight(), Graphics.TOP | Graphics.LEFT);
                     }
                 } else if (scullyImage != null) {
-                    g.drawImage(scullyImage, 120 - mulderImage.getWidth() / 2, 320 - mulderImage.getHeight(), 20);
+                    // This uses the size of the other image, as the original does
+                    g.drawImage(scullyImage, Layout.WIDTH / 2 - mulderImage.getWidth() / 2,
+                            Layout.HEIGHT - mulderImage.getHeight(), Graphics.TOP | Graphics.LEFT);
                 }
             }
-            drawText(g, getString(518), 240 - (textWidth(getString(518)) + 2), 307);
-            g.setClip(0, 0, 240, 320);
+            drawText(g, getString(Text.MENU), Layout.WIDTH - (textWidth(getString(Text.MENU)) + 2), Layout.CAPTION_Y);
+            g.setClip(0, 0, Layout.WIDTH, Layout.HEIGHT);
             switch (mode) {
                 case MODE_TEXT:
                 case MODE_TEXT_UNUSED:
@@ -3354,17 +3508,18 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
                     if (paintAll) {
                         paintAll = false;
                     }
-                    g.setColor(0x504040);
-                    g.fillRect(10, 143, 220, 37);
+                    g.setColor(Color.MESSAGE_BAR);
+                    g.fillRect(Layout.BAR_X, Layout.BAR_Y, Layout.BAR_WIDTH, Layout.MENU_ICON);
                     g.setColor(0, 0, 0);
                     if (message[1].equals("") || message[1].equals(" ")) {
                         drawText(g, message[0], 121 - textWidth(message[0]) / 2, 156);
                     } else {
                         for (line = 0; line < 2; line++) {
-                            drawText(g, message[line], 121 - textWidth(message[line]) / 2, 148 + line * 13);
+                            drawText(g, message[line], 121 - textWidth(message[line]) / 2, 148 + line * Layout.LINE);
                         }
                     }
                     if (mode == MODE_ACTIONS || mode == MODE_TARGETS) {
+                        // Never true here
                         if (mode == MODE_ANIMATION) {
                             break;
                         }
@@ -3373,9 +3528,9 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
                         if (mode == MODE_ACTIONS) {
                             actionMenuWidth = itemMenuWidth;
                         }
-                        g.setColor(0x352525);
+                        g.setColor(Color.MENU);
                         if (mode == MODE_ACTIONS) {
-                            actionMenuX = 120 - itemMenuWidth / 2;
+                            actionMenuX = Layout.WIDTH / 2 - itemMenuWidth / 2;
                             highlighted = selection;
                             actionDone = 0;
                         } else {
@@ -3383,31 +3538,35 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
                             highlighted = chosenAction;
                             actionDone = 1;
                         }
-                        g.fillRect(actionMenuX, 178, actionMenuWidth, 13 * actionNames.length);
+                        g.fillRect(actionMenuX, Layout.MENU_Y, actionMenuWidth, Layout.LINE * actionNames.length);
                         g.setColor(200, 200, 200);
-                        g.drawLine(actionMenuX, 178, actionMenuX, 178 + 13 * actionNames.length);
-                        g.drawLine(actionMenuX, 178, actionMenuX + actionMenuWidth, 178);
+                        g.drawLine(actionMenuX, Layout.MENU_Y, actionMenuX,
+                                Layout.MENU_Y + Layout.LINE * actionNames.length);
+                        g.drawLine(actionMenuX, Layout.MENU_Y, actionMenuX + actionMenuWidth, Layout.MENU_Y);
                         g.setColor(0, 0, 0);
-                        g.drawLine(actionMenuX + actionMenuWidth, 178,
-                                actionMenuX + actionMenuWidth, 178 + 13 * actionNames.length);
-                        g.drawLine(actionMenuX + 1, 178 + 13 * actionNames.length,
-                                actionMenuX + actionMenuWidth, 178 + 13 * actionNames.length);
+                        g.drawLine(actionMenuX + actionMenuWidth, Layout.MENU_Y,
+                                actionMenuX + actionMenuWidth, Layout.MENU_Y + Layout.LINE * actionNames.length);
+                        g.drawLine(actionMenuX + 1, Layout.MENU_Y + Layout.LINE * actionNames.length,
+                                actionMenuX + actionMenuWidth, Layout.MENU_Y + Layout.LINE * actionNames.length);
                         for (line = 0; line < actionNames.length; line++) {
                             if (highlighted == line) {
                                 if (actionDone == 0) {
-                                    g.setColor(0x206020);
+                                    g.setColor(Color.SELECTED);
                                 } else {
-                                    g.setColor(0);
+                                    g.setColor(Color.BLACK);
                                 }
-                                g.fillRect(actionMenuX + 1, 178 + line * 13 + 1, actionMenuWidth - 1, 13);
+                                g.fillRect(actionMenuX + 1, Layout.MENU_Y + line * Layout.LINE + 1,
+                                        actionMenuWidth - 1, Layout.LINE);
                             }
-                            if (mode == MODE_ACTIONS && (line == 1 && itemCounts[4] == 0 || line == 2 && itemCounts[1] == 0
-                                    || line == 3 && itemCounts[5] <= 1)) {
-                                g.setColor(0x606060);
-                                g.fillRect(actionMenuX + 1, 178 + line * 13 + 1, actionMenuWidth - 1, 13);
+                            if (mode == MODE_ACTIONS && (line == ObjectMenu.TALK && itemCounts[Menu.TALK] == 0
+                                    || line == ObjectMenu.USE && itemCounts[Menu.USE] == 0
+                                    || line == ObjectMenu.COMBINE && itemCounts[Menu.INVENTORY] <= 1)) {
+                                g.setColor(Color.DISABLED);
+                                g.fillRect(actionMenuX + 1, Layout.MENU_Y + line * Layout.LINE + 1,
+                                        actionMenuWidth - 1, Layout.LINE);
                             }
                             g.setColor(0, 0, 0);
-                            drawText(g, actionNames[line], actionMenuX + 2, 180 + line * 13);
+                            drawText(g, actionNames[line], actionMenuX + 2, 180 + line * Layout.LINE);
                         }
                         if (mode == MODE_ACTIONS) {
                             break;
@@ -3420,19 +3579,20 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
                         break;
                     }
                 case MODE_ITEMS:
-                    drawItems(g, itemCount > 11);
+                    drawItems(g, itemCount > Layout.MENU_ROWS);
                     itemsPainted = true;
             }
         }
         if (itemsOpen && !itemsPainted && mode != MODE_ACTIONS) {
-            drawItems(g, itemCount > 11);
+            drawItems(g, itemCount > Layout.MENU_ROWS);
         }
         itemsPainted = false;
     }
 
+    /** Draw the open menu, with an arrow in the last row if there is more. */
     void drawItems(Graphics g, boolean scrolling) {
         if (scrolling) {
-            visibleItems = 11;
+            visibleItems = Layout.MENU_ROWS;
         } else {
             visibleItems = itemCount;
             firstItem = 0;
@@ -3442,49 +3602,54 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         } else {
             itemMenuWidth = itemWidths[menu] + 2;
         }
-        itemMenuY = 178;
-        if (menu > 2) {
-            itemMenuX = menuX[menu] + 37 - itemMenuWidth;
+        itemMenuY = Layout.MENU_Y;
+        if (menu > Menu.TAKE) {
+            itemMenuX = menuX[menu] + Layout.MENU_ICON - itemMenuWidth;
             if (itemMenuX < 0) {
                 itemMenuX = 0;
             }
         } else {
             itemMenuX = menuX[menu];
-            if (itemMenuX + itemMenuWidth > 240) {
-                itemMenuX -= itemMenuX + itemMenuWidth - 240;
+            if (itemMenuX + itemMenuWidth > Layout.WIDTH) {
+                itemMenuX -= itemMenuX + itemMenuWidth - Layout.WIDTH;
             }
         }
         if (mode == MODE_TARGETS) {
             itemMenuX = actionMenuWidth;
-            if (itemMenuX + itemMenuWidth > 240) {
-                itemMenuX -= itemMenuX + itemMenuWidth - 240;
+            if (itemMenuX + itemMenuWidth > Layout.WIDTH) {
+                itemMenuX -= itemMenuX + itemMenuWidth - Layout.WIDTH;
             }
-            itemMenuY = 178;
+            itemMenuY = Layout.MENU_Y;
         }
-        g.setColor(0x352525);
-        g.fillRect(itemMenuX, itemMenuY, itemMenuWidth, 12 * visibleItems + 1);
+        g.setColor(Color.MENU);
+        g.fillRect(itemMenuX, itemMenuY, itemMenuWidth, Layout.MENU_ROW * visibleItems + 1);
         g.setColor(200, 200, 200);
-        g.drawLine(itemMenuX, itemMenuY, itemMenuX, itemMenuY + 1 + 12 * visibleItems);
+        g.drawLine(itemMenuX, itemMenuY, itemMenuX, itemMenuY + 1 + Layout.MENU_ROW * visibleItems);
         g.drawLine(itemMenuX, itemMenuY, itemMenuX - 1 + itemMenuWidth, itemMenuY);
         g.setColor(0, 0, 0);
-        g.drawLine(itemMenuX + itemMenuWidth, itemMenuY + 1, itemMenuX + itemMenuWidth, itemMenuY + 12 * visibleItems);
-        g.drawLine(itemMenuX + 1, itemMenuY + 1 + 12 * visibleItems,
-                itemMenuX + itemMenuWidth, itemMenuY + 1 + 12 * visibleItems);
+        g.drawLine(itemMenuX + itemMenuWidth, itemMenuY + 1, itemMenuX + itemMenuWidth,
+                itemMenuY + Layout.MENU_ROW * visibleItems);
+        g.drawLine(itemMenuX + 1, itemMenuY + 1 + Layout.MENU_ROW * visibleItems,
+                itemMenuX + itemMenuWidth, itemMenuY + 1 + Layout.MENU_ROW * visibleItems);
         for (line = firstItem; line < firstItem + visibleItems; line++) {
             if (selection == line) {
-                g.setColor(0x206020);
-                g.fillRect(itemMenuX + 1, itemMenuY + (line - firstItem) * 12 + 1, itemMenuWidth - 1, 12);
+                g.setColor(Color.SELECTED);
+                g.fillRect(itemMenuX + 1, itemMenuY + (line - firstItem) * Layout.MENU_ROW + 1,
+                        itemMenuWidth - 1, Layout.MENU_ROW);
             }
             g.setColor(0, 0, 0);
-            drawText(g, items[line].toString(), itemMenuX + 2, itemMenuY + 2 + (line - firstItem) * 12);
+            drawText(g, items[line].toString(), itemMenuX + 2, itemMenuY + 2 + (line - firstItem) * Layout.MENU_ROW);
             if (scrolling && line == firstItem + visibleItems - 1) {
-                g.setColor(0x352525);
-                g.fillRect(itemMenuX + 1, itemMenuY + (line - firstItem) * 12 + 1, itemMenuWidth - 1, 12);
-                g.drawImage(arrowsImage, itemMenuX + itemMenuWidth / 2 - 2, itemMenuY + (line - firstItem) * 12 + 2, 20);
+                g.setColor(Color.MENU);
+                g.fillRect(itemMenuX + 1, itemMenuY + (line - firstItem) * Layout.MENU_ROW + 1,
+                        itemMenuWidth - 1, Layout.MENU_ROW);
+                g.drawImage(arrowsImage, itemMenuX + itemMenuWidth / 2 - 2,
+                        itemMenuY + (line - firstItem) * Layout.MENU_ROW + 2, Graphics.TOP | Graphics.LEFT);
             }
         }
     }
 
+    /** Draw a text with the font in fontImage. */
     void drawText(Graphics g, String text, int x, int y) {
         int column;
         int offset;
@@ -3506,9 +3671,12 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
             g.drawImage(fontImage, left - column * cell, y - offset, 0);
             left += width;
         }
-        g.setClip(0, 0, 240, 320);
+        g.setClip(0, 0, Layout.WIDTH, Layout.HEIGHT);
     }
 
+    // ---- Running events ----
+
+    /** Run the script for an event, and show what it changed. */
     void trigger(String name) {
         runEvent(name);
         mode = MODE_SCRIPT;
@@ -3522,12 +3690,13 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         }
     }
 
+    /** Run the event of a timer that has run out. */
     public void fireTimer() {
         if (timerIndex == timerCount - 1) {
             timerCount--;
         }
         timerDelays[timerIndex] = 0;
-        reaction = 1;
+        reaction = Reaction.NONE;
         trigger(timerEvents[timerIndex]);
         if (textPending == 1) {
             showMessage(messageText.toString());
@@ -3540,111 +3709,115 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
     }
 
     public int getHeight() {
-        return 320;
+        return Layout.HEIGHT;
     }
 
+    // ---- Keys in the game ----
+
+    /** Handle a key press while the game is on: turn it into an Input, then act on it. */
     public void handleAction(long actions) {
         Thread thread = gameThread;
         actionPressed(actions);
         if (gameThread != thread || currentState() != STATE_GAME) {
             return;
         }
-        if ((actions & 524288) > 0) {
-            key = 93;
+        if ((actions & Button.DOWN) > 0) {
+            key = Input.DOWN;
         }
-        if ((actions & 262144) > 0) {
-            key = 2;
+        if ((actions & Button.UP) > 0) {
+            key = Input.UP;
         }
-        if ((actions & 1048576) > 0 || (actions & 32) > 0 || (actions & 32768) > 0) {
-            key = 94;
+        if ((actions & Button.SELECT) > 0 || (actions & Button.NUM5) > 0 || (actions & Button.LEFT_SOFT) > 0) {
+            key = Input.SELECT;
         }
-        if ((actions & 131072) > 0) {
-            key = 91;
+        if ((actions & Button.RIGHT) > 0) {
+            key = Input.RIGHT;
         }
-        if ((actions & 65536) > 0) {
-            key = 90;
+        if ((actions & Button.LEFT) > 0) {
+            key = Input.LEFT;
         }
-        if ((actions & 8) > 0) {
-            key = 3;
+        if ((actions & Button.NUM3) > 0) {
+            key = Input.CLOSE;
             actions = 0;
             textHidden = false;
         }
-        if ((actions & 128) > 0 || (actions & 512) > 0 || (actions & 2) > 0 || (actions & 1) > 0
-                || (actions & 2048) > 0 || (actions & 1024) > 0) {
+        if ((actions & Button.NUM7) > 0 || (actions & Button.NUM9) > 0 || (actions & Button.NUM1) > 0
+                || (actions & Button.NUM0) > 0
+                || (actions & Button.POUND) > 0 || (actions & Button.STAR) > 0) {
             actions = 0;
-            key = 0;
-            action = 0;
+            key = Input.NONE;
+            action = Input.NONE;
         }
         action = key;
         switch (mode) {
-            case 5:
-            case 17:
-            case 20:
-                if (key == 93) {
+            case MODE_ITEMS:
+            case MODE_ACTIONS:
+            case MODE_TARGETS:
+                if (key == Input.DOWN) {
                     if (mode == MODE_ACTIONS) {
                         switch (selection) {
-                            case 0:
-                                if (itemCounts[4] > 0) {
+                            case ObjectMenu.LOOK:
+                                if (itemCounts[Menu.TALK] > 0) {
                                     selection++;
-                                } else if (itemCounts[1] > 0) {
+                                } else if (itemCounts[Menu.USE] > 0) {
                                     selection += 2;
-                                } else if (itemCounts[5] - 1 > 0) {
+                                } else if (itemCounts[Menu.INVENTORY] - 1 > 0) {
                                     selection += 3;
                                 }
                                 break;
-                            case 1:
-                                if (itemCounts[1] > 0) {
+                            case ObjectMenu.TALK:
+                                if (itemCounts[Menu.USE] > 0) {
                                     selection++;
-                                } else if (itemCounts[5] - 1 > 0) {
+                                } else if (itemCounts[Menu.INVENTORY] - 1 > 0) {
                                     selection += 2;
                                 } else {
                                     selection = 0;
                                 }
                                 break;
-                            case 2:
-                                if (itemCounts[5] - 1 > 0) {
+                            case ObjectMenu.USE:
+                                if (itemCounts[Menu.INVENTORY] - 1 > 0) {
                                     selection++;
                                 } else {
                                     selection = 0;
                                 }
                                 break;
-                            case 3:
+                            case ObjectMenu.COMBINE:
                                 selection = 0;
                         }
                     } else if (selection + 1 >= itemCount) {
                         selection = 0;
                         firstItem = 0;
-                    } else if (++selection > firstItem + 11 - 2) {
+                    } else if (++selection > firstItem + Layout.MENU_ROWS - 2) {
                         firstItem++;
                     }
                 }
-                if (key == 2) {
+                if (key == Input.UP) {
                     if (mode == MODE_ACTIONS) {
                         switch (selection) {
-                            case 0:
-                                if (itemCounts[5] - 1 > 0) {
+                            case ObjectMenu.LOOK:
+                                if (itemCounts[Menu.INVENTORY] - 1 > 0) {
                                     selection += 3;
-                                } else if (itemCounts[1] > 0) {
+                                } else if (itemCounts[Menu.USE] > 0) {
                                     selection += 2;
-                                } else if (itemCounts[4] > 0) {
+                                } else if (itemCounts[Menu.TALK] > 0) {
                                     selection++;
                                 }
                                 break;
-                            case 1:
+                            case ObjectMenu.TALK:
                                 selection = 0;
                                 break;
-                            case 2:
-                                if (itemCounts[4] > 0) {
+                            case ObjectMenu.USE:
+                                if (itemCounts[Menu.TALK] > 0) {
                                     selection--;
                                 } else {
                                     selection = 0;
                                 }
                                 break;
-                            case 3:
-                                if (itemCounts[1] > 0) {
-                                    selection = 2;
-                                } else if (itemCounts[4] > 0) {
-                                    selection = 1;
+                            case ObjectMenu.COMBINE:
+                                if (itemCounts[Menu.USE] > 0) {
+                                    selection = ObjectMenu.USE;
+                                } else if (itemCounts[Menu.TALK] > 0) {
+                                    selection = ObjectMenu.TALK;
                                 } else {
                                     selection = 0;
                                 }
@@ -3658,15 +3831,15 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
                         }
                     }
                 }
-                if (key == 94) {
+                if (key == Input.SELECT) {
                     returnMode = mode;
                 }
-                if (key == 91 || key == 90 || key == 3) {
+                if (key == Input.RIGHT || key == Input.LEFT || key == Input.CLOSE) {
                     if (mode == MODE_TARGETS) {
                         returnMode = MODE_TARGETS;
                         mode = MODE_OBJECT_CHOSEN;
                     } else if (mode == MODE_ACTIONS) {
-                        selectScript(scriptNames[0], 0);
+                        selectScript(scriptNames[ScriptKind.ROOM], ScriptKind.ROOM);
                         mode = MODE_READY;
                     } else if (mode == MODE_ITEMS) {
                         mode = MODE_MENU;
@@ -3674,45 +3847,45 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
                     }
                     selection = firstItem = 0;
                 }
-                if (key == 3 && mode != MODE_OBJECT_CHOSEN) {
+                if (key == Input.CLOSE && mode != MODE_OBJECT_CHOSEN) {
                     itemsOpen = false;
                     mode = MODE_MENU;
                 }
                 if (mode != MODE_MENU) {
                     break;
                 }
-            case 3:
-                if (key == 91) {
-                    if (menu < 5) {
+            case MODE_MENU:
+                if (key == Input.RIGHT) {
+                    if (menu < Menu.INVENTORY) {
                         menu++;
                     } else {
-                        menu = 0;
+                        menu = Menu.LOOK;
                     }
                 }
-                if (key == 90) {
-                    if (menu > 0) {
+                if (key == Input.LEFT) {
+                    if (menu > Menu.LOOK) {
                         menu--;
                     } else {
-                        menu = 5;
+                        menu = Menu.INVENTORY;
                     }
                 }
                 while (itemCounts[menu] == 0) {
-                    if (action == 90) {
+                    if (action == Input.LEFT) {
                         if (--menu < 0) {
-                            menu = 5;
+                            menu = Menu.INVENTORY;
                         }
-                    } else if (++menu > 5) {
-                        menu = 0;
+                    } else if (++menu > Menu.INVENTORY) {
+                        menu = Menu.LOOK;
                     }
                 }
                 setCaption(menuNames[1 + menu]);
-                if (key == 93) {
+                if (key == Input.DOWN) {
                     scrollDown();
                 }
-                if (key == 2) {
+                if (key == Input.UP) {
                     scrollUp();
                 }
-                if (key == 94) {
+                if (key == Input.SELECT) {
                     returnMode = mode;
                     action = key;
                     mode = MODE_OPEN_ITEMS;
@@ -3720,18 +3893,18 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
                 }
                 captionChanged = true;
                 break;
-            case 10:
-            case 28:
-                if (key == 3) {
+            case MODE_TEXT:
+            case MODE_TEXT_READ:
+                if (key == Input.CLOSE) {
                     textDone = true;
                 }
-                if (key == 93) {
+                if (key == Input.DOWN) {
                     scrollDown();
                 }
-                if (key == 2) {
+                if (key == Input.UP) {
                     scrollUp();
                 }
-                if (key == 94 && mode == MODE_TEXT_READ) {
+                if (key == Input.SELECT && mode == MODE_TEXT_READ) {
                     mode = returnMode = MODE_READY;
                     if (introduction) {
                         introduction = false;
@@ -3741,6 +3914,9 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         }
     }
 
+    // ---- Text and rooms ----
+
+    /** Show a long text from its start. */
     public void showText(String text) {
         key = 0;
         itemsOpen = false;
@@ -3756,6 +3932,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         }
     }
 
+    /** Show the lines from textLine on. Afterwards textLine is one more than before. */
     void showLines(Vector lines) {
         int first = textLine;
         for (counter = 0; counter < TEXT_LINES; counter++) {
@@ -3792,69 +3969,72 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         itemsOpen = textHidden = false;
         caption = event = "";
         key = selection = spriteCount = spritesLoaded = 0;
-        for (counter = 0; counter < 5; counter++) {
+        for (counter = 0; counter < Limit.SPRITES; counter++) {
             spriteIndex[counter] = spriteSequence[counter] = 0;
             sprites[counter] = null;
         }
-        for (counter = 0; counter < 5; counter++) {
+        for (counter = 0; counter < Menu.INVENTORY; counter++) {
             itemCounts[counter] = 0;
         }
         timerCount = 0;
         pictureCount = 0;
     }
 
+    /** Go to nextRoom, if there is one. */
     void enterRoom() {
         if (nextRoom.length() > 0) {
             resetRoom();
-            selectScript(nextRoom.toString(), 0);
+            selectScript(nextRoom.toString(), ScriptKind.ROOM);
             nextRoom.setLength(0);
             trigger("on_enter");
             showMessage(messageText.toString());
         }
     }
 
+    // ---- Measuring and wrapping ----
+
     /** Find the widest entry of every menu, or of the entries on display. */
     void measureItems(boolean all) {
         byte i;
         int width;
         if (all) {
-            for (i = 0; i < 6; i++) {
+            for (i = 0; i < Menu.COUNT; i++) {
                 itemWidths[i] = 0;
             }
-            for (i = 0; i < itemCounts[0]; i++) {
+            for (i = 0; i < itemCounts[Menu.LOOK]; i++) {
                 width = textWidth(lookItems[i].toString());
-                if (width > itemWidths[0]) {
-                    itemWidths[0] = width;
+                if (width > itemWidths[Menu.LOOK]) {
+                    itemWidths[Menu.LOOK] = width;
                 }
             }
-            for (i = 0; i < itemCounts[1]; i++) {
+            for (i = 0; i < itemCounts[Menu.USE]; i++) {
                 width = textWidth(useItems[i].toString());
-                if (width > itemWidths[1]) {
-                    itemWidths[1] = width;
+                if (width > itemWidths[Menu.USE]) {
+                    itemWidths[Menu.USE] = width;
                 }
             }
-            for (i = 0; i < itemCounts[2]; i++) {
+            for (i = 0; i < itemCounts[Menu.TAKE]; i++) {
                 width = textWidth(takeItems[i].toString());
-                if (width > itemWidths[2]) {
-                    itemWidths[2] = width;
+                if (width > itemWidths[Menu.TAKE]) {
+                    itemWidths[Menu.TAKE] = width;
                 }
             }
-            for (i = 0; i < itemCounts[3]; i++) {
+            for (i = 0; i < itemCounts[Menu.WALK]; i++) {
                 width = textWidth(walkItems[i].toString());
-                if (width > itemWidths[3]) {
-                    itemWidths[3] = width;
+                if (width > itemWidths[Menu.WALK]) {
+                    itemWidths[Menu.WALK] = width;
                 }
             }
-            for (i = 0; i < itemCounts[4]; i++) {
+            for (i = 0; i < itemCounts[Menu.TALK]; i++) {
                 width = textWidth(talkItems[i].toString());
-                if (width > itemWidths[4]) {
-                    itemWidths[4] = width;
+                if (width > itemWidths[Menu.TALK]) {
+                    itemWidths[Menu.TALK] = width;
                 }
             }
-            for (i = 0; i < itemCounts[5]; i++) {
+            for (i = 0; i < itemCounts[Menu.INVENTORY]; i++) {
                 width = textWidth(inventory[character][i].toString());
-                if (width > itemWidths[5]) {
-                    itemWidths[5] = width;
+                if (width > itemWidths[Menu.INVENTORY]) {
+                    itemWidths[Menu.INVENTORY] = width;
                 }
             }
         } else {
@@ -3876,6 +4056,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         return width;
     }
 
+    /** The font is proportional, but in cells of ten pixels. */
     public byte characterWidth(char character) {
         byte width = 9;
         if (character >= 'a' && character <= 'z' && character != 'm' && character != 'w'
@@ -3971,7 +4152,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         for (counter = 0; counter < 2; counter++) {
             message[counter] = "";
         }
-        wrapText(messageLines, text, 220);
+        wrapText(messageLines, text, Layout.BAR_WIDTH);
         for (int i = 0; i < messageLines.size(); i++) {
             if (i < 2) {
                 message[i] = messageLines.elementAt(i).toString();

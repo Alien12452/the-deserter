@@ -53,6 +53,16 @@ The middle name usually disappears, but it affects the order of the constant
 pool. Several choices can fit, so these names are not evidence of what the
 original build used.
 
+## Names for numbers
+
+`src/Constants.java` is not part of the original game. It gives names to script
+instructions, key codes, text ids and the like. The compiler copies such values into
+the classes that use them, so the file leaves no trace. `mappings/Constants.map` lists
+its classes with the final name `-`, which keeps them out of the output.
+
+Adding a constant to an original class instead would change its constant pool, even
+if nothing refers to it at run time. Comments and line breaks are always safe.
+
 ## Reading the constant pool
 
 When the bytecode matches but the pool does not, the order says something about

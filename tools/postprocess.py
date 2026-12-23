@@ -15,7 +15,7 @@ from classfile import CLASS, NAT, REFS, STRING, UTF8, ClassFile, Entry
 from stackmap import Hierarchy, add_stackmaps
 
 
-REMOVED = b'-'  # final name of members that ProGuard dropped as unused
+REMOVED = b'-'  # final name of members that ProGuard dropped as unused, and of classes that are only ours
 
 
 class Names:
@@ -219,6 +219,8 @@ def main():
     for path in sorted(args.classes.glob('*.class')):
         if path.stem not in owners:
             raise SystemExit('no mapping for class %s' % path.stem)
+        if owners[path.stem].encode() == REMOVED:
+            continue
         cf = ClassFile(path.read_bytes())
         retroguard(cf, first)
         proguard(cf, second)

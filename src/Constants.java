@@ -1,0 +1,280 @@
+// Names for the numbers in the code. This file is ours and not part of the original
+// game: the compiler copies the values into the classes that use them, so nothing here
+// ends up in the jar. Constants that did leave traces are in the classes themselves.
+
+/** Bits for the keys that are down, as in GameScreen.heldKeys. */
+interface Button {
+    int NUM0 = 1;
+    int NUM1 = 1 << 1;
+    int NUM3 = 1 << 3;
+    int NUM5 = 1 << 5;
+    int NUM7 = 1 << 7;
+    int NUM9 = 1 << 9;
+    int STAR = 1 << 10;
+    int POUND = 1 << 11;
+    int BACK = 1 << 13;
+    int RIGHT_SOFT = 1 << 14;
+    int LEFT_SOFT = 1 << 15;
+    int LEFT = 1 << 16;
+    int RIGHT = 1 << 17;
+    int UP = 1 << 18;
+    int DOWN = 1 << 19;
+    int SELECT = 1 << 20;
+    // A second set of bits for three keys that also have one above
+    int STAR2 = 1 << 22;
+    int NUM0_2 = 1 << 23;
+    int POUND2 = 1 << 24;
+}
+
+/** What the player wants, as in GameScreen.key and GameScreen.action. */
+interface Input {
+    int NONE = 0;
+    int UP = 2;
+    /** Close the menu or skip the text; key 3. */
+    int CLOSE = 3;
+    int LEFT = 90;
+    int RIGHT = 91;
+    int DOWN = 93;
+    int SELECT = 94;
+}
+
+/** The menus along the middle of the screen, and the index of each one's entries. */
+interface Menu {
+    int LOOK = 0;
+    int USE = 1;
+    int TAKE = 2;
+    int WALK = 3;
+    int TALK = 4;
+    int INVENTORY = 5;
+    int COUNT = 6;
+}
+
+/** The menu for an object in the inventory. */
+interface ObjectMenu {
+    int LOOK = 0;
+    int TALK = 1;
+    int USE = 2;
+    int COMBINE = 3;
+}
+
+interface Person {
+    int MULDER = 0;
+    int SCULLY = 1;
+}
+
+/** Indices into GameScreen.arguments, which scripts read. */
+interface Argument {
+    int OBJECT = 2;
+    int SECOND_OBJECT = 3;
+}
+
+interface ScriptKind {
+    int ROOM = 0;
+    int OBJECT = 1;
+}
+
+/** What to do when the script for an event did nothing; see GameScreen.runEvent. */
+interface Reaction {
+    int BAD_IDEA = 0;
+    int NONE = 1;
+    int NOTHING_FOUND = 2;
+    int SWAP_OBJECTS = 3;
+}
+
+/** Types of script values. */
+interface Type {
+    int BYTE = 1;
+    int STRING = 3;
+    int BOOLEAN = 4;
+    /** The number of a variable. */
+    int VARIABLE = 6;
+    /** A number that is only converted to text; its exact purpose is unknown. */
+    int NUMBER = 10;
+    /** From here to the next, a string with its length; the type holds the high byte. */
+    int LONG_STRING = 16;
+    int LONG_STRING_LAST = 42;
+}
+
+/** Script instructions. */
+interface Op {
+    int LOAD = 2;
+    int STORE = 4;
+    int PUSH_REGISTER = 9;
+    int POP_REGISTER = 10;
+    int TO_BOOLEAN = 11;
+    int OR = 12;
+    int AND = 13;
+    int NOT = 15;
+    int INCREMENT = 17;
+    int JUMP = 19;
+    int JUMP_IF_FALSE = 20;
+    int END = 21;
+    int EQUAL = 24;
+    int PUSH_BYTE = 32;
+    int PUSH_NUMBER = 35;
+    int PUSH_VARIABLE = 36;
+    /** From here to the next, push a string; the opcode holds the high byte of its length. */
+    int PUSH_STRING = 37;
+    int PUSH_STRING_LAST = 63;
+    /** From here to the next, one of the calls below. */
+    int CALL = 208;
+    int CALL_LAST = 255;
+}
+
+/** Game functions for scripts; the opcode is Op.CALL plus one of these. */
+interface Call {
+    int PUSH_ROOM_NAME = 0;
+    int SET_TIMER = 2;
+    int CHANGE_ROOM = 3;
+    int WIN = 4;
+    int SET_MESSAGE = 5;
+    int SET_LONG_TEXT = 6;
+    int SET_BACKGROUND = 7;
+    int ADD_PICTURE = 8;
+    int SHOW_PICTURE = 9;
+    int HIDE_PICTURE = 10;
+    int PUSH_OBJECT = 11;
+    int PUSH_SECOND_OBJECT = 12;
+    int ADD_WALK = 13;
+    int REMOVE_WALK = 14;
+    int ADD_LOOK = 15;
+    int REMOVE_LOOK = 16;
+    int ADD_USE = 17;
+    int REMOVE_USE = 18;
+    int ADD_TAKE = 19;
+    int REMOVE_TAKE = 20;
+    int ADD_LOOK2 = 21;
+    int REMOVE_LOOK2 = 22;
+    int ADD_TALK = 23;
+    int REMOVE_TALK = 24;
+    int ADD_INVENTORY = 25;
+    int REMOVE_INVENTORY = 26;
+    int SHOW_FIRST_STEP = 27;
+    int SHOW_LAST_STEP = 28;
+    int PLAY_SPRITE = 31;
+    int HIDE_SPRITE = 32;
+    int SET_CHARACTER = 35;
+    int ADD_SPRITE = 36;
+    int AWAIT_SPRITE = 37;
+    int MOVE_PICTURE_TO_FRONT = 38;
+    int PLAY_SOUND = 39;
+}
+
+/** Texts in sr.ini. */
+interface Text {
+    int RESUME = 0;
+    int HIGHSCORES = 1;
+    int HELP = 2;
+    int SOUND_EFFECTS = 3;
+    int MUSIC = 4;
+    int VIBRATION = 5;
+    int BACKLIGHT = 6;
+    int QUIT = 9;
+    int ABOUT = 10;
+    int BACK = 12;
+    int CONTINUE = 13;
+    int OPTIONS = 19;
+    int START = 31;
+    int OK = 35;
+    int NEW_GAME = 40;
+    int ARE_YOU_SURE = 41;
+    int CREDITS = 42;
+    int HELP_TEXT = 200;
+    // More of the help text; missing from sr.ini
+    int HELP_TEXT2 = 199;
+    int HELP_TEXT3 = 198;
+    int TITLE = 201;
+    int ROOM_NAMES = 300;
+    int EVENT_NAMES = 400;
+    int MENU_NAMES = 501;
+    int OBJECT_MENU = 514;
+    int MENU = 518;
+    int QUIT_SCREEN = 530;
+    int LOADING_SCREEN = 536;
+    int WELCOME = 543;
+    int INTRO_TITLE = 544;
+    int INTRO_SUBTITLE = 545;
+    int INTRODUCTION = 546;
+    int NOTHING_FOUND = 547;
+    int BAD_IDEA = 548;
+    int CONGRATULATIONS = 549;
+    int THE_END = 550;
+}
+
+/** Resources in res.raw or in files of their own. */
+interface Resource {
+    int LOGO = 0;
+    int SPLASH = 2;
+    int LOADING_DATA = 5;
+    int MENU_ICONS = 6;
+    /** The first of several script files; it starts with the names and offsets. */
+    int SCRIPTS = 48;
+    int FONT = 56;
+    int FRAME = 57;
+    int ARROWS = 62;
+    int MENU = 63;
+    int THEME_MUSIC = 192;
+    int SOUND_193 = 193;
+    int SOUND_194 = 194;
+    /** Not in this version of the game. */
+    int MISSING_SOUND = 195;
+    int SOUND_196 = 196;
+    int MULDER = 224;
+    int SCULLY = 225;
+}
+
+/** Indices into GameScreen.menuIcons. */
+interface Icon {
+    int START = 0;
+    int INFO = 1;
+    int OPTIONS = 2;
+    int QUIT = 4;
+    int OFF = 5;
+    int ON = 6;
+    int COUNT = 7;
+}
+
+interface Limit {
+    int SPRITES = 5;
+    int PICTURES = 6;
+    int TIMERS = 3;
+    int EVENTS = 20;
+    /** Entries in each menu except the inventory. */
+    int MENU_ITEMS = 15;
+    int INVENTORY = 20;
+}
+
+/** Positions and sizes on the screen, in pixels. */
+interface Layout {
+    int WIDTH = 240;
+    int HEIGHT = 320;
+    /** The picture of the room. */
+    int SCENE_X = 33;
+    int SCENE_Y = 25;
+    int SCENE_WIDTH = 174;
+    int SCENE_HEIGHT = 100;
+    /** The row of menu icons; the message bar covers it. */
+    int BAR_Y = 143;
+    int BAR_X = 10;
+    int BAR_WIDTH = 220;
+    int MENU_ICON = 37;
+    /** Open menus. */
+    int MENU_Y = 178;
+    int MENU_ROW = 12;
+    int MENU_ROWS = 11;
+    /** The long text at the bottom. */
+    int TEXT_X = 10;
+    int TEXT_Y = 188;
+    int LINE = 13;
+    int CAPTION_Y = 307;
+    int ARROWS_X = 185;
+}
+
+interface Color {
+    int BLACK = 0;
+    int WHITE = 0xFFFFFF;
+    int MESSAGE_BAR = 0x504040;
+    int MENU = 0x352525;
+    int SELECTED = 0x206020;
+    int DISABLED = 0x606060;
+}
