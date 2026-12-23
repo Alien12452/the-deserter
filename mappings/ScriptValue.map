@@ -1,0 +1,11 @@
+# kind  source name    descriptor                 pass 1  final
+#
+# "final" is the name in the shipped class. "pass 1" is the name RetroGuard
+# gave it before ProGuard renamed it again. Pass 1 names mostly vanish, but they
+# decide where strings land in the constant pool. Here only booleanValue = a is
+# implied by the original; the others are arbitrary names that fit.
+class   ScriptValue    -                          a       b
+field   type           B                          c       a
+field   stringValue    Ljava/lang/StringBuffer;   d       a
+field   byteValue      B                          e       b
+field   booleanValue   Z                          a       a
