@@ -12,7 +12,6 @@ original jar and writes `build/deserted.jar`. It fails if a rebuilt class differ
 - The jar itself is not matched, since it is only a zip container. `orig/SHA256SUMS`
   lists the files inside it. To check an extracted copy, run
   `sha256sum -c /path/to/orig/SHA256SUMS` in its directory.
-- Classes that are not decompiled yet are also copied, so the jar stays complete.
 
 ## Setup
 
@@ -63,17 +62,24 @@ the original source:
   first. Such methods are reconstructed in `src/` and marked with a comment; their
   bodies are guesses that touch the right members in the right order.
 - **A string sits among the methods' names and descriptors.** It is a real original
-  name that is also used elsewhere. This is how `setImage` in `AnimatedSprite` and
-  `getString` in `DeserterMidlet` are known.
+  name that is also used elsewhere. This is how `setImage` in `AnimatedSprite`,
+  `getString` in `DeserterMidlet`, and `set`, `start`, `stop` and `getString` in
+  `GameScreen` are known.
 - **A descriptor stays in its own slot although nothing calls the method.** Removed
   code called it.
 - **Everything is shifted by a few slots.** Each distinct field, parameter and local
   variable name takes a slot, so the number of different names matters. This is why
-  the parameter of `allocateImages` shares its name with a field.
+  the parameter of `allocateImages` shares its name with a field, and why some
+  locals in `GameScreen` have odd names or reuse an earlier one.
+- **A run of short names sits among the field descriptors.** Unused constants were
+  there: their slots are freed at once and take the next new names. The `STATE_*`
+  and `MODE_*` constants in `GameScreen` come from this. Their number and rough
+  position follow from the pool; their names are ours.
+- **A name-and-type is out of place.** Members of two classes had the same source name
+  and type and shared one entry, which RetroGuard then split. This is why
+  `AnimatedSprite` and `GameScreen` both have an array called `numbers`.
+
+Middle names are shared between classes, so a change in one map can break another
+class. All four have to match at the same time.
 
 All other names in `src/` are ours.
-
-## Not done yet
-
-- `c.class`, the main game. `stubs/` has a placeholder with the members that the
-  finished classes call.

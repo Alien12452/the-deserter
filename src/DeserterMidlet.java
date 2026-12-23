@@ -660,7 +660,7 @@ public class DeserterMidlet extends MIDlet implements CommandListener {
 
     public void destroyApp(boolean unconditional) {
         screen.stop();
-        screen.release();
+        screen.set();
         notifyDestroyed();
     }
 

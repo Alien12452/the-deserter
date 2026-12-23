@@ -16,8 +16,8 @@ all:
 	cd $(T) && sha256sum --quiet -c SHA256SUMS
 	rm -rf build
 	mkdir -p build/javac build/classes
-	$(JAVAC) -d build/javac $(wildcard stubs/*.java src/*.java)
-	python3 tools/postprocess.py build/javac mappings build/classes --lib $(LIBS) --stubs stubs
+	$(JAVAC) -d build/javac $(wildcard src/*.java)
+	python3 tools/postprocess.py build/javac mappings build/classes --lib $(LIBS)
 	python3 tools/package.py orig/*.jar orig/SHA256SUMS build/classes build/deserted.jar
 
 clean:

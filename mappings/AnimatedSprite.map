@@ -1,10 +1,10 @@
 # Members mapped to "-" were removed by ProGuard; see docs/pipeline.md.
-class   AnimatedSprite    -                                      a       a
+class   AnimatedSprite    -                                      c       a
 field   FILE_TYPE         I                                      A       -
 field   frame             I                                      B       f
 field   frameWidths       [I                                     b       b
 field   frameHeights      [I                                     C       c
-field   frameCounts       [I                                     h       a
+field   numbers           [I                                     h       a
 field   offsetX           I                                      D       e
 field   offsetY           I                                      E       k
 field   images            [Ljavax/microedition/lcdui/Image;      F       a
@@ -53,8 +53,8 @@ method  <init>            (LAnimatedSprite;)V                    <init>  -
 method  allocateSequences (I)V                                   f       c
 method  allocateSteps     (II)V                                  c       b
 method  advance           (J)V                                   a       a
-method  setSequence       (I)V                                   g       e
-method  setStep           (I)V                                   h       b
+method  setSequence       (I)V                                   w       e
+method  setStep           (I)V                                   u       b
 method  paintAt           (Ljavax/microedition/lcdui/Graphics;)V  a      -
 method  getStepCount      ()I                                    a       a
-method  isFinished        ()Z                                    a       a
+method  isFinished        ()Z                                    b       a

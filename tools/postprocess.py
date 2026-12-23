@@ -212,12 +212,10 @@ def main():
     ap.add_argument('maps', type=pathlib.Path, help='directory of .map files')
     ap.add_argument('out', type=pathlib.Path)
     ap.add_argument('--lib', nargs='+', required=True, help='API jars, for the class hierarchy')
-    ap.add_argument('--stubs', type=pathlib.Path, help='source directory of the placeholder classes')
     args = ap.parse_args()
     first, second, owners = load_maps(sorted(args.maps.glob('*.map')))
     args.out.mkdir(parents=True, exist_ok=True)
     hierarchy, built = Hierarchy(args.lib), []
-    stubs = {p.stem for p in args.stubs.glob('*.java')} if args.stubs else set()
     for path in sorted(args.classes.glob('*.class')):
         if path.stem not in owners:
             raise SystemExit('no mapping for class %s' % path.stem)
@@ -225,8 +223,7 @@ def main():
         retroguard(cf, first)
         proguard(cf, second)
         hierarchy.add(cf)
-        if path.stem not in stubs:
-            built.append((args.out / (owners[path.stem] + '.class'), cf))
+        built.append((args.out / (owners[path.stem] + '.class'), cf))
     for path, cf in built:
         add_stackmaps(cf, hierarchy)
         path.write_bytes(cf.write())

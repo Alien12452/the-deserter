@@ -16,7 +16,8 @@ public class AnimatedSprite extends Sprite {
     int frame;
     int[] frameWidths;
     int[] frameHeights;
-    int[] frameCounts;
+    /** Frames in each image; named like an array in GameScreen, see there. */
+    int[] numbers;
     int offsetX;
     int offsetY;
     Image[] images;
@@ -63,7 +64,7 @@ public class AnimatedSprite extends Sprite {
         images = image.images;
         frameWidths = image.frameWidths;
         frameHeights = image.frameHeights;
-        frameCounts = image.frameCounts;
+        numbers = image.numbers;
         if (image.collisionWidth != 0 && image.collisionHeight != 0) {
             defineCollisionRectangle(image.collisionX, image.collisionY, image.collisionWidth, image.collisionHeight);
         }
@@ -81,7 +82,7 @@ public class AnimatedSprite extends Sprite {
         this.images = new Image[images];
         frameWidths = new int[images];
         frameHeights = new int[images];
-        frameCounts = new int[images];
+        numbers = new int[images];
     }
 
     protected void setImage(int index, Image image, int frameWidth, int frameCount, int frameHeight) {
@@ -89,7 +90,7 @@ public class AnimatedSprite extends Sprite {
         images[index] = image;
         frameWidths[index] = frameWidth;
         frameHeights[index] = frameHeight;
-        frameCounts[index] = frameCount;
+        numbers[index] = frameCount;
     }
 
     public void setFrame(int index) {
