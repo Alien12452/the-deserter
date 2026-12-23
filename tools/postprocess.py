@@ -60,45 +60,6 @@ def load_maps(paths):
     return first, second, owners
 
 
-def javac_layout(cf):
-    """Rebuild the pool in the order javac 1.3/1.4 writes it."""
-    pool, seen = [], {}
-
-    def put(e):
-        k = e.key()
-        if k not in seen:
-            seen[k] = e
-            pool.append(e)
-        return seen[k]
-
-    for a in cf.codes():
-        for p in sorted(a.consts):
-            a.consts[p] = put(a.consts[p])
-        a.handlers = [(s, e, h, t and put(t)) for s, e, h, t in a.handlers]
-    cf.this, cf.super = put(cf.this), put(cf.super)
-    cf.interfaces = [put(i) for i in cf.interfaces]
-
-    def attrs(items):
-        for a in items:
-            a.name = put(a.name)
-            for field in ('value', 'source'):
-                if hasattr(a, field):
-                    setattr(a, field, put(getattr(a, field)))
-            for field in ('classes', 'names'):
-                if hasattr(a, field):
-                    setattr(a, field, [put(x) for x in getattr(a, field)])
-            attrs(getattr(a, 'attrs', []))
-
-    for m in cf.fields + cf.methods:
-        m.name, m.desc = put(m.name), put(m.desc)
-        attrs(m.attrs)
-    attrs(cf.attrs)
-    for e in pool:  # grows while iterating: referenced entries follow their users
-        e.v = [put(x) if isinstance(x, Entry) else x for x in e.v]
-    cf.pool = pool
-    cf.major, cf.minor = 45, 3
-
-
 def retroguard(cf, names):
     """Strip debug attributes and rename, reusing freed string slots first-fit."""
     keep = (b'Code', b'Exceptions', b'ConstantValue')
@@ -251,21 +212,20 @@ def main():
     ap.add_argument('maps', type=pathlib.Path, help='directory of .map files')
     ap.add_argument('out', type=pathlib.Path)
     ap.add_argument('--lib', nargs='+', required=True, help='API jars, for the class hierarchy')
-    ap.add_argument('--stubs', type=pathlib.Path, help='placeholders for classes not decompiled yet')
+    ap.add_argument('--stubs', type=pathlib.Path, help='source directory of the placeholder classes')
     args = ap.parse_args()
     first, second, owners = load_maps(sorted(args.maps.glob('*.map')))
     args.out.mkdir(parents=True, exist_ok=True)
     hierarchy, built = Hierarchy(args.lib), []
-    stubs = sorted(args.stubs.glob('*.class')) if args.stubs else []
-    for path in stubs + sorted(args.classes.glob('*.class')):
+    stubs = {p.stem for p in args.stubs.glob('*.java')} if args.stubs else set()
+    for path in sorted(args.classes.glob('*.class')):
         if path.stem not in owners:
             raise SystemExit('no mapping for class %s' % path.stem)
         cf = ClassFile(path.read_bytes())
-        javac_layout(cf)
         retroguard(cf, first)
         proguard(cf, second)
         hierarchy.add(cf)
-        if path not in stubs:
+        if path.stem not in stubs:
             built.append((args.out / (owners[path.stem] + '.class'), cf))
     for path, cf in built:
         add_stackmaps(cf, hierarchy)

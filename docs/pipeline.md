@@ -63,7 +63,10 @@ the original source:
   first. Such methods are reconstructed in `src/` and marked with a comment; their
   bodies are guesses that touch the right members in the right order.
 - **A string sits among the methods' names and descriptors.** It is a real original
-  name that is also used elsewhere. This is how `setImage` in `AnimatedSprite` is known.
+  name that is also used elsewhere. This is how `setImage` in `AnimatedSprite` and
+  `getString` in `DeserterMidlet` are known.
+- **A descriptor stays in its own slot although nothing calls the method.** Removed
+  code called it.
 - **Everything is shifted by a few slots.** Each distinct field, parameter and local
   variable name takes a slot, so the number of different names matters. This is why
   the parameter of `allocateImages` shares its name with a field.
@@ -72,5 +75,5 @@ All other names in `src/` are ours.
 
 ## Not done yet
 
-- `c.class` (the main game) and `z.class` (the MIDlet). `stubs/` has placeholders
-  with the members that finished classes call.
+- `c.class`, the main game. `stubs/` has a placeholder with the members that the
+  finished classes call.

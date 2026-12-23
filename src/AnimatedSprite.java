@@ -316,9 +316,9 @@ public class AnimatedSprite extends Sprite {
 
     public static AnimatedSprite load(GameScreen screen, int id) throws IOException {
         AnimatedSprite sprite = null;
-        InputStream stream = "".getClass().getResourceAsStream(z.resourceName(id, "sex"));
+        InputStream stream = "".getClass().getResourceAsStream(DeserterMidlet.resourceName(id, "sex"));
         if (stream == null) {
-            stream = z.openResource(id);
+            stream = DeserterMidlet.openResource(id);
         }
         DataInputStream in = new DataInputStream(stream);
         int version = in.readInt();

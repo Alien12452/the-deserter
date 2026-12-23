@@ -1,5 +1,12 @@
 # Only the members used by the classes decompiled so far.
-class   GameScreen        -                                      b       c
-method  drawPacked        (Ljavax/microedition/lcdui/Graphics;[BZII[IIIZZIIII)V    a  a
-method  drawPackedScaled  (Ljavax/microedition/lcdui/Graphics;[BZII[IIIIIZZIIII)V  a  a
-method  loadImage         (I)Ljavax/microedition/lcdui/Image;    c       b
+class   GameScreen        -                                                        b   c
+method  drawPacked        (Ljavax/microedition/lcdui/Graphics;[BZII[IIIZZIIII)V    a   a
+method  drawPackedScaled  (Ljavax/microedition/lcdui/Graphics;[BZII[IIIIIZZIIII)V  a   a
+method  loadImage         (I)Ljavax/microedition/lcdui/Image;                      c   b
+method  getSettings       ()[Z                                                     B   a
+method  setSettings       ([Z)V                                                    a   a
+method  show              (Ljavax/microedition/lcdui/Displayable;)V                a   a
+method  prepare           ()V                                                      ac  U
+method  start             ()V                                                      ae  r
+method  stop              ()V                                                      af  Q
+method  release           ()V                                                      h   y
