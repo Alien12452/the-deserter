@@ -41,6 +41,11 @@ in it are the same.
 
 If a class does not match, `make` prints `DIFFERS` and fails.
 
+## Playing it on a computer
+
+[port/](port/README.md) has a desktop port: the same source, running in a window with
+current Java. It needs neither the original compiler nor a phone emulator.
+
 ## How it works
 
 The original classes were obfuscated, so compiling the source is not enough.
@@ -56,6 +61,7 @@ this in detail.
 | `docs/` | How the build was reconstructed |
 | `orig/` | Your copy of the game, and the hashes of its files |
 | `toolchain/` | The compiler and API jars, and their hashes |
+| `port/` | The desktop port; not part of the matching build |
 
 ## About the source
 

@@ -4,6 +4,7 @@
 !/orig/SHA256SUMS
 
 /build/
+/port/build/
 /toolchain/*.jar
 /.vscode/
 __pycache__/
