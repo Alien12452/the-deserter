@@ -5,13 +5,14 @@ The original toolchain, inferred from the constant pools of the shipped classes:
 
     javac -g  ->  RetroGuard  ->  ProGuard (< 3, -overloadaggressively)  ->  preverify
 
-This models what those tools do to a class file; see docs/pipeline.md. With --proguard,
-the real ProGuard does its part.
+This models what those tools do to a class file; see docs/pipeline.md. With --proguard
+and --preverify, the real tools do their part.
 """
 import argparse
 import pathlib
 import re
 
+import realpreverify
 import realproguard
 from classfile import CLASS, NAT, REFS, STRING, UTF8, ClassFile, Entry
 from stackmap import Hierarchy, add_stackmaps
@@ -231,6 +232,7 @@ def main():
     ap.add_argument('out', type=pathlib.Path)
     ap.add_argument('--lib', nargs='+', required=True, help='API jars, for the class hierarchy')
     ap.add_argument('--proguard', metavar='JAR', help='run this ProGuard 2.1 instead of imitating it')
+    ap.add_argument('--preverify', metavar='PROGRAM', help='run this preverify instead of imitating it')
     args = ap.parse_args()
     first, second, owners = load_maps(sorted(args.maps.glob('*.map')))
     args.out.mkdir(parents=True, exist_ok=True)
@@ -249,10 +251,14 @@ def main():
     else:
         for cf in classes:
             proguard(cf, second)
+    if args.preverify:
+        classes = realpreverify.run(classes, args.preverify, args.lib, args.out.parent / 'preverify')
+    else:
+        for cf in classes:
+            hierarchy.add(cf)
+        for cf in classes:
+            add_stackmaps(cf, hierarchy)
     for cf in classes:
-        hierarchy.add(cf)
-    for cf in classes:
-        add_stackmaps(cf, hierarchy)
         (args.out / (cf.this.v[0].v[0].decode() + '.class')).write_bytes(cf.write())
 
 

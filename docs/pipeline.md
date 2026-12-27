@@ -13,14 +13,15 @@ only that version.
 |---|---|---|
 | RetroGuard | Imitated | Imitated |
 | ProGuard | Imitated | ProGuard 2.1 |
-| `preverify` | Imitated | Imitated |
+| `preverify` | Imitated | `preverify1.0` of the Wireless Toolkit |
 | Written to | `build/<version>/` | `build/original/<version>/` |
 
 Both must give the original classes. The imitation needs fewer files and makes it easier to
 see why something differs. The real ProGuard finds unused members itself, so it shows that
 the source and the maps would have worked in the original build.
-[tools/realproguard.py](../tools/realproguard.py) runs it, and leaves its input, output, mapping
-files and log in `build/original/<version>/proguard/`.
+[tools/realproguard.py](../tools/realproguard.py) and
+[tools/realpreverify.py](../tools/realpreverify.py) run the tools, and leave their input, output
+and logs in `proguard/` and `preverify/` in `build/original/<version>/`.
 
 ## What is matched
 
@@ -49,12 +50,18 @@ them against `toolchain/SHA256SUMS`.
 | `tools.jar` | JDK 1.4.2, `lib/tools.jar`: <https://archive.org/details/jdk1.4.2> |
 | `cldcapi11.jar`, `midpapi20.jar`, `mmapi.jar` | Sun Java Wireless Toolkit 2.5.2_01, `lib/`: <https://archive.org/details/sun_java_wireless_toolkit-2.5.2_01-linuxi486.bin> |
 
-`PIPELINE=original` also needs this file, which is checked against
+`PIPELINE=original` also needs these files, which are checked against
 `toolchain/SHA256SUMS-original`:
 
 | File | From |
 |---|---|
 | `proguard.jar` | ProGuard 2.1, `lib/proguard.jar` in `proguard2.1.zip`: <https://sourceforge.net/projects/proguard/files/proguard/2.1/> |
+| `preverify` | The same Wireless Toolkit, `bin/preverify1.0`. The installer is a shell script with a zip file in it, so `unzip` can take the file out without running it. Make it executable. |
+
+`preverify` is a 32-bit Linux program. If your system has no 32-bit C library, put
+`ld-linux.so.2` and `libc.so.6` of one in `toolchain/lib32/`, and it is used from there. On
+Fedora they are in the package `glibc.i686` (`dnf download glibc.i686`, then `rpm2cpio`).
+Any version should do (tried with glibc 2.44), so they are not checked.
 
 The first two are third-party uploads, not downloads from Oracle. The compiler is plain
 Java and runs on a current JVM.
@@ -100,12 +107,19 @@ RetroGuard step, and the results were compared before `preverify`.
   of a current Java they do not (tried for all versions but `1.1.8-128x128`). Many members
   still get other names, as expected when many middle names are guesses.
 
-`make PIPELINE=original` repeats the first of these checks.
+`make PIPELINE=original` repeats the first of these checks, and the one below.
 
 ProGuard 2.1 ignores the member lines of a mapping file unless they have line numbers, so
 write `    1:1:int a -> b`.
 
-RetroGuard and `preverify` have not been run.
+### Checked against the real preverify
+
+`preverify1.0` from the Wireless Toolkit 2.5.2, run on the output of ProGuard 2.1, gives the
+original classes of all five versions, byte for byte. The toolkit is newer than the game, so
+the original build must have had another copy. `preverify1.1` from the same toolkit has not
+been tried.
+
+RetroGuard has not been run.
 
 `tools/postprocess.py` refuses names that the tools could not have given: a method that
 overrides one of the phone's API keeps its name, no other method gets such a name, and

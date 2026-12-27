@@ -6,5 +6,7 @@
 /build/
 /port/build/
 /toolchain/*.jar
+/toolchain/preverify
+/toolchain/lib32/
 /.vscode/
 __pycache__/
