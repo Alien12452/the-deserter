@@ -22,6 +22,9 @@ import javax.microedition.media.MediaException;
 import javax.microedition.media.Player;
 import javax.microedition.media.PlayerListener;
 import javax.microedition.media.control.VolumeControl;
+//#if 1.1.8
+//# import javax.microedition.rms.RecordStore;
+//#endif
 
 /**
  * The game itself: loading screen, menus, sound, saved game, the script
@@ -40,7 +43,7 @@ import javax.microedition.media.control.VolumeControl;
  */
 public class GameScreen extends GameCanvas implements PlayerListener, Runnable, CommandListener {
     public DeserterMidlet midlet;
-    //#if 1.3.1
+    //#if 1.1.8 1.3.1
     //# private Graphics graphics;
     //#else
     // Unused and removed from the shipped class.
@@ -55,14 +58,14 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
     public int bufferX;
     public int bufferY;
     public boolean bufferChanged;
-    //#if 1.3.1
+    //#if 1.1.8 1.3.1
     //# public boolean useLinePixels = true;
     //#else
     protected boolean useLinePixels = true;
     //#endif
     /** Palette entries with this value are not drawn. */
     static final int TRANSPARENT = 0;
-    //#if 1.3.1
+    //#if 1.1.8 1.3.1
     //# // Two removed fields, this one and UNKNOWN2, left only their places in the constant pool.
     //# // Their types and names are guesses.
     //# static final int UNKNOWN1 = 0;
@@ -131,7 +134,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
     protected int backlightOption = -1;
     String[] extraOptions;
     boolean[] settings;
-    //#if 1.3.1
+    //#if 1.1.8 1.3.1
     //# private Vector unusedNames = new Vector();
     //#else
     // Unused and removed from the shipped class.
@@ -145,7 +148,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
     long elapsedTime;
     long lastTime;
     boolean visible;
-    //#if 1.3.1
+    //#if 1.1.8 1.3.1
     //# /** What is on the screen; nothing uses it. */
     //# Displayable shown;
     //#endif
@@ -154,7 +157,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
     protected long pressedKeys;
     /** The state when the game was hidden, or -1. */
     int hiddenState;
-    //#if 1.3.1
+    //#if 1.1.8 1.3.1
     //# static final int UNKNOWN2 = 0;
     //#endif
 
@@ -184,7 +187,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
     // Menus
     String startLabel;
     String newGameLabel;
-    //#if 1.3.1
+    //#if 1.1.8 1.3.1
     //# String resumeLabel;
     //#endif
     String helpLabel;
@@ -240,7 +243,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
     /** Whose inventory is in use. */
     public byte character;
     public byte spritesLoaded;
-    //#if 1.3.1
+    //#if 1.1.8 1.3.1
     //# static final int TEXT_LINES = 4;
     //#else
     static final int TEXT_LINES = 9;
@@ -260,7 +263,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
     public int backgroundId;
     public int timerIndex;
     public Image backgroundImage;
-    //#if 1.3.1
+    //#if 1.1.8 1.3.1
     //# /** Removed from the shipped class with setActive and isActive, which are all that used it. */
     //# boolean active;
     //#endif
@@ -273,7 +276,9 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
     //#if 1.7.3
     public boolean itemAdded;
     //#endif
+    //#if 1.3.1 1.7.3
     public boolean backgroundChanged;
+    //#endif
     public int spriteCount;
     public int widestItem;
     public boolean[] spritePaused;
@@ -329,7 +334,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
     /** True until the script reaches its end, even while it waits for a text or an animation. */
     public boolean scriptRunning = false;
     public byte pictureCount = 0;
-    //#if 1.3.1
+    //#if 1.1.8 1.3.1
     //# /** Loop counters and a digit that are fields. */
     //# public int position;
     //# public int digit;
@@ -371,14 +376,14 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
     static final int MODE_BLANK = 18;
     /** An object of the inventory was chosen. */
     static final int MODE_OBJECT_CHOSEN = 19;
-    //#if 1.3.1
+    //#if 1.1.8 1.3.1
     //# // Two more that were removed from the shipped class; other names in it are shared with theirs.
     //# static final int l = 0;
     //# static final int z = 0;
     //#endif
     /** Choosing what to use the object with or talk about it to. */
     static final int MODE_TARGETS = 20;
-    //#if 1.3.1
+    //#if 1.1.8 1.3.1
     //# /** Start of the game: ask about a saved game if there is one. */
     //# static final int MODE_START = 22;
     //# /** Asking whether to continue the saved game. */
@@ -392,7 +397,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
     static final int MODE_THE_END = 25;
     /** The end of the text was reached. */
     static final int MODE_TEXT_READ = 28;
-    //#if 1.3.1
+    //#if 1.1.8 1.3.1
     //# /** Asking whether a new game may replace the saved one. */
     //# static final int MODE_ASK_OVERWRITE = 29;
     //#else
@@ -412,6 +417,10 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
     // In-game display
     /** The same as midlet. */
     public DeserterMidlet owner;
+    //#if 1.1.8
+    //# /** Where update is, for debugging; nothing shows it. */
+    //# int progressCode;
+    //#endif
     /** One more than the first visible line of longTextLines. */
     int textLine;
     short[] lineBreaks = new short[25];
@@ -436,7 +445,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
     byte firstRoom;
     long frameTime;
     long lastPaint;
-    //#if 1.3.1
+    //#if 1.1.8 1.3.1
     //# /** Bits of the keys that are down, or 0 when they have been handled. */
     //# long keyBits;
     //#else
@@ -445,7 +454,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
     /** The last key as one of Input. action is the same, but is used up by update. */
     long key;
     long action;
-    //#if 1.3.1
+    //#if 1.1.8 1.3.1
     //# /** When the story ended; nothing uses it. */
     //# long wonTime;
     //#endif
@@ -455,7 +464,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
     boolean itemsOpen;
     /** Also draw the upper part of the frame. */
     boolean paintAll = true;
-    //#if 1.3.1
+    //#if 1.1.8 1.3.1
     //# boolean unusedFlag = true;
     //# boolean firstPaint = true;
     //# boolean introduction;
@@ -480,7 +489,11 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
     int mode;
     int line;
     /** The characters in fontImage, 22 in a row. */
+    //#if 1.1.8
+    //# String fontCharacters = " ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz\u00c4\u00d6\u00dc\u00e4\u00f6\u00fc\u00df.,;-+!?\"'><$():/1234567890*\u00e7\u00e2\u00e0\u00e1\u00ea\u00e8\u00e9\u00ee\u00f4\u00f2\u00f3\u00fb\u00f9\u00fa\u00ab\u00bb&";
+    //#else
     String fontCharacters = " ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz\u00c4\u00d6\u00dc\u00e4\u00f6\u00fc\u00df.,;-+!?\"'><$():/1234567890*\u00e7\u00e2\u00e0\u00e1\u00ea\u00e8\u00e9\u00ee\u00f4\u00f2\u00f3\u00fb\u00f9\u00fa\u00ab\u00bb&\u00f1\u00ed\u00a1\u00bf_\u00ba\u00c9\u00ec\u00c8\u00c0\u00ef\u00c7\u00ca";
+    //#endif
     byte[][] unusedData = new byte[5][];
 
     // ---- Pixel buffer ----
@@ -489,13 +502,13 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         this.midlet = midlet;
         setFullScreenMode(true);
         setBufferBounds(0, 0, getWidth(), getHeight());
-        //#if 1.3.1
+        //#if 1.1.8 1.3.1
         //# graphics = getGraphics();
         //#endif
     }
 
     public void refresh() {
-        //#if 1.3.1
+        //#if 1.1.8 1.3.1
         //# try {
         //#     draw(graphics);
         //#     flushGraphics();
@@ -508,14 +521,18 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         //#endif
     }
 
+    //#if 1.3.1 1.7.3
     public void paint(Graphics g) {
+    //#endif
         //#if 1.7.3
         try {
             draw(g);
         } catch (Exception e) {
         }
         //#endif
+    //#if 1.3.1 1.7.3
     }
+    //#endif
 
     public void setBufferBounds(int x, int y, int width, int height) {
         bufferX = x;
@@ -868,7 +885,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         return super.getWidth();
     }
 
-    //#if 1.3.1
+    //#if 1.1.8 1.3.1
     //# // Removed from the shipped class as unused; it got the display.
     //# public void vibrate(long duration) {
     //#     Display.getDisplay(midlet).vibrate((int) duration);
@@ -885,25 +902,40 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
     public void setDevice(int device, boolean on) {
     }
 
-    //#if 1.3.1
+    //#if 1.1.8 1.3.1
     //# public void initKeys(DeserterMidlet midlet) throws IOException {
     //#else
     public void initKeys(DeserterMidlet midlet) {
     //#endif
-        int unused1, unused2, unused3; // the original reserves room for three more variables
+        //#if 1.1.8
+        //# int x, y, i; // red, green and blue; the original reused names from elsewhere
+        //#else
+        int unused1, unused2, unused3; // room the original reserves; version 1.1.8 has colours here
+        //#endif
         initBuffer(midlet);
         loadingData = DeserterMidlet.loadResource(Resource.LOADING_DATA);
         barX = getWidth() / 3;
         barY = getHeight() - 20;
         barWidth = 40;
         barHeight = 6;
+        //#if 1.1.8
+        //# x = 0;
+        //# y = 0;
+        //# i = 0;
+        //# foreground = 0 | x << 16 | y << 8 | i;
+        //# x = 255;
+        //# y = 255;
+        //# i = 255;
+        //# background = 0 | x << 16 | y << 8 | i;
+        //#else
         foreground = Color.WHITE;
         background = Color.BLACK;
+        //#endif
         arrowWidth = 10;
         arrowHeight = 7;
         arrowX = getWidth() - arrowWidth;
         arrowY = getHeight() - arrowHeight;
-        //#if 1.3.1
+        //#if 1.1.8 1.3.1
         //# keyCodes[14] = -7;
         //# keyCodes[15] = -6;
         //#else
@@ -986,7 +1018,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
     }
 
     /** Save the settings. The odd name is the original one. */
-    //#if 1.3.1
+    //#if 1.1.8 1.3.1
     //# void set() {
     //#     String data = "";
     //#     for (int i = 0; i < settings.length; i++) {
@@ -1018,7 +1050,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         settings[option] = on;
         if (option == soundOption) {
             midlet.soundOn = on;
-            //#if 1.3.1
+            //#if 1.1.8 1.3.1
             //# if (on && musicOption != -1 && midlet.musicOn) {
             //#     changeOption(musicOption, false);
             //#else
@@ -1031,7 +1063,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
             }
         } else if (option == musicOption) {
             midlet.musicOn = on;
-            //#if 1.3.1
+            //#if 1.1.8 1.3.1
             //# if (on && soundOption != -1 && midlet.soundOn) {
             //#     changeOption(soundOption, false);
             //#else
@@ -1057,7 +1089,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
 
     public Image loadImage(int id) throws IOException {
         try {
-        //#if 1.3.1
+        //#if 1.1.8 1.3.1
         //#     return Image.createImage("/_" + Integer.toHexString(id).toUpperCase() + ".png");
         //# } catch (Exception e) {
         //#     byte[] imageData = DeserterMidlet.loadResource(id);
@@ -1088,7 +1120,11 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
             if (state == STATE_QUIT) {
                 try {
                     Thread.sleep(4000);
+                    //#if 1.1.8
+                    //# midlet.destroyApp(true);
+                    //#else
                     quit();
+                    //#endif
                     return;
                 } catch (Exception e) {
                 }
@@ -1133,10 +1169,16 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
 
     /** The splash image in the middle of the screen. */
     private final void paintSplash(Graphics g) {
+        //#if 1.1.8
+        //# g.setColor(foreground);
+        //# g.fillRect(0, 0, getWidth(), getHeight());
+        //# if (splash != null) {
+        //#else
         g.setColor(background);
         g.fillRect(0, 0, getWidth(), getHeight());
         if (splash != null) {
-            //#if 1.3.1
+        //#endif
+            //#if 1.1.8 1.3.1
             //# g.drawImage(splash, 0, 0, Graphics.TOP | Graphics.LEFT);
             //#else
             g.drawImage(splash, (getWidth() - splash.getWidth()) / 2, (getHeight() - splash.getHeight()) / 2,
@@ -1155,7 +1197,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
                 if (barBackground != null) {
                     g.drawImage(barBackground, barX, barY, Graphics.TOP | Graphics.LEFT);
                 }
-                //#if 1.3.1
+                //#if 1.1.8 1.3.1
                 //# paintArrow(g);
                 //#else
                 paintLoaded(g);
@@ -1198,16 +1240,24 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         try {
             splash = loadImage(Resource.SPLASH);
             barBackground = Image.createImage(barWidth, barHeight);
+            //#if 1.1.8
+            //# barBackground.getGraphics().drawImage(splash, (getWidth() - splash.getWidth()) / 2 - barX,
+            //#else
             Graphics g = barBackground.getGraphics();
             g.setColor(background);
             g.fillRect(0, 0, barWidth, barHeight);
             g.drawImage(splash, (getWidth() - splash.getWidth()) / 2 - barX,
+            //#endif
                     (getHeight() - splash.getHeight()) / 2 - barY, Graphics.TOP | Graphics.LEFT);
             arrowBackground = Image.createImage(arrowWidth, arrowHeight);
+            //#if 1.1.8
+            //# arrowBackground.getGraphics().drawImage(splash, (getWidth() - splash.getWidth()) / 2 - arrowX,
+            //#else
             g = arrowBackground.getGraphics();
             g.setColor(background);
             g.fillRect(0, 0, arrowWidth, arrowHeight);
             g.drawImage(splash, (getWidth() - splash.getWidth()) / 2 - arrowX,
+            //#endif
                     (getHeight() - splash.getHeight()) / 2 - arrowY, Graphics.TOP | Graphics.LEFT);
             refresh();
         } catch (Exception e) {
@@ -1218,6 +1268,9 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         return midlet.submitScore(getScore());
     }
 
+    //#if 1.1.8
+    //# // Removed from the shipped class, as nothing uses it yet
+    //#endif
     public void resetTimer() {
         lastTime = System.currentTimeMillis();
     }
@@ -1272,7 +1325,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
 
     public void show(Displayable displayable) {
         Display display = Display.getDisplay(midlet);
-        //#if 1.3.1
+        //#if 1.1.8 1.3.1
         //# shown = displayable;
         //#else
         if (display.getCurrent() == displayable) {
@@ -1327,11 +1380,16 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
                     } else {
                         continueGame();
                     }
-                //#if 1.3.1
+                //#if 1.1.8 1.3.1
                 //# }
                 //# previousState = STATE_PAUSED;
                 //# showGame();
                 //# started = true;
+                //#endif
+                //#if 1.1.8
+                //# gameThread = new Thread(this);
+                //# gameThread.start();
+                //#elif 1.3.1
                 //# startGameThread();
                 //#else
                 } else {
@@ -1352,7 +1410,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         state = id;
     }
 
-    //#if 1.3.1
+    //#if 1.1.8 1.3.1
     //# /** Empty in this version, like paintOther, actionReleased and menuSelected. */
     //# public void continueGame() {
     //#else
@@ -1365,7 +1423,11 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         checkAction(actions);
     }
 
+    //#if 1.1.8
+    //# public void actionReleased(long released) {
+    //#else
     public void actionReleased(long actions) {
+    //#endif
     }
 
     /** Leave the loading screen with any key, and the game with back or the right soft key. */
@@ -1381,7 +1443,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         }
     }
 
-    //#if 1.3.1
+    //#if 1.1.8 1.3.1
     //# public long getHeldKeys() {
     //#     return heldKeys;
     //# }
@@ -1405,7 +1467,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         return actions;
     }
 
-    //#if 1.3.1
+    //#if 1.1.8 1.3.1
     //# public void keyPressed(int keyCode) {
     //#     int actions = getActions(keyCode);
     //#     pressedKeys |= actions;
@@ -1485,6 +1547,11 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         }
     }
 
+    //#if 1.1.8
+    //# public void keyRepeated(int keyCode) {
+    //# }
+    //#endif
+
     // Removed from the shipped class as unused; its body is a guess.
     public void clearKeys() {
         heldKeys = pressedKeys = 0;
@@ -1492,12 +1559,14 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
 
     // ---- Starting and stopping ----
 
+    //#if 1.3.1 1.7.3
     void startGameThread() {
         gameThread = new Thread(this);
         gameThread.setPriority(Thread.MIN_PRIORITY);
         gameThread.start();
     }
 
+    //#endif
     public void start() {
         setState(previousState);
     }
@@ -1506,12 +1575,22 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         loadingThread = gameThread = null;
     }
 
+    //#if 1.3.1 1.7.3
     public void quit() {
         midlet.destroyApp(true);
     }
 
+    //#endif
     public void resume() {
-        //#if 1.3.1
+        //#if 1.1.8
+        //# if (hiddenState == STATE_LOADING || hiddenState == STATE_QUIT) {
+        //#     loadingThread = new Thread(this);
+        //#     loadingThread.start();
+        //#     hiddenState = -1;
+        //# } else if (hiddenState == STATE_GAME && gameThread == null) {
+        //#     gameThread = new Thread(this);
+        //#     gameThread.start();
+        //#elif 1.3.1
         //# if (loaded) {
         //#     if (hiddenState == STATE_LOADING || hiddenState == STATE_QUIT) {
         //#         loadingThread = new Thread(this);
@@ -1549,7 +1628,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
 
     // The next two were removed from the shipped class as unused; only the descriptors are known.
     public void setActive(boolean on) {
-        //#if 1.3.1
+        //#if 1.1.8 1.3.1
         //# active = on;
         //#else
         visible = on;
@@ -1557,7 +1636,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
     }
 
     public boolean isActive() {
-        //#if 1.3.1
+        //#if 1.1.8 1.3.1
         //# return active;
         //#else
         return visible;
@@ -1570,13 +1649,20 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         }
     }
 
-    //#if 1.3.1
+    //#if 1.1.8 1.3.1
     //# // Removed from the shipped class as unused. The constant pool has room for four names here
     //# // and shows that it did not use Alert; the body only fills that room.
     //# public void showAlert(String title, String text) {
     //#     String heading = title;
     //#     String body = text;
-    //#else
+    //#endif
+    //#if 1.1.8
+    //#     // A guess; something removed used these two and showAlert, see isRunning
+    //#     if (!isActive()) {
+    //#         setActive(true);
+    //#     }
+    //#endif
+    //#if 1.7.3
     // Removed from the shipped class as unused; it called getString.
     public void showAlert(String title, int id) {
         Alert alert = new Alert(title, getString(id), null, AlertType.INFO);
@@ -1587,7 +1673,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
 
     // ---- Sound ----
 
-    //#if 1.3.1
+    //#if 1.1.8 1.3.1
     //# public void initSounds(DeserterMidlet midlet) throws IOException {
     //#else
     public void initSounds(DeserterMidlet midlet) {
@@ -1595,7 +1681,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         initKeys(midlet);
         this.midlet = midlet;
         growSounds(5);
-        //#if 1.3.1
+        //#if 1.1.8 1.3.1
         //# maxPrefetched = 5;
         //# keepPlayers = true;
         //# maxSoundBytes = 32768;
@@ -1627,7 +1713,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
             //#endif
             int index = loadSound(id);
             soundDisposable[index] = disposable;
-            //#if 1.3.1
+            //#if 1.1.8 1.3.1
             //# players[index].setLoopCount(loops);
             //# try {
             //#     ((VolumeControl) players[index].getControl("VolumeControl")).setLevel(volume);
@@ -1644,7 +1730,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
             }
             try {
                 players[index].setMediaTime(0);
-            //#if 1.3.1
+            //#if 1.1.8 1.3.1
             //# } catch (MediaException e) {
             //#else
             } catch (Exception e) {
@@ -1714,7 +1800,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
                 type = midlet.getResourceType() - 3;
             } else {
                 for (type = 0; type < SOUND_EXTENSIONS.length; type++) {
-                    //#if 1.3.1
+                    //#if 1.1.8 1.3.1
                     //# soundData = DeserterMidlet.readFile("/_" + Integer.toHexString(id).toUpperCase()
                     //#         + "." + SOUND_EXTENSIONS[type]);
                     //#else
@@ -1865,7 +1951,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
 
     // ---- Menus outside the game ----
 
-    //#if 1.3.1
+    //#if 1.1.8 1.3.1
     //# public void initMenus(DeserterMidlet midlet) throws IOException {
     //#     initSounds(midlet);
     //#     createCommands();
@@ -1885,7 +1971,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         for (int i = 0; i < menuIcons.length; i++) {
             menuIcons[i] = loadIcon(Resource.MENU_ICONS + i);
         }
-        //#if 1.3.1
+        //#if 1.1.8 1.3.1
         //# createHelp(midlet.getString(Text.HELP_TEXT));
         //#else
         String text = midlet.getString(Text.HELP_TEXT);
@@ -1901,7 +1987,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         //#endif
         aboutLabel = midlet.getString(Text.ABOUT);
         aboutForm = new Form(midlet.getString(Text.ABOUT));
-        //#if 1.3.1
+        //#if 1.1.8 1.3.1
         //# // The string comes from the other class; that it goes through the object left a trace
         //# aboutForm.append(midlet.getString(Text.CREDITS) + midlet.getAppProperty("MIDlet-Version") + midlet.BUILD);
         //#else
@@ -1926,7 +2012,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         formBackCommand = new Command(midlet.getString(Text.BACK), Command.BACK, 0);
     }
 
-    //#if 1.3.1
+    //#if 1.1.8 1.3.1
     //# public void createMenu() {
     //#else
     public synchronized void createMenu() {
@@ -1935,7 +2021,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         menuList = new List(midlet.getString(Text.TITLE), List.IMPLICIT);
         startLabel = midlet.getString(started ? Text.RESUME : saved ? Text.CONTINUE : Text.START);
         menuList.append(startLabel, menuIcons[Icon.START]);
-        //#if 1.3.1
+        //#if 1.1.8 1.3.1
         //# Vector extra = getExtraItems();
         //# if (extra != null) {
         //#     for (int a = 0; a < extra.size() / 3; a++) {
@@ -1959,7 +2045,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         }
     }
 
-    //#if 1.3.1
+    //#if 1.1.8 1.3.1
     //# /** More entries for the menu: name, icon, and when to show it. There are none in this version. */
     //# public Vector getExtraItems() {
     //#     return null;
@@ -2002,7 +2088,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         show(form);
     }
 
-    //#if 1.3.1
+    //#if 1.1.8 1.3.1
     //# public void createHelp(String text) {
     //#     helpForm = new Form(midlet.getString(Text.HELP));
     //#     helpForm.append(text);
@@ -2066,7 +2152,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         }
         optionsList.setCommandListener(this);
         optionsList.addCommand(formBackCommand);
-        //#if 1.3.1
+        //#if 1.1.8 1.3.1
         //# setSettings(settings);
         //# show(optionsList);
         //#else
@@ -2084,7 +2170,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         setOption(option, on);
         if (optionsList != null) {
             String label = optionsList.getString(option);
-            //#if 1.3.1
+            //#if 1.1.8 1.3.1
             //# optionsList.set(option, label, on ? menuIcons[Icon.ON] : menuIcons[Icon.OFF]);
             //#else
             optionsList.set(option, label, menuIcons[on ? Icon.ON : Icon.OFF]);
@@ -2122,7 +2208,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         //#endif
         if (command == formBackCommand || command == cancelCommand) {
             changeState(previousState);
-        //#if 1.3.1
+        //#if 1.1.8 1.3.1
         //# } else if (command == okCommand) {
         //#else
             return;
@@ -2131,13 +2217,15 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         //#endif
             if (displayable == confirmForm) {
                 newGame();
+                //#if 1.3.1 1.7.3
                 started = true;
+                //#endif
                 changeState(STATE_GAME);
             } else {
                 setState(STATE_MENU);
             }
         }
-        //#if 1.3.1
+        //#if 1.1.8 1.3.1
         //# if (displayable == optionsList && command == List.SELECT_COMMAND) {
         //#     int index = optionsList.getSelectedIndex();
         //#else
@@ -2154,7 +2242,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
                 changeState(STATE_GAME);
             } else if (label == newGameLabel) {
                 previousState = STATE_MENU;
-                //#if 1.3.1
+                //#if 1.1.8 1.3.1
                 //# show(confirmForm);
                 //#else
                 showConfirm();
@@ -2192,10 +2280,14 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
 
     // Removed from the shipped class as unused; its body is a guess.
     public boolean isRunning() {
+        //#if 1.1.8
+        //# // A guess; something removed called showAlert
+        //# showAlert(null, null);
+        //#endif
         return gameThread != null;
     }
 
-    //#if 1.3.1
+    //#if 1.1.8 1.3.1
     //# public void initMenu(DeserterMidlet midlet) throws IOException {
     //#else
     public void initMenu(DeserterMidlet midlet) {
@@ -2237,7 +2329,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         itemWidths = new int[Menu.COUNT];
     }
 
-    //#if 1.3.1
+    //#if 1.1.8 1.3.1
     //# /** The game itself asks about a saved game; see MODE_START. */
     //# public boolean hasSavedGame() {
     //#     return false;
@@ -2253,7 +2345,9 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         resetTimer();
         //#endif
         interpret(name);
+        //#if 1.3.1 1.7.3
         resetTimer();
+        //#endif
         if (!scriptRunning) {
             switch (reaction) {
                 case Reaction.BAD_IDEA:
@@ -2309,7 +2403,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
     /** Load the file with the current script if necessary, and read the list of its events. */
     public void loadScript() {
         int oldFile = loadedScript;
-        //#if 1.3.1
+        //#if 1.1.8 1.3.1
         //# // The upper two of 16 bits are the file, or a higher bit is set for files 4 and 5
         //# byte file;
         //# scriptPosition = (short) (scriptOffset & 0xFFFF & 0x3FFF);
@@ -2482,13 +2576,13 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
             case Type.BYTE:
                 booleanVariables[variable] = byteVariables[variable] != 0;
                 break;
-            //#if 1.3.1
+            //#if 1.1.8 1.3.1
             //# case Type.STRING:
             //#     break;
             //#endif
             case Type.BOOLEAN:
                 byteVariables[variable] = (byte) (booleanVariables[variable] ? 1 : 0);
-            //#if 1.3.1
+            //#if 1.1.8 1.3.1
             //#     break;
             //# case Type.NUMBER:
             //#endif
@@ -2602,7 +2696,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
                         setBackground();
                         //#if 1.3.1
                         //# backgroundChanged = true;
-                        //#else
+                        //#elif 1.7.3
                         backgroundChanged = sceneChanged = true;
                         //#endif
                         reaction = Reaction.NONE;
@@ -2616,20 +2710,20 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
                         reaction = Reaction.NONE;
                         break;
                     case Call.HIDE_PICTURE:
-                        //#if 1.3.1
+                        //#if 1.1.8 1.3.1
                         //# System.out.println("->Run->: HideVPOverlay");
                         //#endif
                         hidePicture();
                         reaction = Reaction.NONE;
                         break;
                     case Call.PUSH_OBJECT:
-                        //#if 1.3.1
+                        //#if 1.1.8 1.3.1
                         //# System.out.println("->Run->: GetObj");
                         //#endif
                         pushObject();
                         break;
                     case Call.PUSH_SECOND_OBJECT:
-                        //#if 1.3.1
+                        //#if 1.1.8 1.3.1
                         //# System.out.println("->Run->: GetInvObj");
                         //#endif
                         pushSecondObject();
@@ -2691,21 +2785,21 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
                         reaction = Reaction.NONE;
                         break;
                     case Call.SHOW_FIRST_STEP:
-                        //#if 1.3.1
+                        //#if 1.1.8 1.3.1
                         //# System.out.println("->Run->: SetFirstAnimFrame");
                         //#endif
                         showFirstStep();
                         reaction = Reaction.NONE;
                         break;
                     case Call.SHOW_LAST_STEP:
-                        //#if 1.3.1
+                        //#if 1.1.8 1.3.1
                         //# System.out.println("->Run->: SetLastAnimFrame");
                         //#endif
                         showLastStep();
                         reaction = Reaction.NONE;
                         break;
                     case Call.PLAY_SPRITE:
-                        //#if 1.3.1
+                        //#if 1.1.8 1.3.1
                         //# System.out.println("->Run->: StartAnim");
                         //#endif
                         playSprite();
@@ -2715,21 +2809,21 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
                         }
                         break;
                     case Call.HIDE_SPRITE:
-                        //#if 1.3.1
+                        //#if 1.1.8 1.3.1
                         //# System.out.println("->Run->:StopAnim");
                         //#endif
                         hideSprite();
                         reaction = Reaction.NONE;
                         break;
                     case Call.SET_CHARACTER:
-                        //#if 1.3.1
+                        //#if 1.1.8 1.3.1
                         //# System.out.println("->Run->: SetChar");
                         //#endif
                         setCharacter();
                         reaction = Reaction.NONE;
                         break;
                     case Call.ADD_SPRITE:
-                        //#if 1.3.1
+                        //#if 1.1.8 1.3.1
                         //# System.out.println("->Run->: SetSprite2");
                         //#endif
                         addSprite();
@@ -2744,14 +2838,14 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
                         }
                         break;
                     case Call.MOVE_PICTURE_TO_FRONT:
-                        //#if 1.3.1
+                        //#if 1.1.8 1.3.1
                         //# System.out.println("->Run->: SetVPOFront");
                         //#endif
                         movePictureToFront();
                         reaction = Reaction.NONE;
                         break;
                     case Call.PLAY_SOUND:
-                        //#if 1.3.1
+                        //#if 1.1.8 1.3.1
                         //# System.out.println("->Run->: PlaySound");
                         //#endif
                         playScriptSound();
@@ -3069,7 +3163,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         } else {
             try {
                 pictures[pictureCount] = loadImage(pictureIds[pictureCount]);
-                //#if 1.3.1
+                //#if 1.1.8 1.3.1
                 //# pictureCount++;
                 //#else
                 if (pictures[pictureCount] != null) {
@@ -3083,7 +3177,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
 
     void showPicture() {
         String shown = pop().stringValue.toString();
-        //#if 1.3.1
+        //#if 1.1.8 1.3.1
         //# for (position = 0; position < pictureCount; position++) {
         //#     if (pictureNames[position].equals(shown)) {
         //#         pictureVisible[position] = true;
@@ -3098,7 +3192,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
 
     void hidePicture() {
         String hidden = pop().stringValue.toString();
-        //#if 1.3.1
+        //#if 1.1.8 1.3.1
         //# for (position = 0; position < pictureCount; position++) {
         //#     if (pictureNames[position].equals(hidden)) {
         //#         pictureVisible[position] = false;
@@ -3162,7 +3256,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
     /** Insert the name on the stack in alphabetical order; returns the new count. */
     byte addItem(StringBuffer[] list, byte count, int id) {
         String added = pop().stringValue.toString();
-        //#if 1.3.1
+        //#if 1.1.8 1.3.1
         //# byte place = 0;
         //# position = 0;
         //# found = false;
@@ -3186,7 +3280,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
             }
         }
         if (!found) {
-            //#if 1.3.1
+            //#if 1.1.8 1.3.1
             //# for (position = ++count; position > place; position--) {
             //#     list[position].setLength(0);
             //#     list[position].append(list[position - 1].toString());
@@ -3210,7 +3304,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
 
     byte removeItem(StringBuffer[] list, byte count, int id) {
         String removed = pop().stringValue.toString();
-        //#if 1.3.1
+        //#if 1.1.8 1.3.1
         //# for (position = 0; position < count; position++) {
         //#     if (list[position].toString().equals(removed)) {
         //#         list[position].setLength(0);
@@ -3258,7 +3352,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
 
     /** Read a number of two hex digits. */
     public int parseHex(String hexText) {
-        //#if 1.3.1
+        //#if 1.1.8 1.3.1
         //# position2 = 0;
         //# hexText = hexText.toUpperCase();
         //# digit = "0123456789ABCDEF".indexOf(hexText.charAt(1));
@@ -3279,7 +3373,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
 
     /** Settings 1 and 2 are the two parts of the saved game. */
     public void readSavedGame() {
-        //#if 1.3.1
+        //#if 1.1.8 1.3.1
         //# try {
         //#     savedState = owner.getSetting("1");
         //#else
@@ -3297,7 +3391,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
     /** Save the variables, room and character, and both inventories as text. */
     public void saveGame() {
         inventoryText.setLength(0);
-        //#if 1.3.1
+        //#if 1.1.8 1.3.1
         //# for (position = 0; position < inventoryCounts[Person.MULDER]; position++) {
         //#     if (position != 0) {
         //#         inventoryText.append("|");
@@ -3315,7 +3409,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         // Entries are separated by |, and the two inventories by ||
         if (inventoryCounts[Person.SCULLY] > 0) {
             inventoryText.append("|");
-        //#if 1.3.1
+        //#if 1.1.8 1.3.1
         //#     for (position = 0; position < inventoryCounts[Person.SCULLY]; position++) {
         //#         inventoryText.append("|");
         //#         inventoryText.append(inventory[Person.SCULLY][position].toString());
@@ -3339,6 +3433,13 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         stateBytes[i + 1] = character;
         //#endif
         savedState = new String(stateBytes);
+        //#if 1.1.8
+        //# // The store of the settings, if the title in sr.ini is this one
+        //# try {
+        //#     RecordStore.deleteRecordStore("X-Files DeserterRSAD8");
+        //# } catch (Exception e) {
+        //# }
+        //#endif
         try {
             owner.putSetting("1", savedState, false);
             owner.putSetting("2", inventoryText.toString(), true);
@@ -3350,7 +3451,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
     public void restoreGame() {
         stateBytes = savedState.getBytes();
         savedItem.setLength(0);
-        //#if 1.3.1
+        //#if 1.1.8 1.3.1
         //# for (position = 0; position < variableCount; position++) {
         //#     variableTypes[position] = Type.BYTE;
         //#     byteVariables[position] = stateBytes[position];
@@ -3405,7 +3506,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
 
     /** Load everything while the loading screen is up. */
     public void loadGame() throws IOException {
-        //#if 1.3.1
+        //#if 1.1.8 1.3.1
         //# mulderImage = loadImage(Resource.MULDER);
         //# scullyImage = loadImage(Resource.SCULLY);
         //# menuImage = loadImage(Resource.MENU);
@@ -3443,7 +3544,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         }
         setProgress(50);
         targets = new Vector();
-        //#if 1.3.1
+        //#if 1.1.8 1.3.1
         //# script = midlet.loadResource(Resource.SCRIPTS);
         //#else
         script = DeserterMidlet.loadResource(Resource.SCRIPTS);
@@ -3530,7 +3631,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
             menuNames[counter] = midlet.getString(Text.MENU_NAMES + counter);
         }
         stack = new byte[4096];
-        //#if 1.3.1
+        //#if 1.1.8 1.3.1
         //# for (position = 0; position < Limit.INVENTORY; position++) {
         //#     if (position < Limit.MENU_ITEMS) {
         //#         if (position < Limit.PICTURES) {
@@ -3576,7 +3677,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         variableTypes = new byte[VARIABLES];
         setProgress(85);
         // The wrong counter: this does nothing until newGame clears the variables.
-        //#if 1.3.1
+        //#if 1.1.8 1.3.1
         //# for (position = 0; counter < VARIABLES; counter++) {
         //#else
         for (int i = 0; counter < VARIABLES; counter++) {
@@ -3588,7 +3689,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         setProgress(90);
         arguments = new String[4];
         stateBytes = new byte[variableCount + 2];
-    //#if 1.3.1
+    //#if 1.1.8 1.3.1
     //#     setProgress(95);
     //#     System.gc();
     //#     setProgress(100);
@@ -3668,9 +3769,13 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
     // ---- One step of the game ----
 
     /** One step of the game. */
-    //#if 1.3.1
+    //#if 1.1.8 1.3.1
     //# public void update(long elapsed) {
-    //#else
+    //#endif
+    //#if 1.1.8
+    //#     progressCode = 0;
+    //#endif
+    //#if 1.7.3
     public void update(long time) {
         resetTimer();
     //#endif
@@ -3679,18 +3784,29 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
             for (timerIndex = 0; timerIndex < timerCount; timerIndex++) {
                 if (timerDelays[timerIndex] != 0
                         && timerDelays[timerIndex] * 1000 < System.currentTimeMillis() - timerStarts[timerIndex]) {
+                    //#if 1.1.8
+                    //# progressCode += 10000;
+                    //#endif
                     fireTimer();
+                    //#if 1.1.8
+                    //# progressCode += 10000;
+                    //#endif
                     break;
                 }
             }
         }
-        //#if 1.3.1
+        //#if 1.1.8 1.3.1
         //# // Act on the keys that were pressed since the last step
         //# key = action = 0;
         //# if (keyBits == 0) {
         //#     keyBits = getHeldKeys();
         //# }
         //# if (keyBits != 0 && keyUp == 1) {
+        //#endif
+        //#if 1.1.8
+        //#     progressCode += 10;
+        //#endif
+        //#if 1.1.8 1.3.1
         //#     if ((keyBits & Button.DOWN) > 0) {
         //#         key = Input.DOWN;
         //#     }
@@ -3708,6 +3824,8 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         //#     }
         //#     if ((keyBits & Button.NUM3) > 0) {
         //#         key = Input.CLOSE;
+        //#endif
+        //#if 1.3.1
         //#         keyBits = 0;
         //#     }
         //#     if ((keyBits & Button.NUM7) > 0 || (keyBits & Button.NUM9) > 0) {
@@ -3717,6 +3835,8 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         //#     if ((keyBits & Button.NUM1) > 0) {
         //#         keyBits = 0;
         //#         key = Input.NONE;
+        //#endif
+        //#if 1.1.8 1.3.1
         //#     }
         //#     action = key;
         //#     switch (mode) {
@@ -3832,7 +3952,13 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         switch (mode) {
             case MODE_READY:
                 if (scriptRunning) {
+                    //#if 1.1.8
+                    //# progressCode += 100;
+                    //#endif
                     trigger("a");
+                    //#if 1.1.8
+                    //# progressCode += 100;
+                    //#endif
                     break;
                 }
                 if (gameWon) {
@@ -3845,7 +3971,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
                     itemCount = selection = firstItem = 0;
                 }
                 returnMode = MODE_READY;
-                //#if 1.3.1
+                //#if 1.1.8 1.3.1
                 //# while (itemCounts[menu] == 0) {
                 //#     if (action == Input.LEFT) {
                 //#         if (--menu < 0) {
@@ -3933,7 +4059,13 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
                         arguments[argumentIndex] = items[selection].toString();
                         argumentIndex = -1;
                     }
+                    //#if 1.1.8
+                    //# progressCode += 300;
+                    //#endif
                     trigger(event);
+                    //#if 1.1.8
+                    //# progressCode += 300;
+                    //#endif
                 } else {
                     mode = MODE_READY;
                 }
@@ -3972,7 +4104,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
                 }
                 measureItems(false);
                 mode = MODE_ACTIONS;
-                //#if 1.3.1
+                //#if 1.1.8 1.3.1
                 //# selection = firstItem = 0;
                 //#else
                 action = key = unusedTime = selection = firstItem = 0;
@@ -3988,8 +4120,15 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
                     switch (selection) {
                         case ObjectMenu.LOOK:
                             event = "inv_look";
+                            //#if 1.1.8
+                            //# progressCode += 1000;
+                            //#else
                             reaction = Reaction.NOTHING_FOUND;
+                            //#endif
                             trigger(event);
+                            //#if 1.1.8
+                            //# progressCode += 1000;
+                            //#endif
                             break;
                         case ObjectMenu.TALK:
                             event = "on_talkinv";
@@ -4032,7 +4171,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
                 }
                 break;
             case MODE_TARGETS:
-            //#if 1.3.1
+            //#if 1.1.8 1.3.1
             //#     if (action == Input.SELECT) {
             //#         for (counter = 0; counter < TEXT_LINES; counter++) {
             //#             textLines[counter].setLength(0);
@@ -4047,7 +4186,15 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
             //#             selectScript(scriptNames[ScriptKind.ROOM], ScriptKind.ROOM);
             //#         }
             //#         if (!arguments[Argument.SECOND_OBJECT].equals("")) {
+            //#endif
+            //#if 1.1.8
+            //#             progressCode += 3000;
             //#             trigger(event);
+            //#             progressCode += 3000;
+            //#elif 1.3.1
+            //#             trigger(event);
+            //#endif
+            //#if 1.1.8 1.3.1
             //#         }
             //#     }
             //#     break;
@@ -4097,6 +4244,14 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
             //#                 mode = MODE_START;
             //#                 break;
             //#             case 1:
+            //#endif
+            //#if 1.1.8
+            //#                 try {
+            //#                     RecordStore.deleteRecordStore("X-Files AdventureRSAD8");
+            //#                 } catch (Exception e) {
+            //#                 }
+            //#endif
+            //#if 1.1.8 1.3.1
             //#                 gameWon = false;
             //#                 for (position = 0; position < VARIABLES; position++) {
             //#                     booleanVariables[position] = false;
@@ -4141,7 +4296,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
                 showText(midlet.getString(Text.THE_END));
                 action = 0;
                 setCaption("");
-                //#if 1.3.1
+                //#if 1.1.8 1.3.1
                 //# playSound(1, Resource.THEME_MUSIC, 1, false);
                 //# counter = 0;
                 //# wonTime = System.currentTimeMillis();
@@ -4153,7 +4308,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
                 break;
             case MODE_WON_TEXT:
                 mode = MODE_THE_END;
-            //#if 1.3.1
+            //#if 1.1.8 1.3.1
             //#     break;
             //# case MODE_THE_END:
             //#endif
@@ -4174,7 +4329,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
                 }
                 break;
             case MODE_ANIMATION:
-                //#if 1.3.1
+                //#if 1.1.8 1.3.1
                 //# if (sprites[spriteIndex[awaitedSprite]].isFinished()) {
                 //#else
                 // The test for null comes too late, but this is how the original does it
@@ -4188,6 +4343,9 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
                     awaitedSprite = -1;
                 }
         }
+        //#if 1.1.8
+        //# progressCode += 7;
+        //#endif
         //#if 1.7.3
         action = 0;
         resetTimer();
@@ -4235,7 +4393,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         lastPaint = System.currentTimeMillis();
         if (mode != MODE_BLANK) {
             g.setColor(Color.BLACK);
-            //#if 1.3.1
+            //#if 1.1.8 1.3.1
             //# if (mode != MODE_START && mode != MODE_ASK_CONTINUE && mode != MODE_ASK_OVERWRITE || introduction) {
             //#     if (introduction) {
             //#else
@@ -4250,7 +4408,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
                     g.setColor(Color.BLACK);
             //#endif
                     g.fillRect(Layout.SCENE_X, Layout.SCENE_Y, Layout.SCENE_WIDTH, Layout.SCENE_HEIGHT);
-                //#if 1.3.1
+                //#if 1.1.8 1.3.1
                 //#     drawText(g, getString(Text.INTRO_TITLE),
                 //#             Layout.WIDTH / 2 - textWidth(getString(Text.INTRO_TITLE)) / 2, Layout.TITLE_Y);
                 //#     drawText(g, getString(Text.INTRO_SUBTITLE),
@@ -4302,7 +4460,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
                         }
                     }
                 }
-            //#if 1.3.1
+            //#if 1.1.8 1.3.1
             //#     g.setClip(0, 0, Layout.WIDTH, Layout.HEIGHT);
             //#     if (mode != MODE_MENU && mode != MODE_ITEMS && mode != MODE_ITEM_CHOSEN && !paintAll && !introduction) {
             //#         g.setClip(0, Layout.LOWER_Y, Layout.WIDTH, Layout.LOWER_HEIGHT);
@@ -4489,7 +4647,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
                         if (mode == MODE_ACTIONS) {
                             break;
                         }
-                //#if 1.3.1
+                //#if 1.1.8 1.3.1
                 //#     } else {
                 //#         break;
                 //#     }
@@ -4537,7 +4695,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
             visibleItems = itemCount;
             firstItem = 0;
         }
-        //#if 1.3.1
+        //#if 1.1.8 1.3.1
         //# if (mode == MODE_TARGETS || mode == MODE_ASK_CONTINUE || mode == MODE_ASK_OVERWRITE) {
         //#else
         if (mode == MODE_TARGETS || mode == MODE_UNUSED_23 || mode == MODE_UNUSED_29) {
@@ -4558,7 +4716,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
                 itemMenuX -= itemMenuX + itemMenuWidth - Layout.WIDTH;
             }
         }
-        //#if 1.3.1
+        //#if 1.1.8 1.3.1
         //# if (mode == MODE_TARGETS) {
         //#     itemMenuX = actionMenuWidth;
         //#     if (itemMenuX + itemMenuWidth > Layout.WIDTH) {
@@ -4675,7 +4833,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
 
     // ---- Keys in the game ----
 
-    //#if 1.3.1
+    //#if 1.1.8 1.3.1
     //# /** Handle a key press. In the game, update does the work when the key is released. */
     //#else
     /** Handle a key press while the game is on: turn it into an Input, then act on it. */
@@ -4686,7 +4844,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         if (gameThread != thread || currentState() != STATE_GAME) {
             return;
         }
-        //#if 1.3.1
+        //#if 1.1.8 1.3.1
         //# keyUp = 0;
         //#else
         if ((actions & Button.DOWN) > 0) {
@@ -5031,6 +5189,20 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         if (character >= 'a' && character <= 'z' && character != 'm' && character != 'w'
                 || character >= '\u00df' || character == 'L' || character == '1') {
             width = 7;
+        //#if 1.1.8
+        //# }
+        //# if (character == '\u00ab' || character == '\u00bb') {
+        //#     width = 10;
+        //# }
+        //# if (character == ' ' || character == ',' || character == ';' || character == 'I'
+        //#         || character == 'i' || character == '.' || character == '!' || character == ':'
+        //#         || character == '\'') {
+        //#     width = 3;
+        //# }
+        //# if (character == 'l' || character == 't' || character == '-' || character == '(' || character == ')') {
+        //#     width = 5;
+        //# }
+        //#else
         } else if (character == '\u00ab' || character == '\u00bb') {
             width = 10;
         }
@@ -5042,6 +5214,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
                 || character == '\'' || character == '\u00ba' || character == '\u00a1') {
             width = 3;
         }
+        //#endif
         return width;
     }
 

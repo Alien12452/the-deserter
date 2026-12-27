@@ -1,9 +1,9 @@
 package javax.microedition.lcdui;
 
 /**
- * The public part of the MIDP class, for compiling version 1.3.1 only.
+ * The public part of the MIDP class, for compiling versions 1.1.8 and 1.3.1 only.
  *
- * GameScreen.getWidth of that version refers to Canvas.getWidth. In the MIDP 2.0 API of the
+ * GameScreen.getWidth of those versions refers to Canvas.getWidth. In the MIDP 2.0 API of the
  * Wireless Toolkit only Displayable has that method, so the original was compiled with the
  * API classes of some other phone SDK. This class only has to declare the method; nothing
  * of it is packaged or run.

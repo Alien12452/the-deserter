@@ -2,14 +2,14 @@
 
 A matching decompilation of *The X-Files: The Deserter*, a Java ME (J2ME) phone game
 from 2004. The Java source in this repository compiles to class files that are
-byte-for-byte identical to those in versions 1.7.3 and 1.3.1 of the game.
+byte-for-byte identical to those in versions 1.7.3, 1.3.1 and 1.1.8 of the game.
 
-| Source | Contents | 1.7.3 | 1.3.1 |
-|---|---|---|---|
-| [DeserterMidlet.java](src/DeserterMidlet.java) | Application, texts, high scores, saving, resources | Matching (`z.class`) | Matching (`z.class`) |
-| [GameScreen.java](src/GameScreen.java) | The game: menus, sound, script interpreter, drawing | Matching (`c.class`) | Matching (`c.class`) |
-| [AnimatedSprite.java](src/AnimatedSprite.java) | Animated sprites | Matching (`a.class`) | Matching (`b.class`) |
-| [ScriptValue.java](src/ScriptValue.java) | Values in the script interpreter | Matching (`b.class`) | Matching (`a.class`) |
+| Source | Contents | 1.7.3 | 1.3.1 | 1.1.8 |
+|---|---|---|---|---|
+| [DeserterMidlet.java](src/DeserterMidlet.java) | Application, texts, high scores, saving, resources | Matching (`z.class`) | Matching (`z.class`) | Matching (`z.class`) |
+| [GameScreen.java](src/GameScreen.java) | The game: menus, sound, script interpreter, drawing | Matching (`c.class`) | Matching (`c.class`) | Matching (`c.class`) |
+| [AnimatedSprite.java](src/AnimatedSprite.java) | Animated sprites | Matching (`a.class`) | Matching (`b.class`) | Matching (`b.class`) |
+| [ScriptValue.java](src/ScriptValue.java) | Values in the script interpreter | Matching (`b.class`) | Matching (`a.class`) | Matching (`a.class`) |
 
 The game itself is not included. You need your own copy to build, and the images,
 sounds, texts and scripts are taken from it. The text file `sr.ini` was edited by whoever
@@ -19,13 +19,15 @@ released the copy of 1.7.3 used here; everything else is assumed to be original.
 
 You need `make`, Python 3 and Java 9 or later (tested with Java 25).
 
-1. Put the jar of version 1.7.3 in `orig/`, and that of 1.3.1 if you have it. The file
-   names do not matter. Several builds share a version number, so the build looks for the
-   jar whose contents match [orig/SHA256SUMS-1.7.3](orig/SHA256SUMS-1.7.3) or
-   [orig/SHA256SUMS-1.3.1](orig/SHA256SUMS-1.3.1).
+1. Put the jars of the versions you have in `orig/`. The file names do not matter.
+   Several builds share a version number, so the build looks for the jar whose contents
+   match [orig/SHA256SUMS-1.7.3](orig/SHA256SUMS-1.7.3),
+   [orig/SHA256SUMS-1.3.1](orig/SHA256SUMS-1.3.1) or
+   [orig/SHA256SUMS-1.1.8](orig/SHA256SUMS-1.1.8). For 1.1.8 that is the German jar whose
+   classes are dated 26 August 2004.
 2. Put the original compiler and the API jars in `toolchain/`. See
    [Setup](docs/pipeline.md#setup) for the four files and where to find them.
-3. Run `make 1.7.3` or `make 1.3.1`, or `make` for both.
+3. Run `make 1.7.3`, `make 1.3.1` or `make 1.1.8`, or `make` for all three.
 
 The result for 1.7.3 should be:
 

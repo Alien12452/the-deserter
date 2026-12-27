@@ -2,11 +2,11 @@
 # name; they are found by their contents, which are listed in orig/SHA256SUMS-<version>.
 # The compiler and API jars go in toolchain/, see docs/pipeline.md.
 
-VERSIONS := 1.7.3 1.3.1
+VERSIONS := 1.7.3 1.3.1 1.1.8
 
 # Classes that are not decompiled yet. The source must have them for the others to
 # compile, but the comparison and the packaged jar use the original ones.
-UNFINISHED_1.3.1 :=
+UNFINISHED_1.1.8 :=
 
 T    := toolchain
 LIBS := $(T)/cldcapi11.jar $(T)/midpapi20.jar $(T)/mmapi.jar
@@ -21,6 +21,7 @@ BOOT  := $(subst $(space),:,$(LIBS))
 
 # API classes that differ from those in the jars; they come first when compiling.
 API_1.3.1 := api/1.3.1/javax/microedition/lcdui/Canvas.java
+API_1.1.8 := $(API_1.3.1)
 
 .PHONY: all clean toolchain-check $(VERSIONS)
 all: $(VERSIONS)

@@ -199,7 +199,7 @@ interface Text {
     int ROOM_NAMES = 300;
     int EVENT_NAMES = 400;
     int MENU_NAMES = 501;
-    // Questions about the saved game and their answers, in the game itself; version 1.3.1 only
+    // Questions about the saved game and their answers, in the game itself; versions 1.1.8 and 1.3.1 only
     int CONTINUE_GAME = 508;
     int START_NEW_GAME = 509;
     int KEEP_GAME = 510;
@@ -269,7 +269,7 @@ interface Limit {
 
 /** Positions and sizes on the screen, in pixels. */
 interface Layout {
-    //#if 1.3.1
+    //#if 1.1.8 1.3.1
     //# int WIDTH = 176;
     //# int HEIGHT = 208;
     //# /** The picture of the room. */
@@ -390,7 +390,7 @@ interface Archive {
 
 /** The start of a sprite file; see AnimatedSprite.load. */
 interface SpriteFile {
-    /** Checked by version 1.3.1 only. */
+    /** Checked by versions 1.1.8 and 1.3.1 only. */
     int VERSION = 0x21524110;
     int TYPE = 4096;
 }

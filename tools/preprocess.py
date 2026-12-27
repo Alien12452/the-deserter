@@ -10,30 +10,36 @@ another version is in comments:
     code of version 1.7.3
     //#endif
 
-"//#if" takes one or more versions, and "//#else" is optional. In the parts that belong
-to the version being built, "//#" is removed from the start of a line; other parts and
-the directives become empty lines, so line numbers stay the same.
+"//#if" takes one or more versions. "//#elif" with other versions can follow it, and
+"//#else" is optional. In the parts that belong to the version being built, "//#" is
+removed from the start of a line; other parts and the directives become empty lines, so
+line numbers stay the same.
 """
 import argparse
 import pathlib
 import re
 
-DIRECTIVE = re.compile(r'\s*//#(if|else|endif)\b(.*)')
+DIRECTIVE = re.compile(r'\s*//#(if|elif|else|endif)\b(.*)')
 HIDDEN = re.compile(r'(\s*)//#(?: |$)')
 
 
 def preprocess(text, version, name='source'):
-    out, inside, active, seen_else = [], False, True, False
+    out, inside, active, taken, seen_else = [], False, True, False, False
     for n, line in enumerate(text.splitlines(), 1):
         m = DIRECTIVE.match(line)
         if m:
             kind, versions = m[1], m[2].split()
-            if (kind == 'if') == inside or (kind == 'if') != bool(versions) or (kind == 'else' and seen_else):
+            if ((kind == 'if') == inside or (kind in ('if', 'elif')) != bool(versions)
+                    or (kind in ('elif', 'else') and seen_else)):
                 raise SystemExit('%s:%d: misplaced directive' % (name, n))
             if kind == 'if':
                 inside, active, seen_else = True, version in versions, False
+                taken = active
+            elif kind == 'elif':
+                active = version in versions and not taken
+                taken = taken or active
             elif kind == 'else':
-                active, seen_else = not active, True
+                active, seen_else = not taken, True
             else:
                 inside, active = False, True
             out.append('')

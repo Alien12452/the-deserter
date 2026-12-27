@@ -7,14 +7,16 @@ only that version.
 
 ## What is matched
 
-- The targets are versions 1.7.3 and 1.3.1. Put the jars in `orig/`; the file names do
+- The targets are versions 1.7.3, 1.3.1 and 1.1.8. Put the jars in `orig/`; the file names do
   not matter, because `tools/findjar.py` finds each jar by its contents.
 - `UNFINISHED_<version>` in the `Makefile` lists classes that are not decompiled yet for
   that version. They are compiled, since other classes need them, but the original class
-  goes into the jar. At the moment both versions are complete.
+  goes into the jar. At the moment all versions are complete.
 - Only the class files are matched. They are assumed to be original.
 - `sr.ini` was edited by whoever released the copy of 1.7.3, so it cannot be matched.
   It and all other assets are copied from the original jar.
+- There is also an English jar of 1.1.8 with the same classes, but a different `sr.ini` and
+  `res.raw`. The build uses the German one.
 - The jar itself is not matched, since it is only a zip container. `orig/SHA256SUMS-<version>`
   lists the files inside it. To check an extracted copy, run
   `sha256sum -c /path/to/orig/SHA256SUMS-1.7.3` in its directory.
@@ -32,7 +34,7 @@ them against `toolchain/SHA256SUMS`.
 Both are third-party uploads, not downloads from Oracle. The compiler is plain
 Java and runs on a current JVM.
 
-`GameScreen.getWidth` of 1.3.1 refers to `Canvas.getWidth`, but in the Wireless Toolkit
+`GameScreen.getWidth` of 1.3.1 and 1.1.8 refers to `Canvas.getWidth`, but in the Wireless Toolkit
 only `Displayable` declares that method. The original must have been compiled with the API
 classes of another phone SDK. [api/1.3.1/](../api/1.3.1/) has our own declaration of
 `Canvas` with the method, which `make` puts before the jars. It is used for compiling only.
