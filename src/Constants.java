@@ -269,9 +269,43 @@ interface Limit {
 
 /** Positions and sizes on the screen, in pixels. */
 interface Layout {
-    //#if 1.1.5
-    //# int WIDTH = 128;
+    //#if 1.1.5 1.1.8-128x128
+    //#if 1.1.8-128x128
+    //# int HEIGHT = 127;
+    //# /** Middle of the message. */
+    //# int MESSAGE_X = 64;
+    //# /** The part below the message bar. */
+    //# int LOWER_HEIGHT = 52;
+    //# /** The most that are visible of an open menu. */
+    //# int MENU_ROWS = 7;
+    //# /** The long text at the bottom, the line below it, and what is in that line. */
+    //# int TEXT_Y = 77;
+    //# int CAPTION_Y = 120;
+    //# int ARROWS_X = 91;
+    //# int ARROWS_Y = 120;
+    //# int FACE_Y = 119;
+    //# /** Texts of the last screen and the loading screen. */
+    //# int QUIT_Y = 96;
+    //# int LOADING_Y = 96;
+    //#else
     //# int HEIGHT = 160;
+    //# /** Middle of the message. */
+    //# int MESSAGE_X = 63;
+    //# /** The part below the message bar. */
+    //# int LOWER_HEIGHT = 85;
+    //# /** The most that are visible of an open menu. */
+    //# int MENU_ROWS = 11;
+    //# /** The long text at the bottom, the line below it, and what is in that line. */
+    //# int TEXT_Y = 78;
+    //# int CAPTION_Y = 153;
+    //# int ARROWS_X = 88;
+    //# int ARROWS_Y = 152;
+    //# int FACE_Y = 152;
+    //# /** Texts of the last screen and the loading screen. */
+    //# int QUIT_Y = 110;
+    //# int LOADING_Y = 110;
+    //#endif
+    //# int WIDTH = 128;
     //# /** The picture of the room. */
     //# int SCENE_X = 9;
     //# int SCENE_Y = 2;
@@ -290,35 +324,25 @@ interface Layout {
     //# int BAR_Y = 53;
     //# int BAR_WIDTH = 128;
     //# int BAR_HEIGHT = 22;
-    //# /** Middle of the message, and the top of it if it has one line or two. */
-    //# int MESSAGE_X = 63;
+    //# /** The top of the message if it has one line or two. */
     //# int MESSAGE_Y = 60;
     //# int MESSAGE_Y2 = 56;
     //# /** Everything below that. */
     //# int LOWER_Y = 75;
-    //# int LOWER_HEIGHT = 85;
     //# /** Open menus: that of an object, on the left if a second one is open, and the others. */
     //# int ACTIONS_X = 0;
     //# int MENU_Y = 76;
     //# int ITEMS_Y = 76;
     //# int MENU_ROW = 7;
-    //# int MENU_ROWS = 11;
     //# /** Added to the position of a text in a menu. */
     //# int FONT_X = -1;
     //# int FONT_Y = 0;
     //# /** The long text at the bottom. */
     //# int TEXT_X = 0;
-    //# int TEXT_Y = 78;
     //# int TEXT_WIDTH = 127;
     //# int LINE = 8;
-    //# int CAPTION_Y = 153;
     //# /** The label of the key for the menu, on the same line as the caption. */
     //# int MENU_X = 105;
-    //# int ARROWS_X = 88;
-    //# int ARROWS_Y = 152;
-    //# /** Texts of the last screen and the loading screen. */
-    //# int QUIT_Y = 110;
-    //# int LOADING_Y = 110;
     //#elif 1.1.8 1.3.1
     //# int WIDTH = 176;
     //# int HEIGHT = 208;
@@ -417,9 +441,14 @@ interface Layout {
 interface Color {
     int BLACK = 0;
     int WHITE = 0xFFFFFF;
-    //#if 1.1.5
+    //#if 1.1.5 1.1.8-128x128
+    //#if 1.1.8-128x128
+    //# int MESSAGE_BAR = 0x303030;
+    //# int MENU = 0x303030;
+    //#else
     //# int MESSAGE_BAR = 0x505050;
     //# int MENU = 0x505050;
+    //#endif
     //# int SELECTED = 0x308030;
     //# /** Behind the long text. */
     //# int LOWER = 0x202020;

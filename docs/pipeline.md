@@ -7,7 +7,8 @@ only that version.
 
 ## What is matched
 
-- The targets are versions 1.7.3, 1.3.1, 1.1.8 and 1.1.5. Put the jars in `orig/`; the file
+- The targets are versions 1.7.3, 1.3.1, 1.1.8 and 1.1.5, and the build of 1.1.8 for
+  128×128 screens, which is called `1.1.8-128x128` here. Put the jars in `orig/`; the file
   names do not matter, because `tools/findjar.py` finds each jar by its contents.
 - `UNFINISHED_<version>` in the `Makefile` lists classes that are not decompiled yet for
   that version. They are compiled, since other classes need them, but the original class
@@ -34,7 +35,8 @@ them against `toolchain/SHA256SUMS`.
 Both are third-party uploads, not downloads from Oracle. The compiler is plain
 Java and runs on a current JVM.
 
-`GameScreen.getWidth` of 1.3.1 and 1.1.8 refers to `Canvas.getWidth`, but in the Wireless Toolkit
+`GameScreen.getWidth` of 1.3.1 and both builds of 1.1.8 refers to `Canvas.getWidth`, but in
+the Wireless Toolkit
 only `Displayable` declares that method. The original must have been compiled with the API
 classes of another phone SDK. [api/1.3.1/](../api/1.3.1/) has our own declaration of
 `Canvas` with the method, which `make` puts before the jars. It is used for compiling only.
@@ -90,6 +92,10 @@ Version numbers do not follow the dates: 1.1.5 is four days newer than 1.1.8. It
 build for phones with a screen of 128×160 pixels, and much of `GameScreen` is its own:
 it draws only what has changed, and has its own font and line breaks. Its
 `AnimatedSprite` is close to that of 1.7.3.
+
+`1.1.8-128x128` belongs with 1.1.5, not with the other 1.1.8. Only `GameScreen` and the
+build date in `DeserterMidlet` differ from 1.1.5: another layout and colours, no extra
+command for going back, and a message while the next room is loaded.
 
 ## Reading the constant pool
 

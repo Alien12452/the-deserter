@@ -3,13 +3,14 @@
 A matching decompilation of *The X-Files: The Deserter*, a Java ME (J2ME) phone game
 from 2004. The Java source in this repository compiles to class files that are
 byte-for-byte identical to those in versions 1.7.3, 1.3.1, 1.1.8 and 1.1.5 of the game.
+There are two builds of 1.1.8, for screens of 176×208 and 128×128 pixels.
 
-| Source | Contents | 1.7.3 | 1.3.1 | 1.1.8 | 1.1.5 |
-|---|---|---|---|---|---|
-| [DeserterMidlet.java](src/DeserterMidlet.java) | Application, texts, high scores, saving, resources | Matching (`z.class`) | Matching (`z.class`) | Matching (`z.class`) | Matching (`z.class`) |
-| [GameScreen.java](src/GameScreen.java) | The game: menus, sound, script interpreter, drawing | Matching (`c.class`) | Matching (`c.class`) | Matching (`c.class`) | Matching (`c.class`) |
-| [AnimatedSprite.java](src/AnimatedSprite.java) | Animated sprites | Matching (`a.class`) | Matching (`b.class`) | Matching (`b.class`) | Matching (`a.class`) |
-| [ScriptValue.java](src/ScriptValue.java) | Values in the script interpreter | Matching (`b.class`) | Matching (`a.class`) | Matching (`a.class`) | Matching (`b.class`) |
+| Source | Contents | 1.7.3 | 1.3.1 | 1.1.8 | 1.1.5 | 1.1.8, 128×128 |
+|---|---|---|---|---|---|---|
+| [DeserterMidlet.java](src/DeserterMidlet.java) | Application, texts, high scores, saving, resources | Matching (`z.class`) | Matching (`z.class`) | Matching (`z.class`) | Matching (`z.class`) | Matching (`z.class`) |
+| [GameScreen.java](src/GameScreen.java) | The game: menus, sound, script interpreter, drawing | Matching (`c.class`) | Matching (`c.class`) | Matching (`c.class`) | Matching (`c.class`) | Matching (`c.class`) |
+| [AnimatedSprite.java](src/AnimatedSprite.java) | Animated sprites | Matching (`a.class`) | Matching (`b.class`) | Matching (`b.class`) | Matching (`a.class`) | Matching (`a.class`) |
+| [ScriptValue.java](src/ScriptValue.java) | Values in the script interpreter | Matching (`b.class`) | Matching (`a.class`) | Matching (`a.class`) | Matching (`b.class`) | Matching (`b.class`) |
 
 The game itself is not included. You need your own copy to build, and the images,
 sounds, texts and scripts are taken from it. The text file `sr.ini` was edited by whoever
@@ -23,10 +24,12 @@ You need `make`, Python 3 and Java 9 or later (tested with Java 25).
    Several builds share a version number, so the build looks for the jar whose contents
    match [orig/SHA256SUMS-1.7.3](orig/SHA256SUMS-1.7.3),
    [orig/SHA256SUMS-1.3.1](orig/SHA256SUMS-1.3.1),
-   [orig/SHA256SUMS-1.1.8](orig/SHA256SUMS-1.1.8) or
-   [orig/SHA256SUMS-1.1.5](orig/SHA256SUMS-1.1.5). For 1.1.8 that is the German jar whose
-   classes are dated 26 August 2004, and for 1.1.5 the one for 128×160 screens whose
-   files are dated 30 August 2004.
+   [orig/SHA256SUMS-1.1.8](orig/SHA256SUMS-1.1.8),
+   [orig/SHA256SUMS-1.1.5](orig/SHA256SUMS-1.1.5) or
+   [orig/SHA256SUMS-1.1.8-128x128](orig/SHA256SUMS-1.1.8-128x128). For 1.1.8 that is the
+   German jar whose classes are dated 26 August 2004, and for 1.1.5 the one for 128×160
+   screens whose files are dated 30 August 2004. The 128×128 build of 1.1.8 is also dated
+   26 August 2004, but its jar is much smaller (108,573 bytes).
 2. Put the original compiler and the API jars in `toolchain/`. See
    [Setup](docs/pipeline.md#setup) for the four files and where to find them.
 3. Run `make` for all versions, or name one, such as `make 1.3.1`.
