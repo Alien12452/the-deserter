@@ -108,12 +108,14 @@ public class DeserterMidlet extends MIDlet implements CommandListener {
     /** The question, with the answers on and off. */
     private List soundList;
     private boolean soundAnswered = true;
-    //#if 1.1.5 1.1.8-128x128
-    //#
-    //# // Two fields that were removed from the shipped class as unused. The names that RetroGuard
-    //# // gave show that there were at least 35 in all; the rest is a guess.
-    //# boolean unknown1;
-    //# boolean unknown2;
+
+    // Fields that were removed from the shipped class as unused. The names that RetroGuard gave
+    // show that there were at least 35 in all; the rest is a guess.
+    boolean unknown1;
+    boolean unknown2;
+    //#if 1.7.3
+    boolean unknown3;
+    boolean unknown4;
     //#endif
 
     static {
@@ -172,11 +174,7 @@ public class DeserterMidlet extends MIDlet implements CommandListener {
     }
 
     /** Add a score and move the lower ones down. False if it is too low. */
-    //#if 1.1.5 1.1.8-128x128
-    //# public boolean insertScore(int score, String newName) { // and one more here
-    //#else
-    public boolean insertScore(int score, String name) {
-    //#endif
+    public boolean insertScore(int score, String newName) { // the match needs another name than "name" here
         int rank = findRank(score);
         if (rank == MAX_SCORES) {
             return false;
@@ -184,23 +182,12 @@ public class DeserterMidlet extends MIDlet implements CommandListener {
         if (scoreCount < MAX_SCORES) {
             scoreCount++;
         }
-        //#if 1.1.5 1.1.8-128x128
-        //# for (int place = scoreCount - 1; place > rank; place--) { // the match needs one more name here
-        //#     scoreNames[place] = scoreNames[place - 1];
-        //#     scoreValues[place] = scoreValues[place - 1];
-        //# }
-        //#else
-        for (int i = scoreCount - 1; i > rank; i--) {
-            scoreNames[i] = scoreNames[i - 1];
-            scoreValues[i] = scoreValues[i - 1];
+        for (int place = scoreCount - 1; place > rank; place--) { // and another than "i" here
+            scoreNames[place] = scoreNames[place - 1];
+            scoreValues[place] = scoreValues[place - 1];
         }
-        //#endif
         scoreValues[rank] = score;
-        //#if 1.1.5 1.1.8-128x128
-        //# scoreNames[rank] = newName;
-        //#else
-        scoreNames[rank] = name;
-        //#endif
+        scoreNames[rank] = newName;
         return true;
     }
 
@@ -254,9 +241,35 @@ public class DeserterMidlet extends MIDlet implements CommandListener {
     public void readStrings(String file, String locale) throws IOException {
         DataInputStream in = new DataInputStream(getClass().getResourceAsStream(file));
         int languages = in.readInt();
-        int i = 0;
+        //#if 1.7.3
+        int index = 0;
         int offset;
-        //#if 1.1.5 1.1.8-128x128
+        int position = 4;
+        String language;
+        do {
+            language = in.readUTF();
+            offset = in.readInt();
+            // How much has been read: the offset, and the string with its length
+            position += 4 + language.length() + 2;
+            index++;
+        } while (index < languages && !locale.startsWith(language));
+        in.skip(offset - position);
+        //#elif 1.3.1
+        //# int i = 0;
+        //# int offset;
+        //# int place = 4;
+        //# String language;
+        //# do {
+        //#     language = in.readUTF();
+        //#     offset = in.readInt();
+        //#     // How much has been read: the offset, and the string with its length
+        //#     place += 4 + language.length() + 2;
+        //#     i++;
+        //# } while (i < languages && !locale.startsWith(language));
+        //# in.skip(offset - place);
+        //#else
+        //# int i = 0;
+        //# int offset;
         //# int place = 4;
         //# String name;
         //# do {
@@ -267,17 +280,6 @@ public class DeserterMidlet extends MIDlet implements CommandListener {
         //#     i++;
         //# } while (i < languages && !locale.startsWith(name));
         //# in.skip(offset - place);
-        //#else
-        int position = 4;
-        String language;
-        do {
-            language = in.readUTF();
-            offset = in.readInt();
-            // How much has been read: the offset, and the string with its length
-            position += 4 + language.length() + 2;
-            i++;
-        } while (i < languages && !locale.startsWith(language));
-        in.skip(offset - position);
         //#endif
         int count = in.readInt();
         int highest = in.readInt();
@@ -287,7 +289,11 @@ public class DeserterMidlet extends MIDlet implements CommandListener {
             strings = new String[highest + 1];
             System.arraycopy(old, 0, strings, 0, old.length);
         }
-        for (i = 0; i < count; i++) {
+        //#if 1.7.3
+        for (index = 0; index < count; index++) {
+        //#else
+        //# for (i = 0; i < count; i++) {
+        //#endif
             id = in.readInt();
             strings[id] = in.readUTF();
         }
@@ -379,15 +385,9 @@ public class DeserterMidlet extends MIDlet implements CommandListener {
 
     // Removed from the shipped class as unused. The constant pool shows that
     // something removed called the method above.
-    //#if 1.1.5 1.1.8-128x128
-    //# public void putSetting(String key, boolean on) {
-    //#     putSetting(key, on ? "1" : "0", true);
-    //# }
-    //#else
-    public void putSetting(String key, String value) {
-        putSetting(key, value, true);
+    public void putSetting(String key, boolean on) {
+        putSetting(key, on ? "1" : "0", true);
     }
-    //#endif
 
     public String getSetting(String key) {
         return (String) settings.get(key);
@@ -629,7 +629,12 @@ public class DeserterMidlet extends MIDlet implements CommandListener {
 
     // Removed from the shipped class as unused. Known from the constant pool: the
     // name "length" and a call on some class that is not used anywhere else.
-    static int length(int id) {
+    //#if 1.7.3
+    // The pool also suggests a type that only a removed method had; this one's second argument is a guess.
+    static int length(int id, boolean on) {
+    //#else
+    //# static int length(int id) {
+    //#endif
         try {
             return "".getClass().getResourceAsStream("/_" + Integer.toHexString(id)).available();
         } catch (Exception e) {

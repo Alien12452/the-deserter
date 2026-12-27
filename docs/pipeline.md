@@ -113,17 +113,21 @@ RetroGuard follows these rules:
   which field gets which depends on the original names, which are lost.
 - Classes only get lower case letters: `a`, `b`, `c`, …
 
-The maps of 1.1.5 and `1.1.8-128x128` follow these rules for all classes. Nearly every field
-then fills one blank entry, so the shipped constant pool limits how many different local names
-come before each point. To fit, some methods got more local names, `MODE_TARGETS` and the
-constants after it moved to the end, and `DeserterMidlet` got two more removed fields: it used
-the name `u`, the 35th in the sequence. This shows that the rules can explain these classes,
-not that every detail is right. The local names, the removed members and many of the middle
-names are guesses, and other choices would fit too.
+The maps of all five versions follow these rules for all classes. Nearly every field then fills
+one blank entry, so the shipped constant pool limits how many different local names come before
+each point. To fit, the source needed changes that leave no other trace:
 
-The maps of 1.7.3, 1.3.1 and 1.1.8 do not follow the rules yet. A few members in each still share a
-middle name, and some names are placeholders. They give the right bytes, but cannot all be the
-original ones.
+- Some methods got more or fewer different local names.
+- `DeserterMidlet` got removed fields without a known purpose: `GameScreen` uses its field `u`,
+  the 35th name in the sequence, so it had at least 35 fields.
+- In 1.1.5 and `1.1.8-128x128`, `MODE_TARGETS` and the constants after it moved to the end.
+- In 1.7.3, 1.3.1 and 1.1.8, some of the constants between `MODE_TEXT` and `MODE_TARGETS`
+  are now called `h`, `i`, `j` or `l`, and some removed methods share those names.
+- Some removed methods moved, call each other or have other arguments, and 1.7.3 got two more.
+
+This shows that the rules can explain these classes, not that every detail is right. The local
+names, the removed members and many of the middle names are guesses, and other choices would
+fit too.
 
 ### Checked against the real ProGuard
 

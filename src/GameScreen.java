@@ -380,31 +380,51 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
     static final int MODE_ITEM_CHOSEN = 6;
     /** Showing a long text. */
     static final int MODE_TEXT = 10;
-    static final int MODE_TEXT_UNUSED = 11;
-    /** A script has set a new long text. */
-    static final int MODE_NEW_TEXT = 12;
+    //#if 1.1.5 1.1.8-128x128
+    //# static final int MODE_TEXT_UNUSED = 11;
+    //#elif 1.1.8 1.3.1
+    //# /** Choosing what to do with an object of the inventory. */
+    //# static final int MODE_ACTIONS = 17;
+    //#else
     /** Opening the chosen menu. */
     static final int MODE_OPEN_ITEMS = 14;
+    //#endif
+    /** A script has set a new long text. */
+    static final int MODE_NEW_TEXT = 12;
+    // The constants with one letter were removed from the shipped class. Their names are probably
+    // real: these letters stayed in this place in the constant pool, because something else had
+    // the same name or got it from RetroGuard.
+    //#if 1.1.5 1.1.8-128x128 1.1.8 1.3.1
+    //# /** Opening the chosen menu. */
+    //# static final int MODE_OPEN_ITEMS = 14;
+    //#else
+    static final int h = 0;
+    //#endif
+    //#if 1.1.8 1.3.1
+    //# static final int i = 0;
+    //#else
     /** Choosing what to do with an object of the inventory. */
     static final int MODE_ACTIONS = 17;
-    /** Nothing sets this; the picture is not drawn. */
-    static final int MODE_BLANK = 18;
+    //#endif
+    //#if 1.1.5 1.1.8-128x128
+    //# static final int MODE_BLANK = 18;
+    //#else
+    static final int j = 0;
+    //#endif
     /** An object of the inventory was chosen. */
     static final int MODE_OBJECT_CHOSEN = 19;
-    //#if 1.1.5 1.1.8-128x128 1.1.8 1.3.1
-    //# // More that were removed from the shipped class. Their names are probably real: other
-    //# // fields were renamed to the same letters, which kept them in this place in the constant pool.
     //#if 1.1.5 1.1.8-128x128
     //# static final int h = 0;
     //# static final int i = 0;
     //# static final int j = 0;
     //# static final int k = 0;
     //#endif
-    //# static final int l = 0;
+    static final int l = 0;
+    //#if 1.1.5 1.1.8-128x128 1.1.8 1.3.1
     //# static final int z = 0;
+    //#endif
     //#if 1.1.5 1.1.8-128x128
     //# static final int c = 0;
-    //#endif
     //#endif
     //#if 1.1.8 1.3.1 1.7.3
     /** Choosing what to use the object with or talk about it to. */
@@ -414,8 +434,6 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
     //# static final int MODE_START = 22;
     //# /** Asking whether to continue the saved game. */
     //# static final int MODE_ASK_CONTINUE = 23;
-    //#else
-    static final int MODE_UNUSED_23 = 23;
     //#endif
     /** The story is over. */
     static final int MODE_WON = 24;
@@ -684,7 +702,12 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
     //#     }
     //# }
     //#else
-    public void paintBuffer(Graphics g) {
+    // The constant pool suggests that it had the same name as one of the removed constants.
+    //#if 1.7.3
+    public void h(Graphics g) {
+    //#else
+    //# public void i(Graphics g) {
+    //#endif
         if (bufferChanged) {
             g.setClip(bufferX, bufferY, bufferWidth, bufferHeight);
             g.drawRGB(pixels, 0, bufferWidth, bufferX, bufferY, bufferWidth, bufferHeight, true);
@@ -693,7 +716,12 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
     }
     //#endif
 
+    //#if 1.1.8 1.3.1
+    //# // Removed from these versions, and named like a removed constant too.
+    //# protected void j() {
+    //#else
     protected void allocateBuffer() {
+    //#endif
         if (pixels == null) {
             pixels = new int[bufferWidth * (bufferHeight + 1)];
             if (useLinePixels) {
@@ -901,7 +929,11 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
     }
 
     /** The same, stretched to another size. Positions in the picture are 16.16 fixed point. */
-    public void drawPackedScaled(Graphics g, byte[] data, boolean packed, int width, int height, int[] palette,
+    //#if 1.7.3
+    public void drawPacked(Graphics g, byte[] data, boolean packed, int width, int height, int[] palette,
+    //#else
+    //# public void drawPackedScaled(Graphics g, byte[] data, boolean packed, int width, int height, int[] palette,
+    //#endif
             int x, int y, int toWidth, int toHeight, boolean flipX, boolean flipY,
             int left, int top, int right, int bottom) {
         int fromY = 0;
@@ -1013,10 +1045,9 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
     }
 
     //#if 1.7.3
-    // Removed from the shipped class as unused; it called drawPacked.
-    public void drawPacked(Graphics g, byte[] data, boolean packed, int width, int height, int[] palette,
-            int x, int y) {
-        drawPacked(g, data, packed, width, height, palette, x, y, false, false, 0, 0, bufferWidth, bufferHeight);
+    // Removed from the shipped class as unused. The constant pool suggests that it had the same name
+    // as one of the removed constants, and that something here used AnimatedSprite. The rest is a guess.
+    public void l(Graphics g, AnimatedSprite sprite, int x, int y) {
     }
     //#endif
 
@@ -1150,14 +1181,15 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         return settings;
     }
 
-    //#if 1.1.8 1.3.1 1.7.3
-    // Removed from the shipped class as unused; it used an array of another class that shares
-    // its name with a later array here. Everything else about it is a guess.
-    int[] getNumbers(AnimatedSprite data) {
+    //#if 1.7.3
+    // Removed from the shipped class as unused; it used an array of another class that shares its
+    // name with a later array here. The constant pool suggests that it had the same name as one of
+    // the removed constants. Everything else about it is a guess.
+    int[] h(AnimatedSprite data) {
         return data.numbers;
     }
-    //#endif
 
+    //#endif
     /** Settings are saved as one digit each, 1 for on. */
     void loadSettings() {
         String data = midlet.getSetting("cfg");
@@ -1731,6 +1763,11 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
 
     // Removed from the shipped class as unused; its body is a guess.
     public void clearKeys() {
+        //#if 1.1.8 1.3.1
+        //# if (!isRunning()) {
+        //#     return;
+        //# }
+        //#endif
         heldKeys = pressedKeys = 0;
     }
 
@@ -1827,13 +1864,15 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
     }
 
     //#if 1.1.5 1.1.8-128x128 1.1.8 1.3.1
-    //# // Removed from the shipped class as unused. The constant pool has room for four names here
-    //# // and shows that it did not use Alert; the body only fills that room.
+    //# // Removed from the shipped class as unused. The constant pool has room for four names here,
+    //# // three in 1.3.1, and shows that it did not use Alert; the body only fills that room.
     //# public void showAlert(String title, String text) {
     //#     String heading = title;
-    //#     String body = text;
     //#endif
     //#if 1.1.5 1.1.8-128x128 1.1.8
+    //#     String body = text;
+    //#endif
+    //#if 1.1.5 1.1.8-128x128 1.1.8 1.3.1
     //#     // A guess; something removed used these two and showAlert, see isRunning
     //#     if (!isActive()) {
     //#         setActive(true);
@@ -1845,20 +1884,24 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
     //#if 1.7.3
     // Removed from the shipped class as unused; it called getString.
     public void showAlert(String title, int id) {
+        // A guess; something removed used these two and showAlert, see isRunning
+        if (!isActive()) {
+            setActive(true);
+        }
         Alert alert = new Alert(title, getString(id), null, AlertType.INFO);
         alert.setCommandListener(this);
         show(alert);
     //#endif
     }
-    //#if 1.1.5 1.1.8-128x128
-    //#
+
+    //#if 1.1.5 1.1.8-128x128 1.1.8 1.3.1
     //# // Removed from the shipped class as unused; it used an array of another class that shares
     //# // its name with a later array here. Everything else about it is a guess.
     //# int[] getNumbers(AnimatedSprite data) {
     //#     return data.numbers;
     //# }
+    //#
     //#endif
-
     // ---- Sound ----
 
     //#if 1.1.5 1.1.8-128x128 1.1.8 1.3.1
@@ -1973,6 +2016,13 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
             soundPlaying = false;
         }
     }
+
+    //#if 1.7.3
+    // Removed from the shipped class as unused. The constant pool suggests that a removed method
+    // with one of our classes in its type was about here; everything else about it is a guess.
+    void removeSprite(AnimatedSprite sprite) {
+    }
+    //#endif
 
     public int loadSound(int id) throws MediaException, IOException {
         int index = findSound(id);
@@ -2487,9 +2537,17 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
 
     // Removed from the shipped class as unused; its body is a guess.
     public boolean isRunning() {
-        //#if 1.1.5 1.1.8-128x128 1.1.8
+        //#if 1.1.5 1.1.8-128x128
         //# // A guess; something removed called showAlert
         //# showAlert(null, null);
+        //#elif 1.1.8 1.3.1
+        //# // A guess; something removed called these two
+        //# showAlert(null, null);
+        //# getNumbers(null);
+        //#else
+        // A guess; something removed called these two
+        showAlert(null, 0);
+        removeSprite(null);
         //#endif
         return gameThread != null;
     }
@@ -5552,7 +5610,8 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
             frameTime = System.currentTimeMillis() - lastPaint;
         }
         lastPaint = System.currentTimeMillis();
-        if (mode != MODE_BLANK) {
+        // Nothing sets this mode; the picture would not be drawn
+        if (mode != 18) {
             g.setColor(Color.BLACK);
             //#if 1.1.8 1.3.1
             //# if (mode != MODE_START && mode != MODE_ASK_CONTINUE && mode != MODE_ASK_OVERWRITE || introduction) {
@@ -5730,7 +5789,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
             g.setClip(0, 0, Layout.WIDTH, Layout.HEIGHT);
             switch (mode) {
                 case MODE_TEXT:
-                case MODE_TEXT_UNUSED:
+                case 11: // Nothing sets this mode
                 case MODE_ACTIONS:
                 case MODE_TARGETS:
                 case MODE_THE_END:
@@ -5933,7 +5992,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         //#if 1.1.8 1.3.1
         //# if (mode == MODE_TARGETS || mode == MODE_ASK_CONTINUE || mode == MODE_ASK_OVERWRITE) {
         //#else
-        if (mode == MODE_TARGETS || mode == MODE_UNUSED_23 || mode == MODE_UNUSED_29) {
+        if (mode == MODE_TARGETS || mode == 23 || mode == MODE_UNUSED_29) {
         //#endif
             itemMenuWidth = widestItem + 2;
         } else {
@@ -6770,6 +6829,14 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         //#endif
         return width;
     }
+
+    //#if 1.7.3
+    // Removed from the shipped class as unused. RetroGuard gave the method above the second name for
+    // methods with these arguments, so there was another one. Its name and result are guesses.
+    byte h(char character) {
+        return 0;
+    }
+    //#endif
 
     /** Break a text into lines of at most the given width. */
     void wrapText(Vector lines, String text, int width) {

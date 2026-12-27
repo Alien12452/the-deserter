@@ -95,6 +95,10 @@ public class AnimatedSprite extends Sprite {
     int step;
     /** Milliseconds since the step began. */
     int elapsed;
+    //#if 1.1.8 1.3.1
+    //# /** The only type of sprite file that load accepts. */
+    //# static final int FILE_TYPE = SpriteFile.TYPE;
+    //#endif
 
     // ---- Images ----
 
@@ -163,14 +167,18 @@ public class AnimatedSprite extends Sprite {
         numbers[index] = frameCount;
     }
 
+    //#if 1.1.8 1.3.1
+    //# public void setFrame(int newFrame) {
+    //#     frame = newFrame;
+    //# }
+    //#else
     public void setFrame(int index) {
         frame = index;
-        //#if 1.1.5 1.1.8-128x128 1.7.3
         if (!rawPixels) {
             super.setFrame(index);
         }
-        //#endif
     }
+    //#endif
 
     //#if 1.1.8 1.3.1
     //# public void setVisible(boolean on) {
@@ -244,7 +252,11 @@ public class AnimatedSprite extends Sprite {
                         sharedPalette ? palette : palettes[frame], x, y, flipX, flipY,
                         left, top, right, bottom);
             } else {
-                screen.drawPackedScaled(g, pixels[frame], packed[sharedPalette ? 0 : frame], fullWidth, fullHeight,
+                //#if 1.7.3
+                screen.drawPacked(g, pixels[frame], packed[sharedPalette ? 0 : frame], fullWidth, fullHeight,
+                //#else
+                //# screen.drawPackedScaled(g, pixels[frame], packed[sharedPalette ? 0 : frame], fullWidth, fullHeight,
+                //#endif
                         sharedPalette ? palette : palettes[frame], x, y, scaledWidth, scaledHeight, flipX, flipY,
                         left, top, right, bottom);
             }
@@ -274,11 +286,11 @@ public class AnimatedSprite extends Sprite {
     //#endif
 
     //#if 1.1.8 1.3.1
-    //# void selectImage(int index) {
-    //#     image = index;
+    //# void selectImage(int newImage) {
+    //#     image = newImage;
     //#     if (!rawPixels) {
-    //#         width = frameWidths[index];
-    //#         height = frameHeights[index];
+    //#         width = frameWidths[newImage];
+    //#         height = frameHeights[newImage];
     //#     }
     //# }
     //#else
