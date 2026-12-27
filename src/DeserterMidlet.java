@@ -32,6 +32,10 @@ import javax.microedition.rms.RecordStoreException;
  * Constants.java has the names for the numbers used here.
  */
 public class DeserterMidlet extends MIDlet implements CommandListener {
+    //#if 1.3.1
+    //# /** Shown by GameScreen.initMenus. */
+    //# public static final String BUILD = "\n(2004/10/12 19:00h)";
+    //#endif
     /** Nothing uses this. */
     public String unusedText = null;
 
@@ -60,6 +64,10 @@ public class DeserterMidlet extends MIDlet implements CommandListener {
 
     // The current settings; GameScreen.setOption changes these
     public boolean soundOn;
+    //#if 1.3.1
+    //# /** Removed from the shipped class with canVibrate, which is all that used it. */
+    //# boolean mayVibrate;
+    //#endif
     public boolean vibrationOn;
     public boolean backlightOn;
     public boolean musicOn;
@@ -498,9 +506,10 @@ public class DeserterMidlet extends MIDlet implements CommandListener {
     }
 
     //#if 1.3.1
-    //# // Removed from the shipped class as unused. Something removed used this setting.
+    //# // Removed from the shipped class as unused. It used a flag that was removed with it; the
+    //# // names are guesses.
     //# public boolean canVibrate() {
-    //#     return vibrationOn;
+    //#     return mayVibrate;
     //# }
     //#endif
 

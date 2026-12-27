@@ -2,12 +2,12 @@
 
 A matching decompilation of *The X-Files: The Deserter*, a Java ME (J2ME) phone game
 from 2004. The Java source in this repository compiles to class files that are
-byte-for-byte identical to those in version 1.7.3 of the game. Version 1.3.1 is in progress.
+byte-for-byte identical to those in versions 1.7.3 and 1.3.1 of the game.
 
 | Source | Contents | 1.7.3 | 1.3.1 |
 |---|---|---|---|
 | [DeserterMidlet.java](src/DeserterMidlet.java) | Application, texts, high scores, saving, resources | Matching (`z.class`) | Matching (`z.class`) |
-| [GameScreen.java](src/GameScreen.java) | The game: menus, sound, script interpreter, drawing | Matching (`c.class`) | Not started (`c.class`) |
+| [GameScreen.java](src/GameScreen.java) | The game: menus, sound, script interpreter, drawing | Matching (`c.class`) | Matching (`c.class`) |
 | [AnimatedSprite.java](src/AnimatedSprite.java) | Animated sprites | Matching (`a.class`) | Matching (`b.class`) |
 | [ScriptValue.java](src/ScriptValue.java) | Values in the script interpreter | Matching (`b.class`) | Matching (`a.class`) |
 

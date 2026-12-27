@@ -199,6 +199,12 @@ interface Text {
     int ROOM_NAMES = 300;
     int EVENT_NAMES = 400;
     int MENU_NAMES = 501;
+    // Questions about the saved game and their answers, in the game itself; version 1.3.1 only
+    int CONTINUE_GAME = 508;
+    int START_NEW_GAME = 509;
+    int KEEP_GAME = 510;
+    int OVERWRITE_GAME = 511;
+    int OVERWRITE_QUESTION = 512;
     int OBJECT_MENU = 514;
     int MENU = 518;
     int QUIT_SCREEN = 530;
@@ -263,6 +269,55 @@ interface Limit {
 
 /** Positions and sizes on the screen, in pixels. */
 interface Layout {
+    //#if 1.3.1
+    //# int WIDTH = 176;
+    //# int HEIGHT = 208;
+    //# /** The picture of the room. */
+    //# int SCENE_X = 1;
+    //# int SCENE_Y = 1;
+    //# int SCENE_WIDTH = 174;
+    //# int SCENE_HEIGHT = 100;
+    //# /** The titles that are there during the introduction. */
+    //# int TITLE_Y = 44;
+    //# int SUBTITLE_Y = 58;
+    //# /** The row of menu icons; the step is from one to the next. */
+    //# int MENUS_X = 7;
+    //# int MENUS_Y = 105;
+    //# int MENUS_STEP = 27;
+    //# int MENU_ICON = 26;
+    //# /** The message bar, which covers the icons. */
+    //# int BAR_X = 7;
+    //# int BAR_Y = 103;
+    //# int BAR_WIDTH = 162;
+    //# int BAR_HEIGHT = 30;
+    //# /** Middle of the message, and the top of it if it has one line or two. */
+    //# int MESSAGE_X = 89;
+    //# int MESSAGE_Y = 113;
+    //# int MESSAGE_Y2 = 107;
+    //# /** Everything below that. */
+    //# int LOWER_Y = 133;
+    //# int LOWER_HEIGHT = 76;
+    //# /** The question whether to continue or overwrite the saved game. */
+    //# int QUESTION_Y = 74;
+    //# int QUESTION_HEIGHT = 92;
+    //# /** Open menus: that of an object, on the left if a second one is open, and the others. */
+    //# int ACTIONS_X = 3;
+    //# int MENU_Y = 136;
+    //# int ITEMS_Y = 133;
+    //# int MENU_ROW = 12;
+    //# int MENU_ROWS = 6;
+    //# /** The long text at the bottom. */
+    //# int TEXT_X = 3;
+    //# int TEXT_Y = 139;
+    //# int TEXT_WIDTH = 171;
+    //# int LINE = 13;
+    //# int CAPTION_Y = 195;
+    //# int ARROWS_X = 122;
+    //# int ARROWS_Y = 194;
+    //# /** Texts of the last screen and the loading screen. */
+    //# int QUIT_Y = 140;
+    //# int LOADING_Y = 142;
+    //#else
     int WIDTH = 240;
     int HEIGHT = 320;
     /** The picture of the room. */
@@ -270,21 +325,43 @@ interface Layout {
     int SCENE_Y = 25;
     int SCENE_WIDTH = 174;
     int SCENE_HEIGHT = 100;
-    /** The row of menu icons; the message bar covers it. */
-    int BAR_Y = 143;
-    int BAR_X = 10;
-    int BAR_WIDTH = 220;
+    /** The titles that are there during the introduction. */
+    int TITLE_Y = 65;
+    int SUBTITLE_Y = 80;
+    /** The row of menu icons; the step is from one to the next. */
+    int MENUS_X = 9;
+    int MENUS_Y = 143;
+    int MENUS_STEP = 37;
     int MENU_ICON = 37;
-    /** Open menus. */
+    /** The message bar, which covers the icons. */
+    int BAR_X = 10;
+    int BAR_Y = 143;
+    int BAR_WIDTH = 220;
+    int BAR_HEIGHT = 37;
+    /** Middle of the message, and the top of it if it has one line or two. */
+    int MESSAGE_X = 121;
+    int MESSAGE_Y = 156;
+    int MESSAGE_Y2 = 148;
+    /** Everything below that. */
+    int LOWER_Y = 180;
+    int LOWER_HEIGHT = 140;
+    /** Open menus: that of an object, on the left if a second one is open, and the others. */
+    int ACTIONS_X = 10;
     int MENU_Y = 178;
+    int ITEMS_Y = 178;
     int MENU_ROW = 12;
     int MENU_ROWS = 11;
     /** The long text at the bottom. */
     int TEXT_X = 10;
     int TEXT_Y = 188;
+    int TEXT_WIDTH = 221;
     int LINE = 13;
     int CAPTION_Y = 307;
     int ARROWS_X = 185;
+    /** Texts of the last screen and the loading screen. */
+    int QUIT_Y = 250;
+    int LOADING_Y = 250;
+    //#endif
 }
 
 interface Color {

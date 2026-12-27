@@ -6,7 +6,7 @@ VERSIONS := 1.7.3 1.3.1
 
 # Classes that are not decompiled yet. The source must have them for the others to
 # compile, but the comparison and the packaged jar use the original ones.
-UNFINISHED_1.3.1 := c.class
+UNFINISHED_1.3.1 :=
 
 T    := toolchain
 LIBS := $(T)/cldcapi11.jar $(T)/midpapi20.jar $(T)/mmapi.jar
@@ -16,7 +16,11 @@ space := $(empty) $(empty)
 
 # Without --limit-modules, java would run its own built-in javac instead of 1.4.2.
 JAVAC := java --limit-modules java.base -cp $(T)/tools.jar com.sun.tools.javac.Main \
-         -g -target 1.1 -source 1.3 -bootclasspath $(subst $(space),:,$(LIBS))
+         -g -target 1.1 -source 1.3
+BOOT  := $(subst $(space),:,$(LIBS))
+
+# API classes that differ from those in the jars; they come first when compiling.
+API_1.3.1 := api/1.3.1/javax/microedition/lcdui/Canvas.java
 
 .PHONY: all clean toolchain-check $(VERSIONS)
 all: $(VERSIONS)
@@ -26,9 +30,10 @@ toolchain-check:
 
 $(VERSIONS): toolchain-check
 	@echo "Version $@"
-	mkdir -p build/$@/javac build/$@/classes
+	mkdir -p build/$@/api build/$@/javac build/$@/classes
 	python3 tools/preprocess.py $@ src build/$@/src
-	$(JAVAC) -d build/$@/javac build/$@/src/*.java
+	$(if $(API_$@),$(JAVAC) -bootclasspath $(BOOT) -d build/$@/api $(API_$@))
+	$(JAVAC) -bootclasspath build/$@/api:$(BOOT) -d build/$@/javac build/$@/src/*.java
 	python3 tools/postprocess.py build/$@/javac mappings/$@ build/$@/classes --lib $(LIBS)
 	python3 tools/package.py orig orig/SHA256SUMS-$@ build/$@/classes build/$@/deserted.jar \
 	    --unfinished $(UNFINISHED_$@)
