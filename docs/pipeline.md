@@ -5,6 +5,23 @@ post-processes the classes, compares them with the original jar and writes
 `build/<version>/deserted.jar`. It fails if a rebuilt class differs. `make 1.7.3` builds
 only that version.
 
+## Two pipelines
+
+`PIPELINE` chooses what happens after compiling:
+
+| | `make` | `make PIPELINE=original` |
+|---|---|---|
+| RetroGuard | Imitated | Imitated |
+| ProGuard | Imitated | ProGuard 2.1 |
+| `preverify` | Imitated | Imitated |
+| Written to | `build/<version>/` | `build/original/<version>/` |
+
+Both must give the original classes. The imitation needs fewer files and makes it easier to
+see why something differs. The real ProGuard finds unused members itself, so it shows that
+the source and the maps would have worked in the original build.
+[tools/realproguard.py](../tools/realproguard.py) runs it, and leaves its input, output, mapping
+files and log in `build/original/<version>/proguard/`.
+
 ## What is matched
 
 - The targets are versions 1.7.3, 1.3.1, 1.1.8 and 1.1.5, and the build of 1.1.8 for
@@ -32,7 +49,14 @@ them against `toolchain/SHA256SUMS`.
 | `tools.jar` | JDK 1.4.2, `lib/tools.jar`: <https://archive.org/details/jdk1.4.2> |
 | `cldcapi11.jar`, `midpapi20.jar`, `mmapi.jar` | Sun Java Wireless Toolkit 2.5.2_01, `lib/`: <https://archive.org/details/sun_java_wireless_toolkit-2.5.2_01-linuxi486.bin> |
 
-Both are third-party uploads, not downloads from Oracle. The compiler is plain
+`PIPELINE=original` also needs this file, which is checked against
+`toolchain/SHA256SUMS-original`:
+
+| File | From |
+|---|---|
+| `proguard.jar` | ProGuard 2.1, `lib/proguard.jar` in `proguard2.1.zip`: <https://sourceforge.net/projects/proguard/files/proguard/2.1/> |
+
+The first two are third-party uploads, not downloads from Oracle. The compiler is plain
 Java and runs on a current JVM.
 
 `GameScreen.getWidth` of 1.3.1 and both builds of 1.1.8 refers to `Canvas.getWidth`, but in
@@ -54,7 +78,7 @@ Inferred from the shipped classes:
 
 `tools/postprocess.py` reimplements the effect of the last three steps, from the
 published RetroGuard 1.1 and ProGuard 2.1 sources and from the shipped classes.
-The build does not run the original tools, and their exact versions are unknown.
+The exact versions of the original tools are unknown.
 `tools/stackmap.py` was checked by removing the `StackMap` data from all
 four shipped classes and regenerating it: every file came back identical.
 
@@ -75,6 +99,8 @@ RetroGuard step, and the results were compared before `preverify`.
   With that order, the classes get the letters they have in the shipped jars; with the order
   of a current Java they do not (tried for all versions but `1.1.8-128x128`). Many members
   still get other names, as expected when many middle names are guesses.
+
+`make PIPELINE=original` repeats the first of these checks.
 
 ProGuard 2.1 ignores the member lines of a mapping file unless they have line numbers, so
 write `    1:1:int a -> b`.

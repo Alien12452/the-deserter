@@ -2,6 +2,10 @@
 # name; they are found by their contents, which are listed in orig/SHA256SUMS-<version>.
 # The compiler and API jars go in toolchain/, see docs/pipeline.md.
 
+# "make PIPELINE=original" runs the original tools where that is possible, which is only
+# ProGuard so far. "simulated" imitates everything after the compiler.
+PIPELINE := simulated
+
 VERSIONS := 1.7.3 1.3.1 1.1.8 1.1.5 1.1.8-128x128
 
 # Classes that are not decompiled yet. The source must have them for the others to
@@ -10,6 +14,18 @@ UNFINISHED_1.1.8-128x128 :=
 
 T    := toolchain
 LIBS := $(T)/cldcapi11.jar $(T)/midpapi20.jar $(T)/mmapi.jar
+
+ifeq ($(PIPELINE),simulated)
+BUILD    := build
+SUMS     := SHA256SUMS
+PROGUARD :=
+else ifeq ($(PIPELINE),original)
+BUILD    := build/original
+SUMS     := SHA256SUMS SHA256SUMS-original
+PROGUARD := --proguard $(T)/proguard.jar
+else
+$(error PIPELINE must be simulated or original)
+endif
 
 empty :=
 space := $(empty) $(empty)
@@ -28,16 +44,16 @@ API_1.1.8-128x128 := $(API_1.3.1)
 all: $(VERSIONS)
 
 toolchain-check:
-	cd $(T) && sha256sum --quiet -c SHA256SUMS
+	cd $(T) && sha256sum --quiet -c $(SUMS)
 
 $(VERSIONS): toolchain-check
-	@echo "Version $@"
-	mkdir -p build/$@/api build/$@/javac build/$@/classes
-	python3 tools/preprocess.py $@ src build/$@/src
-	$(if $(API_$@),$(JAVAC) -bootclasspath $(BOOT) -d build/$@/api $(API_$@))
-	$(JAVAC) -bootclasspath build/$@/api:$(BOOT) -d build/$@/javac build/$@/src/*.java
-	python3 tools/postprocess.py build/$@/javac mappings/$@ build/$@/classes --lib $(LIBS)
-	python3 tools/package.py orig orig/SHA256SUMS-$@ build/$@/classes build/$@/deserted.jar \
+	@echo "Version $@, $(PIPELINE) pipeline"
+	mkdir -p $(BUILD)/$@/api $(BUILD)/$@/javac $(BUILD)/$@/classes
+	python3 tools/preprocess.py $@ src $(BUILD)/$@/src
+	$(if $(API_$@),$(JAVAC) -bootclasspath $(BOOT) -d $(BUILD)/$@/api $(API_$@))
+	$(JAVAC) -bootclasspath $(BUILD)/$@/api:$(BOOT) -d $(BUILD)/$@/javac $(BUILD)/$@/src/*.java
+	python3 tools/postprocess.py $(BUILD)/$@/javac mappings/$@ $(BUILD)/$@/classes --lib $(LIBS) $(PROGUARD)
+	python3 tools/package.py orig orig/SHA256SUMS-$@ $(BUILD)/$@/classes $(BUILD)/$@/deserted.jar \
 	    --unfinished $(UNFINISHED_$@)
 
 clean:
