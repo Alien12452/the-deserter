@@ -1,7 +1,7 @@
 # Original game files are copyrighted; keep only their hashes in the repo.
 *.jar
 /orig/*
-!/orig/SHA256SUMS
+!/orig/SHA256SUMS-*
 
 /build/
 /port/build/

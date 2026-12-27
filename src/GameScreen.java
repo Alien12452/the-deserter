@@ -914,7 +914,11 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
 
     public Image loadImage(int id) throws IOException {
         try {
+            //#if 1.3.1
+            //# Image image = Image.createImage("/_" + Integer.toHexString(id).toUpperCase() + ".png");
+            //#else
             Image image = Image.createImage(DeserterMidlet.resourceName(id, "png"));
+            //#endif
             if (image != null) {
                 return image;
             }
@@ -1459,7 +1463,12 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
                 type = midlet.getResourceType() - 3;
             } else {
                 for (type = 0; type < SOUND_EXTENSIONS.length; type++) {
+                    //#if 1.3.1
+                    //# soundData = DeserterMidlet.readFile("/_" + Integer.toHexString(id).toUpperCase()
+                    //#         + "." + SOUND_EXTENSIONS[type]);
+                    //#else
                     soundData = DeserterMidlet.readFile(DeserterMidlet.resourceName(id, SOUND_EXTENSIONS[type]));
+                    //#endif
                     if (soundData != null) {
                         break;
                     }

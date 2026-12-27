@@ -14,7 +14,7 @@ $(JAR): $(shell find src tools ../src -name '*.java') Makefile
 	jar --create --file $@ --main-class port.Main -C build/classes .
 
 run: $(JAR)
-	java -jar $(JAR) ../orig/*.jar
+	java -jar $(JAR) "$$(python3 ../tools/findjar.py ../orig ../orig/SHA256SUMS-1.7.3)"
 
 clean:
 	rm -rf build

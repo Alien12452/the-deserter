@@ -19,5 +19,6 @@ class   Layout       -  -  -
 class   Color        -  -  -
 class   NameBox      -  -  -
 class   Archive      -  -  -
+class   SpriteFile   -  -  -
 class   ImageInfo    -  -  -
 class   Scale        -  -  -

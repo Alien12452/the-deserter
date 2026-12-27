@@ -48,7 +48,11 @@ public class DeserterMidlet extends MIDlet implements CommandListener {
 
     protected Display display;
     /** The last attempt to save something failed. */
+    //#if 1.3.1
+    //# boolean saveFailed = false;
+    //#else
     boolean saveFailed;
+    //#endif
     protected Command quitCommand;
     private Hashtable settings = new Hashtable();
     /** All texts by number; see Text. */
@@ -193,10 +197,12 @@ public class DeserterMidlet extends MIDlet implements CommandListener {
 
     // ---- Texts ----
 
+    //#if 1.7.3
     /** File name of a resource that is not in the archive, such as /_C0.mid. */
     public static final String resourceName(int id, String extension) {
         return "/_" + Integer.toHexString(id).toUpperCase() + "." + extension;
     }
+    //#endif
 
     /**
      * Load the texts. The file starts with a count of languages, then the name of each
@@ -257,12 +263,21 @@ public class DeserterMidlet extends MIDlet implements CommandListener {
         }
     }
 
+    //#if 1.3.1
+    //# public String getString(int number) {
+    //#     if (strings.length == 0) {
+    //#         loadStrings();
+    //#     }
+    //#     return strings[number];
+    //# }
+    //#else
     public String getString(int id) {
         if (strings.length == 0) {
             loadStrings();
         }
         return strings[id];
     }
+    //#endif
 
     /** Load texts, resources and saved data. */
     public void init() {
@@ -403,6 +418,14 @@ public class DeserterMidlet extends MIDlet implements CommandListener {
         }
     }
 
+    //#if 1.3.1
+    //# // Removed from the shipped class as unused. The constant pool shows that
+    //# // something removed showed an alert with a text.
+    //# public void showAlert(String text) {
+    //#     show(new Alert(getString(Text.ERROR), text, null, null));
+    //# }
+    //#endif
+
     // ---- Checks at the start ----
 
     /**
@@ -417,7 +440,11 @@ public class DeserterMidlet extends MIDlet implements CommandListener {
         int days;
         try {
             days = Integer.parseInt(limit);
+        //#if 1.3.1
+        //# } catch (NumberFormatException e) {
+        //#else
         } catch (Exception e) {
+        //#endif
             return true;
         }
         // This store has the time of the last start, and the total time since the first
@@ -469,6 +496,13 @@ public class DeserterMidlet extends MIDlet implements CommandListener {
         }
         return true;
     }
+
+    //#if 1.3.1
+    //# // Removed from the shipped class as unused. Something removed used this setting.
+    //# public boolean canVibrate() {
+    //#     return vibrationOn;
+    //# }
+    //#endif
 
     // ---- Resources ----
 
@@ -717,7 +751,9 @@ public class DeserterMidlet extends MIDlet implements CommandListener {
                 boolean[] flags = screen.getSettings();
                 int i = 0;
                 flags[i++] = false;
+                //#if 1.7.3
                 flags[i] = false;
+                //#endif
                 screen.setSettings(flags);
             }
             screen.start();

@@ -5,27 +5,25 @@ Everything except the rebuilt classes is copied from the original jar. Exits
 non-zero if a rebuilt class differs from the original.
 """
 import argparse
-import hashlib
 import pathlib
 import sys
 import zipfile
 
+from findjar import find_jar
+
 ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-ap.add_argument('original', type=pathlib.Path)
+ap.add_argument('originals', type=pathlib.Path, help='directory with the original jars')
 ap.add_argument('sums', type=pathlib.Path)
 ap.add_argument('built', type=pathlib.Path)
 ap.add_argument('out', type=pathlib.Path)
+ap.add_argument('--unfinished', nargs='*', default=[], help='classes to take from the original')
 args = ap.parse_args()
 
-known = {l.split('  ', 1)[1]: l.split('  ', 1)[0] for l in args.sums.read_text().splitlines() if l}
+original = find_jar(args.originals, args.sums)
 
 failed = matched = total = 0
-with zipfile.ZipFile(args.original) as src:
+with zipfile.ZipFile(original) as src:
     names = {i.filename for i in src.infolist()}
-    actual = {i.filename: hashlib.sha256(src.read(i)).hexdigest() for i in src.infolist() if not i.is_dir()}
-    wrong = sorted(n for n in known.keys() | actual.keys() if known.get(n) != actual.get(n))
-    if wrong:
-        sys.exit('%s: contents do not match %s: %s' % (args.original, args.sums, ', '.join(wrong)))
     extra = {p.name for p in args.built.glob('*.class')} - names
     if extra:
         sys.exit('built classes not in the original: %s' % ', '.join(sorted(extra)))
@@ -35,7 +33,7 @@ with zipfile.ZipFile(args.original) as src:
         built = args.built / info.filename
         if info.filename.endswith('.class'):
             total += len(data)
-            if not built.is_file():
+            if info.filename in args.unfinished or not built.is_file():
                 print('  original  %-8s %6d bytes, not decompiled yet' % (info.filename, len(data)))
             else:
                 new = built.read_bytes()

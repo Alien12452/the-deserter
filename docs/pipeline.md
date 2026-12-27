@@ -1,17 +1,23 @@
 # Matching pipeline
 
-`make` compiles `src/`, post-processes the classes, compares them with the
-original jar and writes `build/deserted.jar`. It fails if a rebuilt class differs.
+For each version, `make` writes its source to `build/<version>/src/`, compiles it,
+post-processes the classes, compares them with the original jar and writes
+`build/<version>/deserted.jar`. It fails if a rebuilt class differs. `make 1.7.3` builds
+only that version.
 
 ## What is matched
 
-- The target is version 1.7.3. Put the jar in `orig/`; the file name does not matter.
+- The targets are versions 1.7.3 and 1.3.1. Put the jars in `orig/`; the file names do
+  not matter, because `tools/findjar.py` finds each jar by its contents.
+- `UNFINISHED_<version>` in the `Makefile` lists classes that are not decompiled yet for
+  that version. They are compiled, since other classes need them, but the original class
+  goes into the jar.
 - Only the class files are matched. They are assumed to be original.
-- `sr.ini` was edited by whoever released this copy, so it cannot be matched.
+- `sr.ini` was edited by whoever released the copy of 1.7.3, so it cannot be matched.
   It and all other assets are copied from the original jar.
-- The jar itself is not matched, since it is only a zip container. `orig/SHA256SUMS`
+- The jar itself is not matched, since it is only a zip container. `orig/SHA256SUMS-<version>`
   lists the files inside it. To check an extracted copy, run
-  `sha256sum -c /path/to/orig/SHA256SUMS` in its directory.
+  `sha256sum -c /path/to/orig/SHA256SUMS-1.7.3` in its directory.
 
 ## Setup
 
@@ -32,7 +38,7 @@ Inferred from the shipped classes:
 
 | Step | Evidence |
 |---|---|
-| `javac -g -target 1.1` | JDK 1.4.2 reproduces the bytecode exactly; other 1.3/1.4 releases have not been tried. `b.class` only fits if the debug strings of `-g` were present. |
+| `javac -g -target 1.1` | JDK 1.4.2 reproduces the bytecode exactly; other 1.3/1.4 releases have not been tried. `ScriptValue` only fits if the debug strings of `-g` were present. |
 | RetroGuard | Class names sit in string slots freed by the old field names, which is its "reuse the first blank entry" rule. |
 | ProGuard before 3.x, `-overloadaggressively` | Fields share a name and differ only by type. New entries are appended unsorted; the 3.1 source sorts the pool. |
 | `preverify` | Adds the `StackMap` attributes, with its constants last in the pool. |
@@ -45,7 +51,7 @@ four shipped classes and regenerating it: every file came back identical.
 
 ## Mappings
 
-`mappings/*.map` gives each class and member its source name, its name after
+`mappings/<version>/*.map` gives each class and member its source name, its name after
 RetroGuard and its final name. A final name of `-` means ProGuard removed the
 member as unused.
 
@@ -57,11 +63,20 @@ original build used.
 
 `src/Constants.java` is not part of the original game. It gives names to script
 instructions, key codes, text ids and the like. The compiler copies such values into
-the classes that use them, so the file leaves no trace. `mappings/Constants.map` lists
+the classes that use them, so the file leaves no trace. `mappings/<version>/Constants.map` lists
 its classes with the final name `-`, which keeps them out of the output.
 
 Adding a constant to an original class instead would change its constant pool, even
 if nothing refers to it at run time. Comments and line breaks are always safe.
+
+## Differences between versions
+
+Code that differs is in `//#if` sections; `tools/preprocess.py` describes them. The parts
+for 1.7.3 are plain Java, so `src/` compiles as it is. Line numbers stay the same in the
+source of every version.
+
+Each version was obfuscated separately, so it has its own mappings, and removed methods
+can differ too.
 
 ## Reading the constant pool
 
@@ -90,6 +105,6 @@ the original source:
   `AnimatedSprite` and `GameScreen` both have an array called `numbers`.
 
 Middle names are shared between classes, so a change in one map can break another
-class. All four have to match at the same time.
+class. All four classes of a version have to match at the same time.
 
 All other names in `src/` are ours.

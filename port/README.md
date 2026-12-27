@@ -8,7 +8,7 @@ in [../src](../src), unchanged; this folder adds the parts that a phone would pr
 You need JDK 25, `make` and your own copy of version 1.7.3. The sound effects also need
 `ffmpeg`; without it you only get the music.
 
-With the jar of the game in `orig/`, run this in the `port` folder:
+With the jar of 1.7.3 in `orig/`, run this in the `port` folder:
 
 ```
 make run

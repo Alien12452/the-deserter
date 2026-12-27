@@ -4,7 +4,9 @@ import java.io.InputStream;
 
 import javax.microedition.lcdui.Graphics;
 import javax.microedition.lcdui.Image;
+//#if 1.7.3
 import javax.microedition.lcdui.game.Sprite;
+//#endif
 
 /**
  * A sprite with timed animation sequences. Its frames come either from separate
@@ -16,12 +18,28 @@ import javax.microedition.lcdui.game.Sprite;
  *
  * As in GameScreen, some code is odd because it has to compile to the original bytes.
  */
+//#if 1.3.1
+//# public class AnimatedSprite {
+//#else
 public class AnimatedSprite extends Sprite {
+//#endif
+    //#if 1.7.3
     /** The only type of sprite file that load accepts. */
-    static final int FILE_TYPE = 4096;
+    static final int FILE_TYPE = SpriteFile.TYPE;
+    //#endif
 
+    //#if 1.3.1
+    //# // What to draw, taken from the current step
+    //# int image;
+    //# int frame;
+    //#
+    //# // Position
+    //# int x;
+    //# int y;
+    //#else
     // What to draw, taken from the current step
     int frame;
+    //#endif
 
     // Frames; one entry per image, or per frame with raw pixels
     int[] frameWidths;
@@ -31,6 +49,15 @@ public class AnimatedSprite extends Sprite {
     /** Added to the position of the sprite. */
     int offsetX;
     int offsetY;
+    //#if 1.3.1
+    //# boolean visible = true;
+    //# Image[] images;
+    //# /** Size of the current image. */
+    //# int width;
+    //# int height;
+    //# /** Always false, since this version has no raw pixels. */
+    //# boolean rawPixels;
+    //#else
     Image[] images;
     /** Used by all frames if sharedPalette is set. */
     public int[] palette;
@@ -51,6 +78,7 @@ public class AnimatedSprite extends Sprite {
     int collisionY;
     int collisionWidth;
     int collisionHeight;
+    //#endif
 
     // Sequences; the first index is the sequence, the second the step
     boolean[] looping = new boolean[0];
@@ -70,9 +98,27 @@ public class AnimatedSprite extends Sprite {
 
     // ---- Images ----
 
+    //#if 1.3.1
+    //# public void init() {
+    //# }
+    //#else
     void init() {
     }
+    //#endif
 
+    //#if 1.3.1
+    //# // Removed from the shipped class as unused. Only the order in which it
+    //# // touches the fields is known, from the constant pool.
+    //# public void setSingleImage(Image image, int frameWidth, int frameHeight) {
+    //#     images = new Image[] {image};
+    //#     frameWidths = new int[] {frameWidth};
+    //#     frameHeights = new int[] {frameHeight};
+    //#     width = frameWidth;
+    //#     height = frameHeight;
+    //#     numbers = new int[] {image.getWidth() / frameWidth};
+    //#     rawPixels = false;
+    //# }
+    //#else
     public void setSingleImage(Image image, int frameWidth, int frameHeight) {
         allocateImages(1);
         setImage(0, image, frameWidth, image.getWidth() / frameWidth, frameHeight);
@@ -97,6 +143,7 @@ public class AnimatedSprite extends Sprite {
         sharedPalette = image.sharedPalette;
         packed = image.packed;
     }
+    //#endif
 
     protected void allocateImages(int images) {
         this.images = new Image[images];
@@ -107,7 +154,9 @@ public class AnimatedSprite extends Sprite {
 
     /** Set one of the images. The name is original; Sprite has a method with the same one. */
     protected void setImage(int index, Image image, int frameWidth, int frameCount, int frameHeight) {
+        //#if 1.7.3
         super.setImage(image, frameWidth, frameHeight);
+        //#endif
         images[index] = image;
         frameWidths[index] = frameWidth;
         frameHeights[index] = frameHeight;
@@ -116,22 +165,51 @@ public class AnimatedSprite extends Sprite {
 
     public void setFrame(int index) {
         frame = index;
+        //#if 1.7.3
         if (!rawPixels) {
             super.setFrame(index);
         }
+        //#endif
     }
+
+    //#if 1.3.1
+    //# public void setVisible(boolean on) {
+    //#     visible = on;
+    //# }
+    //#
+    //# public boolean isVisible() {
+    //#     return visible;
+    //# }
+    //#endif
 
     // ---- Drawing ----
 
     /** Draw the current frame at an offset, usually the corner of the scene. */
     public synchronized void draw(GameScreen screen, Graphics g, int x, int y) {
+        //#if 1.3.1
+        //# if (!visible) {
+        //#else
         if (!isVisible()) {
+        //#endif
             return;
         }
         int clipX = g.getClipX();
         int clipY = g.getClipY();
         int clipWidth = g.getClipWidth();
         int clipHeight = g.getClipHeight();
+        //#if 1.3.1
+        //# x += this.x + offsetX;
+        //# y += this.y + offsetY;
+        //# Image picture = images[image];
+        //# int frameWidth = frameWidths[image];
+        //# int frameHeight = frameHeights[image];
+        //# int left = frame % numbers[image] * frameWidth;
+        //# int top = frame / numbers[image] * frameHeight;
+        //# // Clip to one frame, and move the image so that this frame is in the right place
+        //# g.clipRect(x, y, frameWidth, frameHeight);
+        //# g.drawImage(picture, x - left, y - top, Graphics.TOP | Graphics.LEFT);
+        //# g.setClip(clipX, clipY, clipWidth, clipHeight);
+        //#else
         x += getX() + offsetX;
         y += getY() + offsetY;
         if (rawPixels) {
@@ -178,8 +256,32 @@ public class AnimatedSprite extends Sprite {
             super.paint(g);
             setPosition(oldX, oldY);
         }
+        //#endif
     }
 
+    //#if 1.3.1
+    //# void setRawPixels(boolean on) throws IOException {
+    //#     if (on) {
+    //#         throw new IOException("Palettized sprites not supported on MIDP 1.0");
+    //#     }
+    //# }
+    //#
+    //# void setSharedPalette(boolean on) {
+    //# }
+    //#
+    //# void readPixels(DataInputStream in) {
+    //# }
+    //#endif
+
+    //#if 1.3.1
+    //# void selectImage(int index) {
+    //#     image = index;
+    //#     if (!rawPixels) {
+    //#         width = frameWidths[index];
+    //#         height = frameHeights[index];
+    //#     }
+    //# }
+    //#else
     /** Change the image and keep the position. */
     void selectImage(int index) {
         if (!rawPixels) {
@@ -189,12 +291,18 @@ public class AnimatedSprite extends Sprite {
             setPosition(x, y);
         }
     }
+    //#endif
 
     void setOffset(int x, int y) {
         offsetX = x;
         offsetY = y;
     }
 
+    //#if 1.3.1
+    //# /** This version cannot mirror. */
+    //# void setFlip(boolean x, boolean y) {
+    //# }
+    //#else
     /** Mirror the sprite. An Image can only be mirrored one way, and x goes first. */
     void setFlip(boolean x, boolean y) {
         flipX = x;
@@ -213,9 +321,11 @@ public class AnimatedSprite extends Sprite {
             setPosition(oldX, oldY);
         }
     }
+    //#endif
 
     // ---- Raw pixels ----
 
+    //#if 1.7.3
     /** Turn colours with 4 bits each for alpha, red, green and blue into ones with 8 bits. */
     int[] convertPalette(int[] out, short[] raw) {
         if (raw == null) {
@@ -327,14 +437,37 @@ public class AnimatedSprite extends Sprite {
         collisionWidth = width;
         collisionHeight = height;
     }
+    //#endif
 
     // ---- Creating and loading ----
 
     AnimatedSprite() {
+        //#if 1.3.1
+        //# init();
+        //#else
         super(Image.createImage(1, 1));
         init();
+        //#endif
     }
 
+    //#if 1.3.1
+    //# // Removed from the shipped class as unused; reconstructed as above.
+    //# public AnimatedSprite(AnimatedSprite image) {
+    //#     images = image.images;
+    //#     frameWidths = image.frameWidths;
+    //#     frameHeights = image.frameHeights;
+    //#     numbers = image.numbers;
+    //#     looping = image.looping;
+    //#     stepImage = image.stepImage;
+    //#     stepFrame = image.stepFrame;
+    //#     stepOffsetX = image.stepOffsetX;
+    //#     stepOffsetY = image.stepOffsetY;
+    //#     stepDuration = image.stepDuration;
+    //#     stepFlipX = image.stepFlipX;
+    //#     stepFlipY = image.stepFlipY;
+    //#     advance(0);
+    //# }
+    //#else
     public AnimatedSprite(Image image, int width, int height) {
         super(Image.createImage(1, 1));
         setSingleImage(image, width, height);
@@ -354,6 +487,7 @@ public class AnimatedSprite extends Sprite {
         stepFlipY = image.stepFlipY;
         advance(0);
     }
+    //#endif
 
     /**
      * Load a sprite from its own file or from the archive. The file has a version, the type,
@@ -361,13 +495,30 @@ public class AnimatedSprite extends Sprite {
      */
     public static AnimatedSprite load(GameScreen screen, int id) throws IOException {
         AnimatedSprite sprite = null;
+        //#if 1.3.1
+        //# InputStream stream = DeserterMidlet.openResource(id);
+        //# if (stream == null) {
+        //#     stream = "".getClass().getResourceAsStream("/_" + Integer.toHexString(id).toUpperCase() + ".sex");
+        //# }
+        //# if (stream == null) {
+        //#     throw new IOException("SpriteObject 0x" + Integer.toHexString(id) + " not found!");
+        //# }
+        //#else
         InputStream stream = "".getClass().getResourceAsStream(DeserterMidlet.resourceName(id, "sex"));
         if (stream == null) {
             stream = DeserterMidlet.openResource(id);
         }
+        //#endif
         DataInputStream in = new DataInputStream(stream);
+        //#if 1.3.1
+        //# int version = in.readInt();
+        //# if (version != SpriteFile.VERSION) {
+        //#     throw new IOException("Old SOB format is not supported!");
+        //# }
+        //#else
         // Read but not checked
         int version = in.readInt();
+        //#endif
         sprite = new AnimatedSprite();
         int imageCount = 0;
         int[] imageInfo = null;
@@ -376,7 +527,7 @@ public class AnimatedSprite extends Sprite {
         int width;
         boolean rawPixels;
         Image image;
-        if (type == FILE_TYPE) {
+        if (type == SpriteFile.TYPE) {
             rawPixels = in.readBoolean();
             sprite.setRawPixels(rawPixels);
             sprite.setSharedPalette(in.readBoolean());
@@ -486,10 +637,12 @@ public class AnimatedSprite extends Sprite {
         advance(0);
     }
 
+    //#if 1.7.3
     // Removed from the shipped class as unused; only its descriptor is known.
     void paintAt(Graphics g) {
         super.paint(g);
     }
+    //#endif
 
     /** Steps in the current sequence. */
     public int getStepCount() {

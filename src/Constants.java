@@ -311,6 +311,13 @@ interface Archive {
     int ENTRY = 10;
 }
 
+/** The start of a sprite file; see AnimatedSprite.load. */
+interface SpriteFile {
+    /** Checked by version 1.3.1 only. */
+    int VERSION = 0x21524110;
+    int TYPE = 4096;
+}
+
 /** What AnimatedSprite.load reads for each image, three numbers in a row. */
 interface ImageInfo {
     int ID = 0;
