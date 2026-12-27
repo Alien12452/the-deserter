@@ -11,17 +11,18 @@ only that version.
 
 | | `make` | `make PIPELINE=original` |
 |---|---|---|
-| RetroGuard | Imitated | Imitated |
+| RetroGuard | Imitated | RetroGuard 1.1.16 |
 | ProGuard | Imitated | ProGuard 2.1 |
 | `preverify` | Imitated | `preverify1.0` of the Wireless Toolkit |
 | Written to | `build/<version>/` | `build/original/<version>/` |
 
 Both must give the original classes. The imitation needs fewer files and makes it easier to
-see why something differs. The real ProGuard finds unused members itself, so it shows that
-the source and the maps would have worked in the original build.
+see why something differs. The original pipeline shows that the real tools turn this source into the shipped classes.
+ProGuard finds unused members itself, but both obfuscators get their names from the maps.
+[tools/realretroguard.py](../tools/realretroguard.py),
 [tools/realproguard.py](../tools/realproguard.py) and
 [tools/realpreverify.py](../tools/realpreverify.py) run the tools, and leave their input, output
-and logs in `proguard/` and `preverify/` in `build/original/<version>/`.
+and logs in `retroguard/`, `proguard/` and `preverify/` in `build/original/<version>/`.
 
 ## What is matched
 
@@ -55,6 +56,7 @@ them against `toolchain/SHA256SUMS`.
 
 | File | From |
 |---|---|
+| `retroguard.jar` | RetroGuard 1.1.16, `retroguard.jar` in the [zip file from the author's site](https://web.archive.org/web/20051030125100id_/http://www.retrologic.com:80/downloads/retroguard-v1.1.16.zip) |
 | `proguard.jar` | ProGuard 2.1, `lib/proguard.jar` in `proguard2.1.zip`: <https://sourceforge.net/projects/proguard/files/proguard/2.1/> |
 | `preverify` | The same Wireless Toolkit, `bin/preverify1.0`. The installer is a shell script with a zip file in it, so `unzip` can take the file out without running it. Make it executable. |
 
@@ -89,6 +91,23 @@ The exact versions of the original tools are unknown.
 `tools/stackmap.py` was checked by removing the `StackMap` data from all
 four shipped classes and regenerating it: every file came back identical.
 
+### Checked against the real RetroGuard
+
+With the names from the maps, RetroGuard 1.1.16 gives the same bytes as our own step for all
+classes of all five versions, and ProGuard and `preverify` turn its output into the original
+classes. RetroGuard 1.1 of May 2000 does the same for 1.7.3. When the builds of August 2004
+were made, 1.1.14 was current. According to its change log, 1.1.15 and 1.1.16 only added an
+option for `Deprecated` and support for Java 5.
+
+RetroGuard loads the superclasses of the game to see which names it must keep. The API
+classes of the Wireless Toolkit call the phone when they are loaded, so it gets copies of
+them without static initializers.
+
+The names are forced with `.class_map`, `.field_map` and `.method_map`. RetroGuard itself
+would give every field of a class another name, whatever its type. Our maps do not always:
+in `GameScreen` of 1.1.5 and `1.1.8-128x128`, about half of the fields share a middle name
+with another one. Those names give the right bytes, but cannot all be the original ones.
+
 ### Checked against the real ProGuard
 
 The ProGuard step was compared with [ProGuard 2.1](https://sourceforge.net/projects/proguard/files/proguard/2.1/),
@@ -107,7 +126,7 @@ RetroGuard step, and the results were compared before `preverify`.
   of a current Java they do not (tried for all versions but `1.1.8-128x128`). Many members
   still get other names, as expected when many middle names are guesses.
 
-`make PIPELINE=original` repeats the first of these checks, and the one below.
+`make PIPELINE=original` repeats the first of these checks, and those of the other tools.
 
 ProGuard 2.1 ignores the member lines of a mapping file unless they have line numbers, so
 write `    1:1:int a -> b`.
@@ -118,8 +137,6 @@ write `    1:1:int a -> b`.
 original classes of all five versions, byte for byte. The toolkit is newer than the game, so
 the original build must have had another copy. `preverify1.1` from the same toolkit has not
 been tried.
-
-RetroGuard has not been run.
 
 `tools/postprocess.py` refuses names that the tools could not have given: a method that
 overrides one of the phone's API keeps its name, no other method gets such a name, and

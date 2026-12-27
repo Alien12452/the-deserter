@@ -2,8 +2,8 @@
 # name; they are found by their contents, which are listed in orig/SHA256SUMS-<version>.
 # The compiler and API jars go in toolchain/, see docs/pipeline.md.
 
-# "make PIPELINE=original" runs the original ProGuard and preverify; only RetroGuard is
-# imitated then. "simulated" imitates everything after the compiler.
+# "make PIPELINE=original" runs the original RetroGuard, ProGuard and preverify.
+# "simulated" imitates everything after the compiler.
 PIPELINE := simulated
 
 VERSIONS := 1.7.3 1.3.1 1.1.8 1.1.5 1.1.8-128x128
@@ -22,7 +22,7 @@ REAL     :=
 else ifeq ($(PIPELINE),original)
 BUILD    := build/original
 SUMS     := SHA256SUMS SHA256SUMS-original
-REAL     := --proguard $(T)/proguard.jar --preverify $(T)/preverify
+REAL     := --retroguard $(T)/retroguard.jar --proguard $(T)/proguard.jar --preverify $(T)/preverify
 else
 $(error PIPELINE must be simulated or original)
 endif

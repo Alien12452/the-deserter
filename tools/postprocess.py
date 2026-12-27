@@ -5,8 +5,8 @@ The original toolchain, inferred from the constant pools of the shipped classes:
 
     javac -g  ->  RetroGuard  ->  ProGuard (< 3, -overloadaggressively)  ->  preverify
 
-This models what those tools do to a class file; see docs/pipeline.md. With --proguard
-and --preverify, the real tools do their part.
+This models what those tools do to a class file; see docs/pipeline.md. With --retroguard,
+--proguard and --preverify, the real tools do their part.
 """
 import argparse
 import pathlib
@@ -14,6 +14,7 @@ import re
 
 import realpreverify
 import realproguard
+import realretroguard
 from classfile import CLASS, NAT, REFS, STRING, UTF8, ClassFile, Entry
 from stackmap import Hierarchy, add_stackmaps
 
@@ -231,12 +232,13 @@ def main():
     ap.add_argument('maps', type=pathlib.Path, help='directory of .map files')
     ap.add_argument('out', type=pathlib.Path)
     ap.add_argument('--lib', nargs='+', required=True, help='API jars, for the class hierarchy')
+    ap.add_argument('--retroguard', metavar='JAR', help='run this RetroGuard 1.1 instead of imitating it')
     ap.add_argument('--proguard', metavar='JAR', help='run this ProGuard 2.1 instead of imitating it')
     ap.add_argument('--preverify', metavar='PROGRAM', help='run this preverify instead of imitating it')
     args = ap.parse_args()
     first, second, owners = load_maps(sorted(args.maps.glob('*.map')))
     args.out.mkdir(parents=True, exist_ok=True)
-    hierarchy, classes = Hierarchy(args.lib), []
+    hierarchy, paths, classes = Hierarchy(args.lib), [], []
     for path in sorted(args.classes.glob('*.class')):
         if path.stem not in owners:
             raise SystemExit('no mapping for class %s' % path.stem)
@@ -244,8 +246,13 @@ def main():
             continue
         cf = ClassFile(path.read_bytes())
         check_names(cf, first, second, hierarchy.inherited(cf))
-        retroguard(cf, first)
+        paths.append(path)
         classes.append(cf)
+    if args.retroguard:
+        classes = realretroguard.run(paths, first, args.retroguard, args.lib, hierarchy, args.out.parent / 'retroguard')
+    else:
+        for cf in classes:
+            retroguard(cf, first)
     if args.proguard:
         classes = realproguard.run(classes, second, args.proguard, args.lib, args.out.parent / 'proguard')
     else:

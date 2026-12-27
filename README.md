@@ -51,7 +51,7 @@ in it are the same.
 If a class does not match, `make` prints `DIFFERS` and fails.
 
 What the original build did after compiling is imitated by default. `make PIPELINE=original`
-runs the real ProGuard 2.1 and `preverify` instead, and writes to `build/original/`. It needs
+runs the real RetroGuard, ProGuard and `preverify` instead, and writes to `build/original/`. It needs
 Linux on an x86 computer and a few more files; see [Two pipelines](docs/pipeline.md#two-pipelines).
 
 ## Playing it on a computer
@@ -73,7 +73,7 @@ this in detail.
 | `tools/` | Post-processing, comparison and packaging |
 | `docs/` | How the build was reconstructed |
 | `orig/` | Your copy of the game, and the hashes of its files |
-| `toolchain/` | The compiler, the API jars, ProGuard and `preverify`, and their hashes |
+| `toolchain/` | The compiler, the API jars and the other original tools, and their hashes |
 | `port/` | The desktop port; not part of the matching build |
 
 ## About the source
