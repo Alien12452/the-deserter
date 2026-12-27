@@ -285,7 +285,7 @@ method  initKeys           (LDeserterMidlet;)V                                  
 method  createSettings     ()I                                                                         ba_  a
 method  getSettings        ()[Z                                                                        B    a
 method  getNumbers         (LAnimatedSprite;)[I                                                        eU_  -
-method  loadSettings       ()V                                                                         <init> U
+method  loadSettings       ()V                                                                         t      U
 method  set                ()V                                                                         a    y
 method  setSettings        ([Z)V                                                                       a    a
 method  setOption          (IZ)V                                                                       ba_  b

@@ -36,9 +36,8 @@ Both are third-party uploads, not downloads from Oracle. The compiler is plain
 Java and runs on a current JVM.
 
 `GameScreen.getWidth` of 1.3.1 and both builds of 1.1.8 refers to `Canvas.getWidth`, but in
-the Wireless Toolkit
-only `Displayable` declares that method. The original must have been compiled with the API
-classes of another phone SDK. [api/1.3.1/](../api/1.3.1/) has our own declaration of
+the Wireless Toolkit only `Displayable` declares that method. The original must have been
+compiled with the API classes of another phone SDK. [api/1.3.1/](../api/1.3.1/) has our own declaration of
 `Canvas` with the method, which `make` puts before the jars. It is used for compiling only.
 1.1.5 refers to `Displayable.getWidth` and does not need it.
 
@@ -55,9 +54,36 @@ Inferred from the shipped classes:
 
 `tools/postprocess.py` reimplements the effect of the last three steps, from the
 published RetroGuard 1.1 and ProGuard 2.1 sources and from the shipped classes.
-The original versions of those tools are not run, and their exact versions are
-unknown. `tools/stackmap.py` was checked by removing the `StackMap` data from all
+The build does not run the original tools, and their exact versions are unknown.
+`tools/stackmap.py` was checked by removing the `StackMap` data from all
 four shipped classes and regenerating it: every file came back identical.
+
+### Checked against the real ProGuard
+
+The ProGuard step was compared with [ProGuard 2.1](https://sourceforge.net/projects/proguard/files/proguard/2.1/),
+the current release when the builds of August 2004 were made. Its input was the output of our
+RetroGuard step, and the results were compared before `preverify`.
+
+- With the names from the maps, all classes of all five versions are byte-for-byte identical
+  to ours. The options were `-overloadaggressively`, `-dontusemixedcaseclassnames`,
+  `-applymapping` and a `-keep` for the public subclass of `MIDlet`.
+- Without the maps, it keeps the same members in the same order (compared for 1.7.3).
+- 2.0.1 gave the same results as 2.1 where it was tried, on 1.7.3. 3.0.7 puts the constant
+  pool in another order. `-defaultpackage` makes fields public, so the original build did
+  not use it.
+- Without the maps, names follow the order of a `HashMap`, which was different in Java 1.4.
+  With that order, the classes get the letters they have in the shipped jars; with the order
+  of a current Java they do not (tried for all versions but `1.1.8-128x128`). Many members
+  still get other names, as expected when many middle names are guesses.
+
+ProGuard 2.1 ignores the member lines of a mapping file unless they have line numbers, so
+write `    1:1:int a -> b`.
+
+RetroGuard and `preverify` have not been run.
+
+`tools/postprocess.py` refuses names that the tools could not have given: a method that
+overrides one of the phone's API keeps its name, no other method gets such a name, and
+`<init>` is for constructors only.
 
 ## Mappings
 

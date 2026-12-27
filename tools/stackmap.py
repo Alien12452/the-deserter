@@ -18,9 +18,9 @@ OBJECT = b'java/lang/Object'
 
 
 class Hierarchy:
-    """Superclasses and interface flags of the library and game classes."""
+    """Superclasses, interface flags and methods of the library and game classes."""
     def __init__(self, jars):
-        self.info = {}
+        self.info, self.interfaces, self.methods = {}, {}, {}
         for jar in jars:
             with zipfile.ZipFile(jar) as z:
                 for n in z.namelist():
@@ -28,7 +28,20 @@ class Hierarchy:
                         self.add(ClassFile(z.read(n)))
 
     def add(self, cf):
-        self.info[cf.this.v[0].v[0]] = (cf.super.v[0].v[0] if cf.super else None, bool(cf.access & 0x200))
+        name = cf.this.v[0].v[0]
+        self.info[name] = (cf.super.v[0].v[0] if cf.super else None, bool(cf.access & 0x200))
+        self.interfaces[name] = [e.v[0].v[0] for e in cf.interfaces]
+        self.methods[name] = {(m.name.v[0], m.desc.v[0]) for m in cf.methods if not m.access & 2}
+
+    def inherited(self, cf):
+        """Name and descriptor of each method that a class gets from the library."""
+        out, todo = set(), [cf.super.v[0].v[0]] + [e.v[0].v[0] for e in cf.interfaces]
+        while todo:
+            name = todo.pop()
+            if name in self.info:
+                out |= self.methods[name]
+                todo += self.interfaces[name] + ([self.info[name][0]] if self.info[name][0] else [])
+        return out
 
     def supers(self, name):
         out = []

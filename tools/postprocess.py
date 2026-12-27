@@ -128,6 +128,22 @@ def retroguard(cf, names):
             e.v[0] = remap(names.classref(e.v[0].v[0]), e.v[0])
 
 
+def check_names(cf, first, second, library):
+    """Refuse names that the original tools could not have given a method. Constructors
+    and methods inherited from the library keep their names, and no other method gets one
+    of those names."""
+    owner = cf.this.v[0].v[0]
+    for m in cf.methods:
+        name, desc = m.name.v[0], m.desc.v[0]
+        mid = first.member(owner, name, desc)
+        final = second.member(first.cls(owner), mid, first.desc(desc))
+        fixed = name[:1] == b'<' or (name, desc) in library
+        for new in (mid, final):
+            if new not in (name, REMOVED) and (fixed or new[:1] == b'<' or (new, desc) in library):
+                raise SystemExit('%s.%s%s cannot be renamed to %s' % tuple(
+                    x.decode() for x in (owner, name, desc, new)))
+
+
 def drop_unused(cf):
     used = set()
 
@@ -222,6 +238,7 @@ def main():
         if owners[path.stem].encode() == REMOVED:
             continue
         cf = ClassFile(path.read_bytes())
+        check_names(cf, first, second, hierarchy.inherited(cf))
         retroguard(cf, first)
         proguard(cf, second)
         hierarchy.add(cf)

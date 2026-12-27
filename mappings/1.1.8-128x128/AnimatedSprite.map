@@ -38,7 +38,7 @@ method  setSingleImage     (Ljavax/microedition/lcdui/Image;II)V                
 method  copyImages         (LAnimatedSprite;)V                                   Z       -
 method  allocateImages     (I)V                                                  gc      d
 method  setImage           (ILjavax/microedition/lcdui/Image;III)V               a       a
-method  setFrame           (I)V                                                  g       setFrame
+method  setFrame           (I)V                                                  setFrame setFrame
 method  draw               (LGameScreen;Ljavax/microedition/lcdui/Graphics;II)V  a       a
 method  selectImage        (I)V                                                  a       a
 method  setOffset          (II)V                                                 a       a
