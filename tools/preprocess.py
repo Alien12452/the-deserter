@@ -11,9 +11,9 @@ another version is in comments:
     //#endif
 
 "//#if" takes one or more versions. "//#elif" with other versions can follow it, and
-"//#else" is optional. In the parts that belong to the version being built, "//#" is
-removed from the start of a line; other parts and the directives become empty lines, so
-line numbers stay the same.
+"//#else" is optional. Sections can be nested. In the parts that belong to the version
+being built, "//#" is removed from the start of a line; other parts and the directives
+become empty lines, so line numbers stay the same.
 """
 import argparse
 import pathlib
@@ -24,30 +24,33 @@ HIDDEN = re.compile(r'(\s*)//#(?: |$)')
 
 
 def preprocess(text, version, name='source'):
-    out, inside, active, taken, seen_else = [], False, True, False, False
+    out = []
+    active = True
+    # For each open section: whether it is in active code, whether an earlier part of it
+    # was active, and whether "//#else" has been seen
+    sections = []
     for n, line in enumerate(text.splitlines(), 1):
         m = DIRECTIVE.match(line)
         if m:
             kind, versions = m[1], m[2].split()
-            if ((kind == 'if') == inside or (kind in ('if', 'elif')) != bool(versions)
-                    or (kind in ('elif', 'else') and seen_else)):
+            if (kind != 'if' and not sections or (kind in ('if', 'elif')) != bool(versions)
+                    or kind in ('elif', 'else') and sections[-1][2]):
                 raise SystemExit('%s:%d: misplaced directive' % (name, n))
             if kind == 'if':
-                inside, active, seen_else = True, version in versions, False
-                taken = active
-            elif kind == 'elif':
-                active = version in versions and not taken
-                taken = taken or active
-            elif kind == 'else':
-                active, seen_else = not taken, True
+                sections.append([active, False, False])
+            outer, taken, _ = sections[-1]
+            if kind == 'endif':
+                sections.pop()
+                active = outer
             else:
-                inside, active = False, True
+                active = outer and not taken and (kind == 'else' or version in versions)
+                sections[-1][1:] = [taken or active, kind == 'else']
             out.append('')
-        elif line.lstrip().startswith('//#') and not (inside and HIDDEN.match(line)):
+        elif line.lstrip().startswith('//#') and not (sections and HIDDEN.match(line)):
             raise SystemExit('%s:%d: hidden code outside of //#if, or no space after //#' % (name, n))
         else:
             out.append(HIDDEN.sub(r'\1', line, count=1) if active else '')
-    if inside:
+    if sections:
         raise SystemExit('%s: //#if without //#endif' % name)
     return '\n'.join(out) + '\n'
 

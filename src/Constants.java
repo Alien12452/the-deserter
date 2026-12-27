@@ -199,7 +199,7 @@ interface Text {
     int ROOM_NAMES = 300;
     int EVENT_NAMES = 400;
     int MENU_NAMES = 501;
-    // Questions about the saved game and their answers, in the game itself; versions 1.1.8 and 1.3.1 only
+    // Questions about the saved game and their answers, in the game itself; not in 1.7.3
     int CONTINUE_GAME = 508;
     int START_NEW_GAME = 509;
     int KEEP_GAME = 510;
@@ -269,7 +269,57 @@ interface Limit {
 
 /** Positions and sizes on the screen, in pixels. */
 interface Layout {
-    //#if 1.1.8 1.3.1
+    //#if 1.1.5
+    //# int WIDTH = 128;
+    //# int HEIGHT = 160;
+    //# /** The picture of the room. */
+    //# int SCENE_X = 9;
+    //# int SCENE_Y = 2;
+    //# int SCENE_WIDTH = 110;
+    //# int SCENE_HEIGHT = 50;
+    //# /** The titles that are there during the introduction. */
+    //# int TITLE_Y = 20;
+    //# int SUBTITLE_Y = 30;
+    //# /** The row of menu icons; the step is from one to the next. */
+    //# int MENUS_X = 0;
+    //# int MENUS_Y = 53;
+    //# int MENUS_STEP = 21;
+    //# int MENU_ICON = 21;
+    //# /** The message bar, which covers the icons. */
+    //# int BAR_X = 0;
+    //# int BAR_Y = 53;
+    //# int BAR_WIDTH = 128;
+    //# int BAR_HEIGHT = 22;
+    //# /** Middle of the message, and the top of it if it has one line or two. */
+    //# int MESSAGE_X = 63;
+    //# int MESSAGE_Y = 60;
+    //# int MESSAGE_Y2 = 56;
+    //# /** Everything below that. */
+    //# int LOWER_Y = 75;
+    //# int LOWER_HEIGHT = 85;
+    //# /** Open menus: that of an object, on the left if a second one is open, and the others. */
+    //# int ACTIONS_X = 0;
+    //# int MENU_Y = 76;
+    //# int ITEMS_Y = 76;
+    //# int MENU_ROW = 7;
+    //# int MENU_ROWS = 11;
+    //# /** Added to the position of a text in a menu. */
+    //# int FONT_X = -1;
+    //# int FONT_Y = 0;
+    //# /** The long text at the bottom. */
+    //# int TEXT_X = 0;
+    //# int TEXT_Y = 78;
+    //# int TEXT_WIDTH = 127;
+    //# int LINE = 8;
+    //# int CAPTION_Y = 153;
+    //# /** The label of the key for the menu, on the same line as the caption. */
+    //# int MENU_X = 105;
+    //# int ARROWS_X = 88;
+    //# int ARROWS_Y = 152;
+    //# /** Texts of the last screen and the loading screen. */
+    //# int QUIT_Y = 110;
+    //# int LOADING_Y = 110;
+    //#elif 1.1.8 1.3.1
     //# int WIDTH = 176;
     //# int HEIGHT = 208;
     //# /** The picture of the room. */
@@ -367,10 +417,20 @@ interface Layout {
 interface Color {
     int BLACK = 0;
     int WHITE = 0xFFFFFF;
+    //#if 1.1.5
+    //# int MESSAGE_BAR = 0x505050;
+    //# int MENU = 0x505050;
+    //# int SELECTED = 0x308030;
+    //# /** Behind the long text. */
+    //# int LOWER = 0x202020;
+    //# /** Behind the questions about the saved game. */
+    //# int QUESTION = 0x606060;
+    //#else
     int MESSAGE_BAR = 0x504040;
     int MENU = 0x352525;
     int SELECTED = 0x206020;
     int DISABLED = 0x606060;
+    //#endif
 }
 
 /** Values of DeserterMidlet.nameBoxResult. */
@@ -390,7 +450,7 @@ interface Archive {
 
 /** The start of a sprite file; see AnimatedSprite.load. */
 interface SpriteFile {
-    /** Checked by versions 1.1.8 and 1.3.1 only. */
+    /** Not checked by version 1.7.3. */
     int VERSION = 0x21524110;
     int TYPE = 4096;
 }

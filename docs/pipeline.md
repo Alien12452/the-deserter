@@ -7,8 +7,8 @@ only that version.
 
 ## What is matched
 
-- The targets are versions 1.7.3, 1.3.1 and 1.1.8. Put the jars in `orig/`; the file names do
-  not matter, because `tools/findjar.py` finds each jar by its contents.
+- The targets are versions 1.7.3, 1.3.1, 1.1.8 and 1.1.5. Put the jars in `orig/`; the file
+  names do not matter, because `tools/findjar.py` finds each jar by its contents.
 - `UNFINISHED_<version>` in the `Makefile` lists classes that are not decompiled yet for
   that version. They are compiled, since other classes need them, but the original class
   goes into the jar. At the moment all versions are complete.
@@ -38,6 +38,7 @@ Java and runs on a current JVM.
 only `Displayable` declares that method. The original must have been compiled with the API
 classes of another phone SDK. [api/1.3.1/](../api/1.3.1/) has our own declaration of
 `Canvas` with the method, which `make` puts before the jars. It is used for compiling only.
+1.1.5 refers to `Displayable.getWidth` and does not need it.
 
 ## The original toolchain
 
@@ -84,6 +85,11 @@ source of every version.
 
 Each version was obfuscated separately, so it has its own mappings, and removed methods
 can differ too.
+
+Version numbers do not follow the dates: 1.1.5 is four days newer than 1.1.8. It is the
+build for phones with a screen of 128×160 pixels, and much of `GameScreen` is its own:
+it draws only what has changed, and has its own font and line breaks. Its
+`AnimatedSprite` is close to that of 1.7.3.
 
 ## Reading the constant pool
 
