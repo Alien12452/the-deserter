@@ -108,6 +108,13 @@ public class DeserterMidlet extends MIDlet implements CommandListener {
     /** The question, with the answers on and off. */
     private List soundList;
     private boolean soundAnswered = true;
+    //#if 1.1.5 1.1.8-128x128
+    //#
+    //# // Two fields that were removed from the shipped class as unused. The names that RetroGuard
+    //# // gave show that there were at least 35 in all; the rest is a guess.
+    //# boolean unknown1;
+    //# boolean unknown2;
+    //#endif
 
     static {
         System.gc();
@@ -165,7 +172,11 @@ public class DeserterMidlet extends MIDlet implements CommandListener {
     }
 
     /** Add a score and move the lower ones down. False if it is too low. */
+    //#if 1.1.5 1.1.8-128x128
+    //# public boolean insertScore(int score, String newName) { // and one more here
+    //#else
     public boolean insertScore(int score, String name) {
+    //#endif
         int rank = findRank(score);
         if (rank == MAX_SCORES) {
             return false;
@@ -185,7 +196,11 @@ public class DeserterMidlet extends MIDlet implements CommandListener {
         }
         //#endif
         scoreValues[rank] = score;
+        //#if 1.1.5 1.1.8-128x128
+        //# scoreNames[rank] = newName;
+        //#else
         scoreNames[rank] = name;
+        //#endif
         return true;
     }
 
@@ -241,6 +256,18 @@ public class DeserterMidlet extends MIDlet implements CommandListener {
         int languages = in.readInt();
         int i = 0;
         int offset;
+        //#if 1.1.5 1.1.8-128x128
+        //# int place = 4;
+        //# String name;
+        //# do {
+        //#     name = in.readUTF();
+        //#     offset = in.readInt();
+        //#     // How much has been read: the offset, and the string with its length
+        //#     place += 4 + name.length() + 2;
+        //#     i++;
+        //# } while (i < languages && !locale.startsWith(name));
+        //# in.skip(offset - place);
+        //#else
         int position = 4;
         String language;
         do {
@@ -251,6 +278,7 @@ public class DeserterMidlet extends MIDlet implements CommandListener {
             i++;
         } while (i < languages && !locale.startsWith(language));
         in.skip(offset - position);
+        //#endif
         int count = in.readInt();
         int highest = in.readInt();
         int id;
@@ -351,9 +379,15 @@ public class DeserterMidlet extends MIDlet implements CommandListener {
 
     // Removed from the shipped class as unused. The constant pool shows that
     // something removed called the method above.
+    //#if 1.1.5 1.1.8-128x128
+    //# public void putSetting(String key, boolean on) {
+    //#     putSetting(key, on ? "1" : "0", true);
+    //# }
+    //#else
     public void putSetting(String key, String value) {
         putSetting(key, value, true);
     }
+    //#endif
 
     public String getSetting(String key) {
         return (String) settings.get(key);

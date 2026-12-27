@@ -392,7 +392,8 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
     /** An object of the inventory was chosen. */
     static final int MODE_OBJECT_CHOSEN = 19;
     //#if 1.1.5 1.1.8-128x128 1.1.8 1.3.1
-    //# // More that were removed from the shipped class; other names in it are shared with theirs.
+    //# // More that were removed from the shipped class. Their names are probably real: other
+    //# // fields were renamed to the same letters, which kept them in this place in the constant pool.
     //#if 1.1.5 1.1.8-128x128
     //# static final int h = 0;
     //# static final int i = 0;
@@ -402,9 +403,10 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
     //# static final int l = 0;
     //# static final int z = 0;
     //#if 1.1.5 1.1.8-128x128
-    //# char c;
+    //# static final int c = 0;
     //#endif
     //#endif
+    //#if 1.1.8 1.3.1 1.7.3
     /** Choosing what to use the object with or talk about it to. */
     static final int MODE_TARGETS = 20;
     //#if 1.1.5 1.1.8-128x128 1.1.8 1.3.1
@@ -433,6 +435,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
     static final int MODE_ANIMATION = 33;
     /** The final text was just set. */
     static final int MODE_WON_TEXT = 34;
+    //#endif
 
     /** Where each script starts. The original name is unknown, but another class used it too. */
     public int[] numbers;
@@ -514,6 +517,28 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
     //# char letter;
     //# StringBuffer lineBuffer;
     //# boolean lineComplete;
+    //#
+    //# // The other values of mode. The constant pool suggests that they came last in these versions.
+    //# /** Choosing what to use the object with or talk about it to. */
+    //# static final int MODE_TARGETS = 20;
+    //# /** Start of the game: ask about a saved game if there is one. */
+    //# static final int MODE_START = 22;
+    //# /** Asking whether to continue the saved game. */
+    //# static final int MODE_ASK_CONTINUE = 23;
+    //# /** The story is over. */
+    //# static final int MODE_WON = 24;
+    //# /** The final text is up, and nothing follows it. */
+    //# static final int MODE_THE_END = 25;
+    //# /** The end of the text was reached. */
+    //# static final int MODE_TEXT_READ = 28;
+    //# /** Asking whether a new game may replace the saved one. */
+    //# static final int MODE_ASK_OVERWRITE = 29;
+    //# /** A script has just run or was interrupted. */
+    //# static final int MODE_SCRIPT = 32;
+    //# /** Waiting for an animation. */
+    //# static final int MODE_ANIMATION = 33;
+    //# /** The final text was just set. */
+    //# static final int MODE_WON_TEXT = 34;
     //#else
     //#if 1.1.8
     //# /** Where update is, for debugging; nothing shows it. */
@@ -597,6 +622,13 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
 
     // ---- Pixel buffer ----
 
+    //#if 1.1.5 1.1.8-128x128
+    //# // Removed from the shipped class as unused. The constant pool suggests that a removed method
+    //# // with a type of its own came first; everything else about it is a guess.
+    //# public void createBuffer(DeserterMidlet midlet, int frameDelay) {
+    //# }
+    //#
+    //#endif
     public void initBuffer(DeserterMidlet midlet) {
         this.midlet = midlet;
         setFullScreenMode(true);
@@ -1118,11 +1150,13 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         return settings;
     }
 
+    //#if 1.1.8 1.3.1 1.7.3
     // Removed from the shipped class as unused; it used an array of another class that shares
     // its name with a later array here. Everything else about it is a guess.
     int[] getNumbers(AnimatedSprite data) {
         return data.numbers;
     }
+    //#endif
 
     /** Settings are saved as one digit each, 1 for on. */
     void loadSettings() {
@@ -1138,6 +1172,15 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
 
     /** Save the settings. The odd name is the original one. */
     //#if 1.1.5 1.1.8-128x128 1.1.8 1.3.1
+    //#if 1.1.8-128x128
+    //# void set() {
+    //#     String digits = "";
+    //#     for (int i = 0; i < settings.length; i++) {
+    //#         digits = digits + (settings[i] ? '1' : '0');
+    //#     }
+    //#     midlet.putSetting("cfg", digits, true);
+    //# }
+    //#else
     //# void set() {
     //#     String data = "";
     //#     for (int i = 0; i < settings.length; i++) {
@@ -1145,6 +1188,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
     //#     }
     //#     midlet.putSetting("cfg", data, true);
     //# }
+    //#endif
     //#
     //# // Removed from the shipped class as unused. Only its place in the constant pool is known.
     //# public void saveSettings() {
@@ -1806,6 +1850,14 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         show(alert);
     //#endif
     }
+    //#if 1.1.5 1.1.8-128x128
+    //#
+    //# // Removed from the shipped class as unused; it used an array of another class that shares
+    //# // its name with a later array here. Everything else about it is a guess.
+    //# int[] getNumbers(AnimatedSprite data) {
+    //#     return data.numbers;
+    //# }
+    //#endif
 
     // ---- Sound ----
 
@@ -2490,8 +2542,17 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
     //#     return false;
     //# }
     //#
+    //#if 1.1.5 1.1.8-128x128
+    //# // Removed from the shipped class as unused. Something removed seems to have called
+    //# // clearBuffer and clearKeys; that it was this method is a guess.
+    //# public void prepareGame() {
+    //#     clearBuffer();
+    //#     clearKeys();
+    //# }
+    //#else
     //# public void prepareGame() {
     //# }
+    //#endif
     //#
     //#endif
     /** Run the script for an event and show a default answer if it did nothing. */
@@ -3637,6 +3698,29 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         //#endif
         inventoryText.setLength(0);
         inventoryText.append(savedInventory);
+        //#if 1.1.5 1.1.8-128x128
+        //# int person = Person.MULDER;
+        //# while (inventoryText.length() > 0) {
+        //#     if (inventoryText.charAt(0) != '|') {
+        //#         savedItem.append(inventoryText.charAt(0));
+        //#         inventoryText.deleteCharAt(0);
+        //#     } else {
+        //#         inventory[person][inventoryCounts[person]].setLength(0);
+        //#         inventory[person][inventoryCounts[person]++].append(savedItem.toString());
+        //#         savedItem.setLength(0);
+        //#         inventoryText.deleteCharAt(0);
+        //#         if (inventoryText.charAt(0) == '|') {
+        //#             person = Person.SCULLY;
+        //#             inventoryText.deleteCharAt(0);
+        //#         }
+        //#     }
+        //# }
+        //# if (!savedInventory.equals("") && !savedInventory.equals(" ")) {
+        //#     inventory[person][inventoryCounts[person]].setLength(0);
+        //#     inventory[person][inventoryCounts[person]++].append(savedItem.toString());
+        //# }
+        //# itemCounts[Menu.INVENTORY] = inventoryCounts[character];
+        //#else
         int index = Person.MULDER;
         while (inventoryText.length() > 0) {
             if (inventoryText.charAt(0) != '|') {
@@ -3658,6 +3742,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
             inventory[index][inventoryCounts[index]++].append(savedItem.toString());
         }
         itemCounts[Menu.INVENTORY] = inventoryCounts[character];
+        //#endif
     }
 
     public GameScreen(DeserterMidlet midlet) throws IOException {
@@ -3688,8 +3773,8 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
     //#         sprites = new AnimatedSprite[Limit.SPRITES];
     //#         spriteIndex = new byte[Limit.SPRITES];
     //#         spriteSequence = new byte[Limit.SPRITES];
-    //#         int width = Layout.MENUS_STEP;
-    //#         int x = Layout.MENUS_X;
+    //#         int menuWidth = Layout.MENUS_STEP;
+    //#         int menuLeft = Layout.MENUS_X;
     //#         itemWidths = new int[Menu.COUNT];
     //#         menuX = new short[Menu.COUNT];
     //#         setProgress(10);
@@ -3706,7 +3791,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
     //#         eventOffsets = new short[Limit.EVENTS];
     //#         actionNames = new String[4];
     //#         for (counter = 0; counter < Menu.COUNT; counter++) {
-    //#             menuX[counter] = (short) (x + counter * width);
+    //#             menuX[counter] = (short) (menuLeft + counter * menuWidth);
     //#             if (counter < 4) {
     //#                 actionNames[counter] = midlet.getString(Text.OBJECT_MENU + counter);
     //#             }
@@ -3716,7 +3801,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
     //#         mulderImage = loadImage(Resource.MULDER);
     //#         scullyImage = loadImage(Resource.SCULLY);
     //#         targets = new Vector();
-    //#         int count;
+    //#         int nameLength;
     //#         scriptPosition = 0;
     //#         // The first file starts with four counts, the object names, and where each script is
     //#         firstRoom = script[scriptPosition++];
@@ -3729,40 +3814,40 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
     //#         eventNames = new String[Limit.EVENTS];
     //#         roomNames = new String[roomCount];
     //#         for (counter = 0; counter < objectCount; counter++) {
-    //#             count = script[scriptPosition++];
-    //#             objectNames[counter] = new String(script, scriptPosition, count);
-    //#             scriptPosition += count;
+    //#             nameLength = script[scriptPosition++];
+    //#             objectNames[counter] = new String(script, scriptPosition, nameLength);
+    //#             scriptPosition += nameLength;
     //#         }
-    //#         byte file = 0;
+    //#         byte scriptFile = 0;
     //#         for (counter = 0; counter < roomCount; counter++) {
     //#             roomOffsets[counter] = script[scriptPosition++] & 0xFF;
-    //#             if ((script[scriptPosition] >> 6 & 3) != file && file < 4) {
-    //#                 file++;
+    //#             if ((script[scriptPosition] >> 6 & 3) != scriptFile && scriptFile < 4) {
+    //#                 scriptFile++;
     //#             }
-    //#             if (file == 4 && (script[scriptPosition] >> 6 & 3) == 1) {
-    //#                 file = 5;
+    //#             if (scriptFile == 4 && (script[scriptPosition] >> 6 & 3) == 1) {
+    //#                 scriptFile = 5;
     //#             }
     //#             roomOffsets[counter] = roomOffsets[counter] | (script[scriptPosition++] & 0xFF) << 8;
-    //#             if (file == 4) {
+    //#             if (scriptFile == 4) {
     //#                 roomOffsets[counter] = roomOffsets[counter] | 0x10000;
     //#             }
-    //#             if (file == 5) {
+    //#             if (scriptFile == 5) {
     //#                 roomOffsets[counter] = roomOffsets[counter] | 0x100000;
     //#             }
     //#         }
     //#         for (counter = 0; counter < objectCount; counter++) {
     //#             objectOffsets[counter] = script[scriptPosition++] & 0xFF;
-    //#             if ((script[scriptPosition] >> 6 & 3) != file && file < 4) {
-    //#                 file++;
+    //#             if ((script[scriptPosition] >> 6 & 3) != scriptFile && scriptFile < 4) {
+    //#                 scriptFile++;
     //#             }
-    //#             if (file == 4 && (script[scriptPosition] >> 6 & 3) == 1) {
-    //#                 file = 5;
+    //#             if (scriptFile == 4 && (script[scriptPosition] >> 6 & 3) == 1) {
+    //#                 scriptFile = 5;
     //#             }
     //#             objectOffsets[counter] = objectOffsets[counter] | (script[scriptPosition++] & 0xFF) << 8;
-    //#             if (file == 4) {
+    //#             if (scriptFile == 4) {
     //#                 objectOffsets[counter] = objectOffsets[counter] | 0x10000;
     //#             }
-    //#             if (file == 5) {
+    //#             if (scriptFile == 5) {
     //#                 objectOffsets[counter] = objectOffsets[counter] | 0x100000;
     //#             }
     //#         }
@@ -4113,14 +4198,14 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
     //# public void update(long elapsed) {
     //#     if (timerCount != 0) {
     //#     }
-    //#     for (int i = 0; i < Limit.SPRITES; i++) {
+    //#     for (int sprite = 0; sprite < Limit.SPRITES; sprite++) {
     //#         try {
-    //#             if (spriteIndex[i] != -1 && sprites[spriteIndex[i]].isVisible() && !spritePaused[i]
-    //#                     && !sprites[spriteIndex[i]].isFinished()) {
-    //#                 sprites[spriteIndex[i]].advance(elapsed);
-    //#                 int step = sprites[spriteIndex[i]].getStep();
-    //#                 if (step != lastSteps[i]) {
-    //#                     lastSteps[i] = step;
+    //#             if (spriteIndex[sprite] != -1 && sprites[spriteIndex[sprite]].isVisible() && !spritePaused[sprite]
+    //#                     && !sprites[spriteIndex[sprite]].isFinished()) {
+    //#                 sprites[spriteIndex[sprite]].advance(elapsed);
+    //#                 int step = sprites[spriteIndex[sprite]].getStep();
+    //#                 if (step != lastSteps[sprite]) {
+    //#                     lastSteps[sprite] = step;
     //#                     sceneChanged = true;
     //#                 }
     //#             }
@@ -5255,10 +5340,11 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
     //#                     g.drawImage(backgroundImage, Layout.SCENE_X, Layout.SCENE_Y, g.TOP | g.LEFT);
     //#                 }
     //#                 for (line = 0; line < pictureCount; line++) {
-    //#                     for (int i = 0; i < pictureCount; i++) {
-    //#                         if (pictureVisible[i] && pictureLayer[i] == line + 1 && pictureInFront[i] == 0
-    //#                                 && pictures[i] != null) {
-    //#                             g.drawImage(pictures[i], pictureX[i] + Layout.SCENE_X, pictureY[i] + Layout.SCENE_Y, 0);
+    //#                     for (int picture = 0; picture < pictureCount; picture++) {
+    //#                         if (pictureVisible[picture] && pictureLayer[picture] == line + 1
+    //#                                 && pictureInFront[picture] == 0 && pictures[picture] != null) {
+    //#                             g.drawImage(pictures[picture], pictureX[picture] + Layout.SCENE_X,
+    //#                                     pictureY[picture] + Layout.SCENE_Y, 0);
     //#                         }
     //#                     }
     //#                 }
@@ -5271,10 +5357,11 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
     //#                     }
     //#                 }
     //#                 for (line = 0; line < pictureCount; line++) {
-    //#                     for (int i = 0; i < pictureCount; i++) {
-    //#                         if (pictureVisible[i] && pictureLayer[i] == line + 1 && pictureInFront[i] == 1
-    //#                                 && pictures[i] != null) {
-    //#                             g.drawImage(pictures[i], pictureX[i] + Layout.SCENE_X, pictureY[i] + Layout.SCENE_Y, 0);
+    //#                     for (int picture = 0; picture < pictureCount; picture++) {
+    //#                         if (pictureVisible[picture] && pictureLayer[picture] == line + 1
+    //#                                 && pictureInFront[picture] == 1 && pictures[picture] != null) {
+    //#                             g.drawImage(pictures[picture], pictureX[picture] + Layout.SCENE_X,
+    //#                                     pictureY[picture] + Layout.SCENE_Y, 0);
     //#                         }
     //#                     }
     //#                 }
@@ -6004,7 +6091,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
     //#
     //# /** Show the lines from textLine on. Afterwards textLine is one more than before. */
     //# void showLines(Vector lines) {
-    //#     int first = textLine;
+    //#     int firstLine = textLine;
     //#     for (counter = 0; counter < TEXT_LINES; counter++) {
     //#         textLines[counter].setLength(0);
     //#     }
@@ -6015,7 +6102,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
     //#         }
     //#     }
     //#     textDone = textLine >= lines.size() || lines.size() <= TEXT_LINES;
-    //#     textLine = first + 1;
+    //#     textLine = firstLine + 1;
     //#     textHidden = false;
     //#     captionChanged = true;
     //# }
@@ -6040,51 +6127,50 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
     //# /** Find the widest entry of every menu, or of the entries on display. */
     //# void measureItems(boolean all) {
     //#     byte i;
-    //#     int width;
     //#     if (all) {
     //#         for (i = 0; i < Menu.COUNT; i++) {
     //#             itemWidths[i] = 0;
     //#         }
     //#         for (i = 0; i < itemCounts[Menu.LOOK]; i++) {
-    //#             width = textWidth(lookItems[i].toString());
-    //#             if (width > itemWidths[Menu.LOOK]) {
-    //#                 itemWidths[Menu.LOOK] = width;
+    //#             int lookWidth = textWidth(lookItems[i].toString());
+    //#             if (lookWidth > itemWidths[Menu.LOOK]) {
+    //#                 itemWidths[Menu.LOOK] = lookWidth;
     //#             }
     //#         }
     //#         for (i = 0; i < itemCounts[Menu.USE]; i++) {
-    //#             width = textWidth(useItems[i].toString());
-    //#             if (width > itemWidths[Menu.USE]) {
-    //#                 itemWidths[Menu.USE] = width;
+    //#             int useWidth = textWidth(useItems[i].toString());
+    //#             if (useWidth > itemWidths[Menu.USE]) {
+    //#                 itemWidths[Menu.USE] = useWidth;
     //#             }
     //#         }
     //#         for (i = 0; i < itemCounts[Menu.TAKE]; i++) {
-    //#             width = textWidth(takeItems[i].toString());
-    //#             if (width > itemWidths[Menu.TAKE]) {
-    //#                 itemWidths[Menu.TAKE] = width;
+    //#             int takeWidth = textWidth(takeItems[i].toString());
+    //#             if (takeWidth > itemWidths[Menu.TAKE]) {
+    //#                 itemWidths[Menu.TAKE] = takeWidth;
     //#             }
     //#         }
     //#         for (i = 0; i < itemCounts[Menu.WALK]; i++) {
-    //#             width = textWidth(walkItems[i].toString());
-    //#             if (width > itemWidths[Menu.WALK]) {
-    //#                 itemWidths[Menu.WALK] = width;
+    //#             int walkWidth = textWidth(walkItems[i].toString());
+    //#             if (walkWidth > itemWidths[Menu.WALK]) {
+    //#                 itemWidths[Menu.WALK] = walkWidth;
     //#             }
     //#         }
     //#         for (i = 0; i < itemCounts[Menu.TALK]; i++) {
-    //#             width = textWidth(talkItems[i].toString());
-    //#             if (width > itemWidths[Menu.TALK]) {
-    //#                 itemWidths[Menu.TALK] = width;
+    //#             int talkWidth = textWidth(talkItems[i].toString());
+    //#             if (talkWidth > itemWidths[Menu.TALK]) {
+    //#                 itemWidths[Menu.TALK] = talkWidth;
     //#             }
     //#         }
     //#         for (i = 0; i < itemCounts[Menu.INVENTORY]; i++) {
-    //#             width = textWidth(inventory[character][i].toString());
-    //#             if (width > itemWidths[Menu.INVENTORY]) {
-    //#                 itemWidths[Menu.INVENTORY] = width;
+    //#             int inventoryWidth = textWidth(inventory[character][i].toString());
+    //#             if (inventoryWidth > itemWidths[Menu.INVENTORY]) {
+    //#                 itemWidths[Menu.INVENTORY] = inventoryWidth;
     //#             }
     //#         }
     //#     } else {
     //#         widestItem = 0;
     //#         for (i = 0; i < itemCount; i++) {
-    //#             width = textWidth(items[i].toString());
+    //#             int width = textWidth(items[i].toString());
     //#             if (width > widestItem) {
     //#                 widestItem = width;
     //#             }
@@ -6159,17 +6245,17 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
     //#
     //# /** The font is proportional, but in cells of ten pixels. */
     //# int characterWidth(char symbol) {
-    //#     int width = 5;
+    //#     int symbolWidth = 5;
     //#     if (symbol >= 'A' && symbol <= 'Z' || symbol == '\u00c4' || symbol == '\u00d6'
     //#             || symbol == '\u00dc' || symbol == 'm' || symbol == 'w' || symbol == 'x'
     //#             || symbol == '*') {
-    //#         width = 6;
+    //#         symbolWidth = 6;
     //#     }
     //#     if (symbol == 'I' || symbol == ' ' || symbol == '.' || symbol == '!' || symbol == ':'
     //#             || symbol == '\'' || symbol == 'i') {
-    //#         width = 3;
+    //#         symbolWidth = 3;
     //#     }
-    //#     return width;
+    //#     return symbolWidth;
     //# }
     //#
     //# public int getHeight() {

@@ -103,10 +103,27 @@ RetroGuard loads the superclasses of the game to see which names it must keep. T
 classes of the Wireless Toolkit call the phone when they are loaded, so it gets copies of
 them without static initializers.
 
-The names are forced with `.class_map`, `.field_map` and `.method_map`. RetroGuard itself
-would give every field of a class another name, whatever its type. Our maps do not always:
-in `GameScreen` of 1.1.5 and `1.1.8-128x128`, about half of the fields share a middle name
-with another one. Those names give the right bytes, but cannot all be the original ones.
+The names are forced with `.class_map`, `.field_map` and `.method_map`. Left to itself,
+RetroGuard follows these rules:
+
+- All fields of a class get different names, whatever their types. So do methods with the same
+  argument types.
+- The names come from a fixed sequence: `a`, 14 short keywords (`if`, `do`, `for`, …), `b` to
+  `z`, `A` to `Z`, `aa`, `ab` and so on. *n* fields use exactly the first *n* names, but
+  which field gets which depends on the original names, which are lost.
+- Classes only get lower case letters: `a`, `b`, `c`, …
+
+The maps of 1.1.5 and `1.1.8-128x128` follow these rules for all classes. Nearly every field
+then fills one blank entry, so the shipped constant pool limits how many different local names
+come before each point. To fit, some methods got more local names, `MODE_TARGETS` and the
+constants after it moved to the end, and `DeserterMidlet` got two more removed fields: it used
+the name `u`, the 35th in the sequence. This shows that the rules can explain these classes,
+not that every detail is right. The local names, the removed members and many of the middle
+names are guesses, and other choices would fit too.
+
+The maps of 1.7.3, 1.3.1 and 1.1.8 do not follow the rules yet. A few members in each still share a
+middle name, and some names are placeholders. They give the right bytes, but cannot all be the
+original ones.
 
 ### Checked against the real ProGuard
 
