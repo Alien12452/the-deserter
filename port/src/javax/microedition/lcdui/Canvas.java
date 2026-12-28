@@ -3,6 +3,7 @@ package javax.microedition.lcdui;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.locks.LockSupport;
 
 import port.EventLoop;
 import port.View;
@@ -21,11 +22,16 @@ public abstract class Canvas extends Displayable {
     public static final int KEY_STAR = 42;
     public static final int KEY_POUND = 35;
 
+    /** The shortest time between two frames, in nanoseconds: 60 per second. */
+    private static final long FRAME_TIME = 1_000_000_000L / 60;
+
     /** What the game draws on. It keeps its contents, since the game often redraws only a part. */
     private final BufferedImage back = new BufferedImage(View.WIDTH, View.HEIGHT, BufferedImage.TYPE_INT_RGB);
     /** The last finished frame, which is what the window shows. */
     private final BufferedImage front = new BufferedImage(View.WIDTH, View.HEIGHT, BufferedImage.TYPE_INT_RGB);
     private final AtomicBoolean dirty = new AtomicBoolean();
+    /** When the next frame may follow, in the time of System.nanoTime(). */
+    private long nextFrame = System.nanoTime();
 
     protected abstract void paint(Graphics g);
 
@@ -44,11 +50,25 @@ public abstract class Canvas extends Displayable {
         EventLoop.post(this::paintIfNeeded);
     }
 
-    /** Wait until the last repaint is done. */
+    /**
+     * Wait until the last repaint is done, and until it is time for the next frame. The game
+     * draws without a pause, since a phone was slow enough by itself; here that would be
+     * thousands of frames per second, which keeps the graphics card busy for nothing.
+     */
     public void serviceRepaints() {
-        if (dirty.get() && isShown()) {
+        if (isShown()) {
             EventLoop.run(this::paintIfNeeded);
+            waitForNextFrame();
         }
+    }
+
+    private synchronized void waitForNextFrame() {
+        long wait = nextFrame - System.nanoTime();
+        if (wait > 0) {
+            LockSupport.parkNanos(wait);
+        }
+        // After a slow frame, go on from now instead of catching up
+        nextFrame = Math.max(nextFrame + FRAME_TIME, System.nanoTime());
     }
 
     private void paintIfNeeded() {
