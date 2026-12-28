@@ -22,24 +22,7 @@ released the copy of 1.7.3 used here; everything else is assumed to be original.
 
 You need `make`, Python 3 and Java 9 or later (tested with Java 25).
 
-1. Put the jars of the versions you have in `orig/`. The file names do not matter.
-   Several builds share a version number, so the build looks for the jar whose contents
-   match [orig/SHA256SUMS-1.7.3](orig/SHA256SUMS-1.7.3),
-   [orig/SHA256SUMS-1.3.1](orig/SHA256SUMS-1.3.1),
-   [orig/SHA256SUMS-1.1.8](orig/SHA256SUMS-1.1.8),
-   [orig/SHA256SUMS-1.1.5](orig/SHA256SUMS-1.1.5),
-   [orig/SHA256SUMS-1.1.8-128x128](orig/SHA256SUMS-1.1.8-128x128),
-   [orig/SHA256SUMS-1.1.3-132x176](orig/SHA256SUMS-1.1.3-132x176),
-   [orig/SHA256SUMS-1.1.3-128x128](orig/SHA256SUMS-1.1.3-128x128),
-   [orig/SHA256SUMS-1.1.3-nokia](orig/SHA256SUMS-1.1.3-nokia) or
-   [orig/SHA256SUMS-1.1.5-176x182](orig/SHA256SUMS-1.1.5-176x182). For 1.1.8 that is the
-   German jar whose classes are dated 26 August 2004, and for 1.1.5 the one for 128×160
-   screens whose files are dated 30 August 2004. The 128×128 build of 1.1.8 is also dated
-   26 August 2004, but its jar is much smaller (108,573 bytes). The 176×182 build of 1.1.5
-   has that date too, and its jar has 178,239 bytes. All builds of 1.1.3
-   are dated 23 August 2004. The jar for 132×176 has 161,034 bytes, and the one for 128×128
-   has 140,664 bytes. There is also a copy of the latter without `icon.png` (140,132 bytes),
-   which the build does not accept. The jar for Nokia phones has 63,870 bytes.
+1. Put the jars you have in `orig/`, under any file name. See [Supported jars](#supported-jars).
 2. Put the original compiler and the API jars in `toolchain/`. See
    [Setup](docs/pipeline.md#setup) for the four files and where to find them.
 3. Run `make` for all versions, or name one, such as `make 1.3.1`.
@@ -63,6 +46,25 @@ If a class does not match, `make` prints `DIFFERS` and fails.
 What the original build did after compiling is imitated by default. `make PIPELINE=original`
 runs the real RetroGuard, ProGuard and `preverify` instead, and writes to `build/original/`. It needs
 Linux on an x86 computer and a few more files; see [Two pipelines](docs/pipeline.md#two-pipelines).
+
+### Supported jars
+
+Several builds share a version number, so compare the size of your jar with this table.
+
+| Name for `make` | Screen | Built | Jar size in bytes |
+|---|---|---|---|
+| [`1.7.3`](orig/SHA256SUMS-1.7.3) | 240×320 | 7 February 2005 | 196,436 |
+| [`1.3.1`](orig/SHA256SUMS-1.3.1) | 176×208 | 12 October 2004 | 193,936 |
+| [`1.1.8`](orig/SHA256SUMS-1.1.8) | 176×208, German | 26 August 2004 | 195,355 |
+| [`1.1.8-128x128`](orig/SHA256SUMS-1.1.8-128x128) | 128×128 | 26 August 2004 | 108,573 |
+| [`1.1.5`](orig/SHA256SUMS-1.1.5) | 128×160 | 30 August 2004 | 110,881 |
+| [`1.1.5-176x182`](orig/SHA256SUMS-1.1.5-176x182) | 176×182 | 26 August 2004 | 178,239 |
+| [`1.1.3-132x176`](orig/SHA256SUMS-1.1.3-132x176) | 132×176 | 23 August 2004 | 161,034 |
+| [`1.1.3-128x128`](orig/SHA256SUMS-1.1.3-128x128) | 128×128 | 23 August 2004 | 140,664 |
+| [`1.1.3-nokia`](orig/SHA256SUMS-1.1.3-nokia) | 128×128, Nokia | 23 August 2004 | 63,870 |
+
+The build recognises a jar by the hashes of the files inside it. Each name links to its list.
+Other copies are not accepted, even if their classes are the same.
 
 ## Playing it on a computer
 
