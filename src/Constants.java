@@ -269,8 +269,8 @@ interface Limit {
 
 /** Positions and sizes on the screen, in pixels. */
 interface Layout {
-    //#if 1.1.5 1.1.8-128x128 1.1.3-132x176
-    //#if 1.1.8-128x128
+    //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128
+    //#if 1.1.8-128x128 1.1.3-128x128
     //# int WIDTH = 128;
     //# int HEIGHT = 127;
     //# int SCENE_X = 9;
@@ -476,8 +476,8 @@ interface Layout {
 interface Color {
     int BLACK = 0;
     int WHITE = 0xFFFFFF;
-    //#if 1.1.5 1.1.8-128x128 1.1.3-132x176
-    //#if 1.1.8-128x128 1.1.3-132x176
+    //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128
+    //#if 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128
     //# int MESSAGE_BAR = 0x303030;
     //# int MENU = 0x303030;
     //#else

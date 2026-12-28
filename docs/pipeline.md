@@ -27,8 +27,8 @@ and logs in `retroguard/`, `proguard/` and `preverify/` in `build/original/<vers
 ## What is matched
 
 - The targets are versions 1.7.3, 1.3.1, 1.1.8 and 1.1.5, the build of 1.1.8 for 128×128
-  screens, called `1.1.8-128x128` here, and the build of 1.1.3 for 132×176 screens, called
-  `1.1.3-132x176`. Put the jars in `orig/`; the file
+  screens, called `1.1.8-128x128` here, and the builds of 1.1.3 for 132×176 and 128×128
+  screens, called `1.1.3-132x176` and `1.1.3-128x128`. Put the jars in `orig/`; the file
   names do not matter, because `tools/findjar.py` finds each jar by its contents.
 - `UNFINISHED_<version>` in the `Makefile` lists classes that are not decompiled yet for
   that version. They are compiled, since other classes need them, but the original class
@@ -69,7 +69,7 @@ Any version should do (tried with glibc 2.44), so they are not checked.
 The first two are third-party uploads, not downloads from Oracle. The compiler is plain
 Java and runs on a current JVM.
 
-`GameScreen.getWidth` of 1.3.1 and both builds of 1.1.8 refers to `Canvas.getWidth`, but in
+`GameScreen.getWidth` of 1.3.1, both builds of 1.1.8 and `1.1.3-128x128` refers to `Canvas.getWidth`, but in
 the Wireless Toolkit only `Displayable` declares that method. The original must have been
 compiled with the API classes of another phone SDK. [api/1.3.1/](../api/1.3.1/) has our own declaration of
 `Canvas` with the method, which `make` puts before the jars. It is used for compiling only.
@@ -95,7 +95,7 @@ four shipped classes and regenerating it: every file came back identical.
 ### Checked against the real RetroGuard
 
 With the names from the maps, RetroGuard 1.1.16 gives the same bytes as our own step for all
-classes of all six versions, and ProGuard and `preverify` turn its output into the original
+classes of all seven versions, and ProGuard and `preverify` turn its output into the original
 classes. RetroGuard 1.1 of May 2000 does the same for 1.7.3. When the builds of August 2004
 were made, 1.1.14 was current. According to its change log, 1.1.15 and 1.1.16 only added an
 option for `Deprecated` and support for Java 5.
@@ -114,7 +114,7 @@ RetroGuard follows these rules:
   which field gets which depends on the original names, which are lost.
 - Classes only get lower case letters: `a`, `b`, `c`, …
 
-The maps of all six versions follow these rules for all classes. Nearly every field then fills
+The maps of all seven versions follow these rules for all classes. Nearly every field then fills
 one blank entry, so the shipped constant pool limits how many different local names come before
 each point. To fit, the source needed changes that leave no other trace:
 
@@ -125,6 +125,9 @@ each point. To fit, the source needed changes that leave no other trace:
 - In `1.1.3-132x176` they come before `MODE_NEW_TEXT`. It also lacks two methods that 1.1.5 and
   `1.1.8-128x128` have, the removed `createBuffer` and `stopAllSounds`, and both `drawPacked`
   methods have the same name, as in 1.7.3.
+- `1.1.3-128x128` has the constants in the same order. It has four more removed fields and a
+  removed method, `g`, and some parameters have other names than in the other versions. Its
+  `DeserterMidlet` had at least 36 fields: `GameScreen` uses its field `v`, the 36th name.
 - In 1.7.3, 1.3.1 and 1.1.8, some of the constants between `MODE_TEXT` and `MODE_TARGETS`
   are now called `h`, `i`, `j` or `l`, and some removed methods share those names.
 - Some removed methods moved, call each other or have other arguments, and 1.7.3 got two more.
@@ -139,7 +142,7 @@ The ProGuard step was compared with [ProGuard 2.1](https://sourceforge.net/proje
 the current release when the builds of August 2004 were made. Its input was the output of our
 RetroGuard step, and the results were compared before `preverify`.
 
-- With the names from the maps, all classes of all six versions are byte-for-byte identical
+- With the names from the maps, all classes of all seven versions are byte-for-byte identical
   to ours. The options were `-overloadaggressively`, `-dontusemixedcaseclassnames`,
   `-applymapping` and a `-keep` for the public subclass of `MIDlet`.
 - Without the maps, it keeps the same members in the same order (compared for 1.7.3).
@@ -148,7 +151,8 @@ RetroGuard step, and the results were compared before `preverify`.
   not use it.
 - Without the maps, names follow the order of a `HashMap`, which was different in Java 1.4.
   With that order, the classes get the letters they have in the shipped jars; with the order
-  of a current Java they do not (not tried for `1.1.8-128x128` and `1.1.3-132x176`). Many members
+  of a current Java they do not (not tried for `1.1.8-128x128` and
+  the builds of 1.1.3). Many members
   still get other names, as expected when many middle names are guesses.
 
 `make PIPELINE=original` repeats the first of these checks, and those of the other tools.
@@ -159,7 +163,7 @@ write `    1:1:int a -> b`.
 ### Checked against the real preverify
 
 `preverify1.0` from the Wireless Toolkit 2.5.2, run on the output of ProGuard 2.1, gives the
-original classes of all six versions, byte for byte. The toolkit is newer than the game, so
+original classes of all seven versions, byte for byte. The toolkit is newer than the game, so
 the original build must have had another copy. `preverify1.1` from the same toolkit has not
 been tried.
 
@@ -214,6 +218,16 @@ loaded and the colours of `1.1.8-128x128`. On its own:
 - Most arrays and texts are created where the fields are declared, not in `initGame` and `loadGame`.
 - A new sound does not interrupt the one that is playing.
 - During the introduction, the frame is drawn again after the text.
+
+`1.1.3-128x128` was built 26 minutes later, at 16:25 on the same day, and has most of the code of
+`1.1.3-132x176`, including the scripts in separate files. It uses only MIDP 1.0, for phones
+without the newer API:
+
+- `GameScreen` extends `Canvas`, not `GameCanvas`. The game draws in `paint`, and there is no
+  pixel buffer and no vibration.
+- The layout and colours are those of `1.1.8-128x128`.
+- `#` and `*` work as the two soft keys, and `1` also selects.
+- A new sound interrupts the one that is playing.
 
 ## Reading the constant pool
 

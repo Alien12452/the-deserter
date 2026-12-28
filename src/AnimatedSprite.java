@@ -18,7 +18,7 @@ import javax.microedition.lcdui.game.Sprite;
  *
  * As in GameScreen, some code is odd because it has to compile to the original bytes.
  */
-//#if 1.1.8 1.3.1
+//#if 1.1.8 1.3.1 1.1.3-128x128
 //# public class AnimatedSprite {
 //#else
 public class AnimatedSprite extends Sprite {
@@ -28,7 +28,7 @@ public class AnimatedSprite extends Sprite {
     static final int FILE_TYPE = SpriteFile.TYPE;
     //#endif
 
-    //#if 1.1.8 1.3.1
+    //#if 1.1.8 1.3.1 1.1.3-128x128
     //# // What to draw, taken from the current step
     //# int image;
     //# int frame;
@@ -49,7 +49,7 @@ public class AnimatedSprite extends Sprite {
     /** Added to the position of the sprite. */
     int offsetX;
     int offsetY;
-    //#if 1.1.8 1.3.1
+    //#if 1.1.8 1.3.1 1.1.3-128x128
     //# boolean visible = true;
     //# Image[] images;
     //# /** Size of the current image. */
@@ -95,14 +95,14 @@ public class AnimatedSprite extends Sprite {
     int step;
     /** Milliseconds since the step began. */
     int elapsed;
-    //#if 1.1.8 1.3.1
+    //#if 1.1.8 1.3.1 1.1.3-128x128
     //# /** The only type of sprite file that load accepts. */
     //# static final int FILE_TYPE = SpriteFile.TYPE;
     //#endif
 
     // ---- Images ----
 
-    //#if 1.1.8 1.3.1
+    //#if 1.1.8 1.3.1 1.1.3-128x128
     //# public void init() {
     //# }
     //#else
@@ -110,7 +110,7 @@ public class AnimatedSprite extends Sprite {
     }
     //#endif
 
-    //#if 1.1.8 1.3.1
+    //#if 1.1.8 1.3.1 1.1.3-128x128
     //# // Removed from the shipped class as unused. Only the order in which it
     //# // touches the fields is known, from the constant pool.
     //# public void setSingleImage(Image image, int frameWidth, int frameHeight) {
@@ -167,7 +167,7 @@ public class AnimatedSprite extends Sprite {
         numbers[index] = frameCount;
     }
 
-    //#if 1.1.8 1.3.1
+    //#if 1.1.8 1.3.1 1.1.3-128x128
     //# public void setFrame(int newFrame) {
     //#     frame = newFrame;
     //# }
@@ -180,7 +180,7 @@ public class AnimatedSprite extends Sprite {
     }
     //#endif
 
-    //#if 1.1.8 1.3.1
+    //#if 1.1.8 1.3.1 1.1.3-128x128
     //# public void setVisible(boolean on) {
     //#     visible = on;
     //# }
@@ -194,7 +194,7 @@ public class AnimatedSprite extends Sprite {
 
     /** Draw the current frame at an offset, usually the corner of the scene. */
     public synchronized void draw(GameScreen screen, Graphics g, int x, int y) {
-        //#if 1.1.8 1.3.1
+        //#if 1.1.8 1.3.1 1.1.3-128x128
         //# if (!visible) {
         //#else
         if (!isVisible()) {
@@ -205,7 +205,7 @@ public class AnimatedSprite extends Sprite {
         int clipY = g.getClipY();
         int clipWidth = g.getClipWidth();
         int clipHeight = g.getClipHeight();
-        //#if 1.1.8 1.3.1
+        //#if 1.1.8 1.3.1 1.1.3-128x128
         //# x += this.x + offsetX;
         //# y += this.y + offsetY;
         //# Image picture = images[image];
@@ -271,7 +271,7 @@ public class AnimatedSprite extends Sprite {
         //#endif
     }
 
-    //#if 1.1.8 1.3.1
+    //#if 1.1.8 1.3.1 1.1.3-128x128
     //# void setRawPixels(boolean on) throws IOException {
     //#     if (on) {
     //#         throw new IOException("Palettized sprites not supported on MIDP 1.0");
@@ -285,7 +285,7 @@ public class AnimatedSprite extends Sprite {
     //# }
     //#endif
 
-    //#if 1.1.8 1.3.1
+    //#if 1.1.8 1.3.1 1.1.3-128x128
     //# void selectImage(int newImage) {
     //#     image = newImage;
     //#     if (!rawPixels) {
@@ -310,7 +310,7 @@ public class AnimatedSprite extends Sprite {
         offsetY = y;
     }
 
-    //#if 1.1.8 1.3.1
+    //#if 1.1.8 1.3.1 1.1.3-128x128
     //# /** This version cannot mirror. */
     //# void setFlip(boolean x, boolean y) {
     //# }
@@ -454,7 +454,7 @@ public class AnimatedSprite extends Sprite {
     // ---- Creating and loading ----
 
     AnimatedSprite() {
-        //#if 1.1.8 1.3.1
+        //#if 1.1.8 1.3.1 1.1.3-128x128
         //# init();
         //#else
         super(Image.createImage(1, 1));
@@ -462,7 +462,7 @@ public class AnimatedSprite extends Sprite {
         //#endif
     }
 
-    //#if 1.1.8 1.3.1
+    //#if 1.1.8 1.3.1 1.1.3-128x128
     //# // Removed from the shipped class as unused; reconstructed as above.
     //# public AnimatedSprite(AnimatedSprite image) {
     //#     images = image.images;
@@ -507,7 +507,7 @@ public class AnimatedSprite extends Sprite {
      */
     public static AnimatedSprite load(GameScreen screen, int id) throws IOException {
         AnimatedSprite sprite = null;
-        //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.8 1.3.1
+        //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.8 1.3.1 1.1.3-128x128
         //# InputStream stream = DeserterMidlet.openResource(id);
         //# if (stream == null) {
         //#     stream = "".getClass().getResourceAsStream("/_" + Integer.toHexString(id).toUpperCase() + ".sex");
@@ -522,7 +522,7 @@ public class AnimatedSprite extends Sprite {
         }
         //#endif
         DataInputStream in = new DataInputStream(stream);
-        //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.8 1.3.1
+        //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.8 1.3.1 1.1.3-128x128
         //# int version = in.readInt();
         //# if (version != SpriteFile.VERSION) {
         //#     throw new IOException("Old SOB format is not supported!");
@@ -654,6 +654,12 @@ public class AnimatedSprite extends Sprite {
     //# }
     //#endif
 
+    //#if 1.1.3-128x128
+    //# public int getStep() {
+    //#     return step;
+    //# }
+    //#
+    //#endif
     public void setStep(int index) {
         step = index;
         elapsed = 0;
