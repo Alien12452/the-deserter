@@ -327,8 +327,33 @@ interface Layout {
     //# /** Texts of the last screen and the loading screen. */
     //# int QUIT_Y = 99;
     //# int LOADING_Y = 103;
-    //#elif 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128
-    //#if 1.1.8-128x128 1.1.3-128x128
+    //#elif 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.5-176x182
+    //#if 1.1.5-176x182
+    //# int WIDTH = 176;
+    //# int HEIGHT = 182;
+    //# int SCENE_X = 1;
+    //# int MENUS_X = 7;
+    //# int TEXT_WIDTH = 174;
+    //# /** The most characters in a line. */
+    //# int LINE_LENGTH = 38;
+    //# /** The label of the key for the menu, on the same line as the caption. */
+    //# int MENU_X = 153;
+    //# /** Middle of the message. */
+    //# int MESSAGE_X = 89;
+    //# /** The part below the message bar. */
+    //# int LOWER_HEIGHT = 51;
+    //# /** The most that are visible of an open menu. */
+    //# int MENU_ROWS = 7;
+    //# /** The long text at the bottom, the line below it, and what is in that line. */
+    //# int TEXT_Y = 133;
+    //# int CAPTION_Y = 175;
+    //# int ARROWS_X = 122;
+    //# int ARROWS_Y = 174;
+    //# int FACE_Y = 174;
+    //# /** Texts of the last screen and the loading screen. */
+    //# int QUIT_Y = 136;
+    //# int LOADING_Y = 136;
+    //#elif 1.1.8-128x128 1.1.3-128x128
     //# int WIDTH = 128;
     //# int HEIGHT = 127;
     //# int SCENE_X = 9;
@@ -404,6 +429,52 @@ interface Layout {
     //# int QUIT_Y = 110;
     //# int LOADING_Y = 110;
     //#endif
+    //#if 1.1.5-176x182
+    //# /** The picture of the room. */
+    //# int SCENE_Y = 1;
+    //# int SCENE_WIDTH = 174;
+    //# int SCENE_HEIGHT = 100;
+    //# /** The titles that are there during the introduction. */
+    //# int TITLE_Y = 44;
+    //# int SUBTITLE_Y = 54;
+    //# /** The row of menu icons; the step is from one to the next. */
+    //# int MENUS_Y = 103;
+    //# int MENUS_STEP = 27;
+    //# int MENU_ICON = 26;
+    //# /** The message bar, which covers the icons. */
+    //# int BAR_X = 7;
+    //# int BAR_Y = 103;
+    //# int BAR_WIDTH = 162;
+    //# int BAR_HEIGHT = 27;
+    //# /** The top of the message if it has one line or two. */
+    //# int MESSAGE_Y = 112;
+    //# int MESSAGE_Y2 = 103;
+    //# /** Everything below that. */
+    //# int LOWER_Y = 131;
+    //# /** Open menus: that of an object, on the left if a second one is open, and the others. */
+    //# int ACTIONS_X = 1;
+    //# int MENU_Y = 131;
+    //# int ITEMS_Y = 131;
+    //# int MENU_ROW = 7;
+    //# /** Added to the position of a text in a menu. */
+    //# int FONT_X = -1;
+    //# int FONT_Y = 0;
+    //# /** The long text at the bottom. */
+    //# int TEXT_X = 1;
+    //# int LINE = 8;
+    //# /** Lines of the message, and their width. */
+    //# int MESSAGE_LINES = 3;
+    //# int MESSAGE_WIDTH = 160;
+    //# /** Where a word that is too long for a line is split. */
+    //# int HYPHEN_AT = 34;
+    //# /** Lines of the last screen. */
+    //# int QUIT_LINES = 5;
+    //# /** The box and the top of the text that is up while a room is loaded. */
+    //# int LOADING_ROOM_X = 64;
+    //# int LOADING_ROOM_Y = 6;
+    //# /** The image with the menus and everything around them. */
+    //# int FRAME_Y = 102;
+    //#else
     //# /** The picture of the room. */
     //# int SCENE_Y = 2;
     //# int SCENE_WIDTH = 110;
@@ -436,6 +507,19 @@ interface Layout {
     //# /** The long text at the bottom. */
     //# int TEXT_X = 0;
     //# int LINE = 8;
+    //# /** Lines of the message, and their width. */
+    //# int MESSAGE_LINES = 2;
+    //# int MESSAGE_WIDTH = BAR_WIDTH - 1;
+    //# /** Where a word that is too long for a line is split. */
+    //# int HYPHEN_AT = 20;
+    //# /** Lines of the last screen. */
+    //# int QUIT_LINES = 4;
+    //# /** The box and the top of the text that is up while a room is loaded. */
+    //# int LOADING_ROOM_X = 40;
+    //# int LOADING_ROOM_Y = 7;
+    //# /** The image with the menus and everything around them. */
+    //# int FRAME_Y = 0;
+    //#endif
     //#elif 1.1.8 1.3.1
     //# int WIDTH = 176;
     //# int HEIGHT = 208;
@@ -544,8 +628,8 @@ interface Color {
     //# int LOWER = 0x252525;
     //# /** Behind the questions about the saved game. */
     //# int QUESTION = 0x252525;
-    //#elif 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128
-    //#if 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128
+    //#elif 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.5-176x182
+    //#if 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.5-176x182
     //# int MESSAGE_BAR = 0x303030;
     //# int MENU = 0x303030;
     //#else

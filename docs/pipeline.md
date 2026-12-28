@@ -28,7 +28,8 @@ and logs in `retroguard/`, `proguard/` and `preverify/` in `build/original/<vers
 
 - The targets are versions 1.7.3, 1.3.1, 1.1.8 and 1.1.5, the build of 1.1.8 for 128×128
   screens, called `1.1.8-128x128` here, and the builds of 1.1.3 for 132×176 and 128×128
-  screens and for Nokia phones, called `1.1.3-132x176`, `1.1.3-128x128` and `1.1.3-nokia`. Put the jars in `orig/`; the file
+  screens and for Nokia phones, called `1.1.3-132x176`, `1.1.3-128x128` and `1.1.3-nokia`, and
+  the build of 1.1.5 for 176×182 pixels, called `1.1.5-176x182`. Put the jars in `orig/`; the file
   names do not matter, because `tools/findjar.py` finds each jar by its contents.
 - `UNFINISHED_<version>` in the `Makefile` lists classes that are not decompiled yet for
   that version. They are compiled, since other classes need them, but the original class
@@ -73,7 +74,8 @@ Java and runs on a current JVM.
 the Wireless Toolkit only `Displayable` declares that method. The original must have been
 compiled with the API classes of another phone SDK. [api/1.3.1/](../api/1.3.1/) has our own declaration of
 `Canvas` with the method, which `make` puts before the jars. It is used for compiling only.
-1.1.5 and `1.1.3-132x176` refer to `Displayable.getWidth` and do not need it.
+1.1.5 and `1.1.3-132x176` refer to `Displayable.getWidth` and do not need it. Neither does
+`1.1.5-176x182`, whose `getWidth` just returns 176.
 
 `1.1.3-nokia` also uses the Nokia UI API, which is in none of the jars. [api/nokia/](../api/nokia/) declares
 the part that it needs. The tools after the compiler look at those classes too, so `make` packs
@@ -100,7 +102,7 @@ four shipped classes and regenerating it: every file came back identical.
 ### Checked against the real RetroGuard
 
 With the names from the maps, RetroGuard 1.1.16 gives the same bytes as our own step for all
-classes of all eight versions, and ProGuard and `preverify` turn its output into the original
+classes of all nine versions, and ProGuard and `preverify` turn its output into the original
 classes. RetroGuard 1.1 of May 2000 does the same for 1.7.3. When the builds of August 2004
 were made, 1.1.14 was current. According to its change log, 1.1.15 and 1.1.16 only added an
 option for `Deprecated` and support for Java 5.
@@ -119,7 +121,7 @@ RetroGuard follows these rules:
   which field gets which depends on the original names, which are lost.
 - Classes only get lower case letters: `a`, `b`, `c`, …
 
-The maps of all eight versions follow these rules for all classes. Nearly every field then fills
+The maps of all nine versions follow these rules for all classes. Nearly every field then fills
 one blank entry, so the shipped constant pool limits how many different local names come before
 each point. To fit, the source needed changes that leave no other trace:
 
@@ -138,6 +140,8 @@ each point. To fit, the source needed changes that leave no other trace:
   and a flag, 65536 and 65535 are used before any code that is left. It also has a removed method for
   sounds and seven removed fields without a known purpose. Three fields, `c`, `h` and `k`, have their
   original names.
+- `1.1.5-176x182` has the four removed fields of `1.1.3-128x128`, but not its method `g`, and
+  `MODE_TARGETS` and the constants after it are at the end, as in 1.1.5.
 - In 1.7.3, 1.3.1 and 1.1.8, some of the constants between `MODE_TEXT` and `MODE_TARGETS`
   are now called `h`, `i`, `j` or `l`, and some removed methods share those names.
 - Some removed methods moved, call each other or have other arguments, and 1.7.3 got two more.
@@ -152,7 +156,7 @@ The ProGuard step was compared with [ProGuard 2.1](https://sourceforge.net/proje
 the current release when the builds of August 2004 were made. Its input was the output of our
 RetroGuard step, and the results were compared before `preverify`.
 
-- With the names from the maps, all classes of all eight versions are byte-for-byte identical
+- With the names from the maps, all classes of all nine versions are byte-for-byte identical
   to ours. The options were `-overloadaggressively`, `-dontusemixedcaseclassnames`,
   `-applymapping` and a `-keep` for the public subclass of `MIDlet`.
 - Without the maps, it keeps the same members in the same order (compared for 1.7.3).
@@ -161,8 +165,8 @@ RetroGuard step, and the results were compared before `preverify`.
   not use it.
 - Without the maps, names follow the order of a `HashMap`, which was different in Java 1.4.
   With that order, the classes get the letters they have in the shipped jars; with the order
-  of a current Java they do not (not tried for `1.1.8-128x128` and
-  the builds of 1.1.3). Many members
+  of a current Java they do not (not tried for `1.1.8-128x128`,
+  `1.1.5-176x182` and the builds of 1.1.3). Many members
   still get other names, as expected when many middle names are guesses.
 
 `make PIPELINE=original` repeats the first of these checks, and those of the other tools.
@@ -173,7 +177,7 @@ write `    1:1:int a -> b`.
 ### Checked against the real preverify
 
 `preverify1.0` from the Wireless Toolkit 2.5.2, run on the output of ProGuard 2.1, gives the
-original classes of all eight versions, byte for byte. The toolkit is newer than the game, so
+original classes of all nine versions, byte for byte. The toolkit is newer than the game, so
 the original build must have had another copy. `preverify1.1` from the same toolkit has not
 been tried.
 
@@ -250,6 +254,18 @@ types:
 - `openResource` reads `res.raw` from the jar each time, instead of keeping it in memory.
 - Texts are drawn with a font of the phone, not with one of the game.
 - An error while drawing is shown on the screen for a minute.
+
+`1.1.5-176x182` was built on 26 August 2004 at 17:34, for a screen area of 176×182 pixels. Like
+`1.1.3-128x128`, it extends `Canvas`, has no pixel buffer, and reads the scripts from separate files.
+Arrays and texts are created in `initGame` and `loadGame`, as in 1.1.5, and there is no extra command
+for going back. On its own:
+
+- Its key codes look like those of Motorola phones, but with positive numbers.
+- Leaving the game or the loading screen happens when the key is released, not when it is pressed.
+- The bar above the text has room for three lines, and the last screen has five.
+- Three sounds are loaded together with the game, and a new sound does not interrupt the one that is
+  playing.
+- The arrow in the last row of a long menu is drawn below the screen, so it is never seen.
 
 ## Reading the constant pool
 
