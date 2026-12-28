@@ -269,9 +269,17 @@ interface Limit {
 
 /** Positions and sizes on the screen, in pixels. */
 interface Layout {
-    //#if 1.1.5 1.1.8-128x128
+    //#if 1.1.5 1.1.8-128x128 1.1.3-132x176
     //#if 1.1.8-128x128
+    //# int WIDTH = 128;
     //# int HEIGHT = 127;
+    //# int SCENE_X = 9;
+    //# int MENUS_X = 0;
+    //# int TEXT_WIDTH = 127;
+    //# /** The most characters in a line. */
+    //# int LINE_LENGTH = 28;
+    //# /** The label of the key for the menu, on the same line as the caption. */
+    //# int MENU_X = 105;
     //# /** Middle of the message. */
     //# int MESSAGE_X = 64;
     //# /** The part below the message bar. */
@@ -287,8 +295,41 @@ interface Layout {
     //# /** Texts of the last screen and the loading screen. */
     //# int QUIT_Y = 96;
     //# int LOADING_Y = 96;
+    //#elif 1.1.3-132x176
+    //# int WIDTH = 132;
+    //# int HEIGHT = 176;
+    //# int SCENE_X = 11;
+    //# int MENUS_X = 2;
+    //# int TEXT_WIDTH = 131;
+    //# /** The most characters in a line. */
+    //# int LINE_LENGTH = 29;
+    //# /** The label of the key for the menu, on the same line as the caption. */
+    //# int MENU_X = 109;
+    //# /** Middle of the message. */
+    //# int MESSAGE_X = 66;
+    //# /** The part below the message bar. */
+    //# int LOWER_HEIGHT = 101;
+    //# /** The most that are visible of an open menu. */
+    //# int MENU_ROWS = 14;
+    //# /** The long text at the bottom, the line below it, and what is in that line. */
+    //# int TEXT_Y = 77;
+    //# int CAPTION_Y = 169;
+    //# int ARROWS_X = 91;
+    //# int ARROWS_Y = 168;
+    //# int FACE_Y = 168;
+    //# /** Texts of the last screen and the loading screen. */
+    //# int QUIT_Y = 120;
+    //# int LOADING_Y = 120;
     //#else
+    //# int WIDTH = 128;
     //# int HEIGHT = 160;
+    //# int SCENE_X = 9;
+    //# int MENUS_X = 0;
+    //# int TEXT_WIDTH = 127;
+    //# /** The most characters in a line. */
+    //# int LINE_LENGTH = 28;
+    //# /** The label of the key for the menu, on the same line as the caption. */
+    //# int MENU_X = 105;
     //# /** Middle of the message. */
     //# int MESSAGE_X = 63;
     //# /** The part below the message bar. */
@@ -305,9 +346,7 @@ interface Layout {
     //# int QUIT_Y = 110;
     //# int LOADING_Y = 110;
     //#endif
-    //# int WIDTH = 128;
     //# /** The picture of the room. */
-    //# int SCENE_X = 9;
     //# int SCENE_Y = 2;
     //# int SCENE_WIDTH = 110;
     //# int SCENE_HEIGHT = 50;
@@ -315,14 +354,13 @@ interface Layout {
     //# int TITLE_Y = 20;
     //# int SUBTITLE_Y = 30;
     //# /** The row of menu icons; the step is from one to the next. */
-    //# int MENUS_X = 0;
     //# int MENUS_Y = 53;
     //# int MENUS_STEP = 21;
     //# int MENU_ICON = 21;
     //# /** The message bar, which covers the icons. */
     //# int BAR_X = 0;
     //# int BAR_Y = 53;
-    //# int BAR_WIDTH = 128;
+    //# int BAR_WIDTH = WIDTH;
     //# int BAR_HEIGHT = 22;
     //# /** The top of the message if it has one line or two. */
     //# int MESSAGE_Y = 60;
@@ -339,10 +377,7 @@ interface Layout {
     //# int FONT_Y = 0;
     //# /** The long text at the bottom. */
     //# int TEXT_X = 0;
-    //# int TEXT_WIDTH = 127;
     //# int LINE = 8;
-    //# /** The label of the key for the menu, on the same line as the caption. */
-    //# int MENU_X = 105;
     //#elif 1.1.8 1.3.1
     //# int WIDTH = 176;
     //# int HEIGHT = 208;
@@ -441,8 +476,8 @@ interface Layout {
 interface Color {
     int BLACK = 0;
     int WHITE = 0xFFFFFF;
-    //#if 1.1.5 1.1.8-128x128
-    //#if 1.1.8-128x128
+    //#if 1.1.5 1.1.8-128x128 1.1.3-132x176
+    //#if 1.1.8-128x128 1.1.3-132x176
     //# int MESSAGE_BAR = 0x303030;
     //# int MENU = 0x303030;
     //#else

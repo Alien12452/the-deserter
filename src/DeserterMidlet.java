@@ -35,6 +35,9 @@ public class DeserterMidlet extends MIDlet implements CommandListener {
     //#if 1.1.5
     //# /** Shown by GameScreen.initMenus. */
     //# public static final String BUILD = "\n(2004/08/30 14:17h)";
+    //#elif 1.1.3-132x176
+    //# /** Shown by GameScreen.initMenus. */
+    //# public static final String BUILD = "\n(2004/08/23 15:59h)";
     //#elif 1.1.8-128x128
     //# /** Shown by GameScreen.initMenus. */
     //# public static final String BUILD = "\n(2004/08/26 15:01h)";
@@ -61,7 +64,7 @@ public class DeserterMidlet extends MIDlet implements CommandListener {
 
     protected Display display;
     /** The last attempt to save something failed. */
-    //#if 1.1.5 1.1.8-128x128 1.1.8 1.3.1
+    //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.8 1.3.1
     //# boolean saveFailed = false;
     //#else
     boolean saveFailed;
@@ -73,7 +76,7 @@ public class DeserterMidlet extends MIDlet implements CommandListener {
 
     // The current settings; GameScreen.setOption changes these
     public boolean soundOn;
-    //#if 1.1.5 1.1.8-128x128 1.1.8
+    //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.8
     //# /** Removed from the shipped class as unused; the name is a guess. */
     //# boolean mayVibrate;
     //#elif 1.3.1
@@ -313,7 +316,7 @@ public class DeserterMidlet extends MIDlet implements CommandListener {
             return;
         } catch (Exception e) {
         }
-        //#if 1.1.5 1.1.8-128x128 1.1.8
+        //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.8
         //# int end = localeName.indexOf("_");
         //# if (end != -1) {
         //#     try {
@@ -324,7 +327,7 @@ public class DeserterMidlet extends MIDlet implements CommandListener {
                 readStrings("/sr_" + localeName.substring(0, 2) + ".ini", localeName);
         //#endif
                 return;
-            //#if 1.1.5 1.1.8-128x128 1.1.8
+            //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.8
             //# } catch (Exception e2) { // the match needs one more name here
             //#else
             } catch (Exception e) {
@@ -337,7 +340,7 @@ public class DeserterMidlet extends MIDlet implements CommandListener {
         }
     }
 
-    //#if 1.1.5 1.1.8-128x128 1.1.8 1.3.1
+    //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.8 1.3.1
     //# public String getString(int number) {
     //#     if (strings.length == 0) {
     //#         loadStrings();
@@ -356,7 +359,7 @@ public class DeserterMidlet extends MIDlet implements CommandListener {
     /** Load texts, resources and saved data. */
     public void init() {
         loadStrings();
-        //#if 1.1.5 1.1.8-128x128 1.1.8
+        //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.8
         //# scoreStore = getString(Text.TITLE) + "RSHS7";
         //# settingsStore = getString(Text.TITLE) + "RSAD8";
         //#else
@@ -519,7 +522,7 @@ public class DeserterMidlet extends MIDlet implements CommandListener {
         int days;
         try {
             days = Integer.parseInt(limit);
-        //#if 1.1.5 1.1.8-128x128 1.1.8 1.3.1
+        //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.8 1.3.1
         //# } catch (NumberFormatException e) {
         //#else
         } catch (Exception e) {
@@ -533,7 +536,7 @@ public class DeserterMidlet extends MIDlet implements CommandListener {
         long now = System.currentTimeMillis();
         long last = now;
         long elapsed = 0;
-        //#if 1.1.5 1.1.8-128x128 1.1.8
+        //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.8
         //# DataInputStream in = openRecord(getString(Text.TITLE) + "TS");
         //#else
         DataInputStream in = openRecord(name);
@@ -554,7 +557,7 @@ public class DeserterMidlet extends MIDlet implements CommandListener {
             out.writeLong(elapsed);
         } catch (Exception e) {
         }
-        //#if 1.1.5 1.1.8-128x128 1.1.8
+        //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.8
         //# saveRecord(getString(Text.TITLE) + "TS", bytes.toByteArray());
         //#else
         saveRecord(name, bytes.toByteArray());
@@ -857,7 +860,7 @@ public class DeserterMidlet extends MIDlet implements CommandListener {
 
     public void pauseApp() {
         if (screen != null) {
-            //#if 1.1.5 1.1.8-128x128 1.1.8
+            //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.8
             //# screen.stop();
             //#else
             screen.hideNotify();

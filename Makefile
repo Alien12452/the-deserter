@@ -6,11 +6,11 @@
 # "simulated" imitates everything after the compiler.
 PIPELINE := simulated
 
-VERSIONS := 1.7.3 1.3.1 1.1.8 1.1.5 1.1.8-128x128
+VERSIONS := 1.7.3 1.3.1 1.1.8 1.1.5 1.1.8-128x128 1.1.3-132x176
 
 # Classes that are not decompiled yet. The source must have them for the others to
 # compile, but the comparison and the packaged jar use the original ones.
-UNFINISHED_1.1.8-128x128 :=
+UNFINISHED_1.1.3-132x176 :=
 
 T    := toolchain
 LIBS := $(T)/cldcapi11.jar $(T)/midpapi20.jar $(T)/mmapi.jar

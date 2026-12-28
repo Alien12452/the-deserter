@@ -4,7 +4,7 @@ import java.io.InputStream;
 
 import javax.microedition.lcdui.Graphics;
 import javax.microedition.lcdui.Image;
-//#if 1.1.5 1.1.8-128x128 1.7.3
+//#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.7.3
 import javax.microedition.lcdui.game.Sprite;
 //#endif
 
@@ -23,7 +23,7 @@ import javax.microedition.lcdui.game.Sprite;
 //#else
 public class AnimatedSprite extends Sprite {
 //#endif
-    //#if 1.1.5 1.1.8-128x128 1.7.3
+    //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.7.3
     /** The only type of sprite file that load accepts. */
     static final int FILE_TYPE = SpriteFile.TYPE;
     //#endif
@@ -158,7 +158,7 @@ public class AnimatedSprite extends Sprite {
 
     /** Set one of the images. The name is original; Sprite has a method with the same one. */
     protected void setImage(int index, Image image, int frameWidth, int frameCount, int frameHeight) {
-        //#if 1.1.5 1.1.8-128x128 1.7.3
+        //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.7.3
         super.setImage(image, frameWidth, frameHeight);
         //#endif
         images[index] = image;
@@ -252,7 +252,7 @@ public class AnimatedSprite extends Sprite {
                         sharedPalette ? palette : palettes[frame], x, y, flipX, flipY,
                         left, top, right, bottom);
             } else {
-                //#if 1.7.3
+                //#if 1.1.3-132x176 1.7.3
                 screen.drawPacked(g, pixels[frame], packed[sharedPalette ? 0 : frame], fullWidth, fullHeight,
                 //#else
                 //# screen.drawPackedScaled(g, pixels[frame], packed[sharedPalette ? 0 : frame], fullWidth, fullHeight,
@@ -337,7 +337,7 @@ public class AnimatedSprite extends Sprite {
 
     // ---- Raw pixels ----
 
-    //#if 1.1.5 1.1.8-128x128 1.7.3
+    //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.7.3
     /** Turn colours with 4 bits each for alpha, red, green and blue into ones with 8 bits. */
     int[] convertPalette(int[] out, short[] raw) {
         if (raw == null) {
@@ -507,7 +507,7 @@ public class AnimatedSprite extends Sprite {
      */
     public static AnimatedSprite load(GameScreen screen, int id) throws IOException {
         AnimatedSprite sprite = null;
-        //#if 1.1.5 1.1.8-128x128 1.1.8 1.3.1
+        //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.8 1.3.1
         //# InputStream stream = DeserterMidlet.openResource(id);
         //# if (stream == null) {
         //#     stream = "".getClass().getResourceAsStream("/_" + Integer.toHexString(id).toUpperCase() + ".sex");
@@ -522,7 +522,7 @@ public class AnimatedSprite extends Sprite {
         }
         //#endif
         DataInputStream in = new DataInputStream(stream);
-        //#if 1.1.5 1.1.8-128x128 1.1.8 1.3.1
+        //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.8 1.3.1
         //# int version = in.readInt();
         //# if (version != SpriteFile.VERSION) {
         //#     throw new IOException("Old SOB format is not supported!");
@@ -643,7 +643,7 @@ public class AnimatedSprite extends Sprite {
         advance(0);
     }
 
-    //#if 1.1.5 1.1.8-128x128
+    //#if 1.1.5 1.1.8-128x128 1.1.3-132x176
     //# // Removed from the shipped class as unused; only its descriptor is known.
     //# void paintAt(Graphics g) {
     //#     super.paint(g);
