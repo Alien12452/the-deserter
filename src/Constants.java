@@ -181,6 +181,8 @@ interface Text {
     int SAVE = 21;
     int CANCEL = 22;
     int NAME_TOO_SHORT = 23;
+    /** Title of the error screen of the Nokia build of 1.1.3. */
+    int ERROR_TITLE = 25;
     int NO_MEMORY = 26;
     int START = 31;
     int OK = 35;
@@ -255,8 +257,15 @@ interface Icon {
 interface Limit {
     int SPRITES = 5;
     int PICTURES = 6;
+    //#if 1.1.3-nokia
+    //# int TIMERS = 6;
+    //# int EVENTS = 17;
+    //# /** Events in one script. */
+    //# int SCRIPT_EVENTS = 16;
+    //#else
     int TIMERS = 3;
     int EVENTS = 20;
+    //#endif
     /** Entries in each menu except the inventory. */
     int MENU_ITEMS = 15;
     int INVENTORY = 20;
@@ -269,7 +278,56 @@ interface Limit {
 
 /** Positions and sizes on the screen, in pixels. */
 interface Layout {
-    //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128
+    //#if 1.1.3-nokia
+    //# int WIDTH = 128;
+    //# int HEIGHT = 128;
+    //# /** The row of menu icons at the top; the step is from one to the next. */
+    //# int MENUS_X = 1;
+    //# int MENUS_Y = 0;
+    //# int MENUS_STEP = 21;
+    //# int MENU_ICON = 21;
+    //# /** The message bar, which covers the icons. */
+    //# int BAR_X = 0;
+    //# int BAR_Y = 0;
+    //# int BAR_WIDTH = WIDTH;
+    //# int BAR_HEIGHT = 22;
+    //# /** Middle of the message, and the top of it if it has one line or two. */
+    //# int MESSAGE_X = 64;
+    //# int MESSAGE_Y = 7;
+    //# int MESSAGE_Y2 = 1;
+    //# /** The picture of the room. */
+    //# int SCENE_X = 24;
+    //# int SCENE_Y = 24;
+    //# int SCENE_WIDTH = 80;
+    //# int SCENE_HEIGHT = 46;
+    //# /** The title that is there during the introduction. */
+    //# int TITLE_Y = 42;
+    //# /** Everything below that. */
+    //# int LOWER_Y = 73;
+    //# int LOWER_HEIGHT = 44;
+    //# /** Open menus: that of an object, on the left if a second one is open, and the others. */
+    //# int ACTIONS_X = 1;
+    //# int MENU_Y = 23;
+    //# int ITEMS_Y = 23;
+    //# int MENU_ROW = 10;
+    //# /** The most that are visible of an open menu. */
+    //# int MENU_ROWS = 10;
+    //# /** Added to the position of a text in a menu. */
+    //# int FONT_X = 0;
+    //# int FONT_Y = 0;
+    //# /** The long text at the bottom, the line below it, and what is in that line. */
+    //# int TEXT_X = 1;
+    //# int TEXT_Y = 75;
+    //# int TEXT_WIDTH = 128;
+    //# int LINE = 10;
+    //# int CAPTION_Y = 119;
+    //# int MENU_X = 98;
+    //# int ARROWS_X = 61;
+    //# int ARROWS_Y = 118;
+    //# /** Texts of the last screen and the loading screen. */
+    //# int QUIT_Y = 99;
+    //# int LOADING_Y = 103;
+    //#elif 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128
     //#if 1.1.8-128x128 1.1.3-128x128
     //# int WIDTH = 128;
     //# int HEIGHT = 127;
@@ -476,7 +534,17 @@ interface Layout {
 interface Color {
     int BLACK = 0;
     int WHITE = 0xFFFFFF;
-    //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128
+    //#if 1.1.3-nokia
+    //# int MESSAGE_BAR = 0x505050;
+    //# int MENU = 0x252525;
+    //# int SELECTED = 0x508050;
+    //# /** The chosen action, while the menu of targets is open. */
+    //# int CHOSEN = 0x808080;
+    //# /** Behind the long text. */
+    //# int LOWER = 0x252525;
+    //# /** Behind the questions about the saved game. */
+    //# int QUESTION = 0x252525;
+    //#elif 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128
     //#if 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128
     //# int MESSAGE_BAR = 0x303030;
     //# int MENU = 0x303030;

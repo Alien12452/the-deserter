@@ -2,7 +2,7 @@ package javax.microedition.lcdui;
 
 /**
  * The public part of the MIDP class, for compiling versions 1.3.1 and 1.1.8 and the 128x128
- * build of 1.1.3 only.
+ * and Nokia builds of 1.1.3 only.
  *
  * GameScreen.getWidth of those versions refers to Canvas.getWidth. In the MIDP 2.0 API of the
  * Wireless Toolkit only Displayable has that method, so the original was compiled with the

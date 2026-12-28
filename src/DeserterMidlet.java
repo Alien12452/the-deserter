@@ -38,6 +38,9 @@ public class DeserterMidlet extends MIDlet implements CommandListener {
     //#elif 1.1.3-132x176
     //# /** Shown by GameScreen.initMenus. */
     //# public static final String BUILD = "\n(2004/08/23 15:59h)";
+    //#elif 1.1.3-nokia
+    //# /** Shown by GameScreen.initMenus. */
+    //# public static final String BUILD = "\n(2004/08/23 16:03h)";
     //#elif 1.1.3-128x128
     //# /** Shown by GameScreen.initMenus. */
     //# public static final String BUILD = "\n(2004/08/23 16:25h)";
@@ -67,19 +70,22 @@ public class DeserterMidlet extends MIDlet implements CommandListener {
 
     protected Display display;
     /** The last attempt to save something failed. */
-    //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.8 1.3.1
+    //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.3-nokia 1.1.8 1.3.1
     //# boolean saveFailed = false;
     //#else
     boolean saveFailed;
     //#endif
     protected Command quitCommand;
     private Hashtable settings = new Hashtable();
+    //#if 1.1.3-nokia
+    //# private Alert message;
+    //#endif
     /** All texts by number; see Text. */
     protected String[] strings = new String[0];
 
     // The current settings; GameScreen.setOption changes these
     public boolean soundOn;
-    //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.8
+    //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.3-nokia 1.1.8
     //# /** Removed from the shipped class as unused; the name is a guess. */
     //# boolean mayVibrate;
     //#elif 1.3.1
@@ -120,7 +126,7 @@ public class DeserterMidlet extends MIDlet implements CommandListener {
     // rest is a guess.
     boolean unknown1;
     boolean unknown2;
-    //#if 1.1.3-128x128 1.7.3
+    //#if 1.1.3-128x128 1.1.3-nokia 1.7.3
     boolean unknown3;
     //#endif
     //#if 1.7.3
@@ -322,7 +328,7 @@ public class DeserterMidlet extends MIDlet implements CommandListener {
             return;
         } catch (Exception e) {
         }
-        //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.8
+        //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.3-nokia 1.1.8
         //# int end = localeName.indexOf("_");
         //# if (end != -1) {
         //#     try {
@@ -333,7 +339,7 @@ public class DeserterMidlet extends MIDlet implements CommandListener {
                 readStrings("/sr_" + localeName.substring(0, 2) + ".ini", localeName);
         //#endif
                 return;
-            //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.8
+            //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.3-nokia 1.1.8
             //# } catch (Exception e2) { // the match needs one more name here
             //#else
             } catch (Exception e) {
@@ -346,7 +352,7 @@ public class DeserterMidlet extends MIDlet implements CommandListener {
         }
     }
 
-    //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.8 1.3.1
+    //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.3-nokia 1.1.8 1.3.1
     //# public String getString(int number) {
     //#     if (strings.length == 0) {
     //#         loadStrings();
@@ -365,7 +371,7 @@ public class DeserterMidlet extends MIDlet implements CommandListener {
     /** Load texts, resources and saved data. */
     public void init() {
         loadStrings();
-        //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.8
+        //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.3-nokia 1.1.8
         //# scoreStore = getString(Text.TITLE) + "RSHS7";
         //# settingsStore = getString(Text.TITLE) + "RSAD8";
         //#else
@@ -506,7 +512,14 @@ public class DeserterMidlet extends MIDlet implements CommandListener {
         }
     }
 
-    //#if 1.3.1
+    //#if 1.1.3-nokia
+    //# /** Show an error for a minute. Only GameScreen.paint uses this. */
+    //# public void showAlert(String text) {
+    //#     message = new Alert(getString(Text.ERROR_TITLE), text, null, null);
+    //#     message.setTimeout(60000);
+    //#     show(message);
+    //# }
+    //#elif 1.3.1
     //# // Removed from the shipped class as unused. The constant pool shows that
     //# // something removed showed an alert with a text.
     //# public void showAlert(String text) {
@@ -528,7 +541,7 @@ public class DeserterMidlet extends MIDlet implements CommandListener {
         int days;
         try {
             days = Integer.parseInt(limit);
-        //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.8 1.3.1
+        //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.3-nokia 1.1.8 1.3.1
         //# } catch (NumberFormatException e) {
         //#else
         } catch (Exception e) {
@@ -542,7 +555,7 @@ public class DeserterMidlet extends MIDlet implements CommandListener {
         long now = System.currentTimeMillis();
         long last = now;
         long elapsed = 0;
-        //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.8
+        //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.3-nokia 1.1.8
         //# DataInputStream in = openRecord(getString(Text.TITLE) + "TS");
         //#else
         DataInputStream in = openRecord(name);
@@ -563,7 +576,7 @@ public class DeserterMidlet extends MIDlet implements CommandListener {
             out.writeLong(elapsed);
         } catch (Exception e) {
         }
-        //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.8
+        //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.3-nokia 1.1.8
         //# saveRecord(getString(Text.TITLE) + "TS", bytes.toByteArray());
         //#else
         saveRecord(name, bytes.toByteArray());
@@ -656,11 +669,17 @@ public class DeserterMidlet extends MIDlet implements CommandListener {
         return resourceType;
     }
 
+    //#if 1.1.3-nokia
+    //# /** The archive stays in the jar; see openResource. */
+    //#else
     /** Load the whole archive into memory, if there is enough of it. */
+    //#endif
     public static void openArchive(String name) {
         closeArchive();
         archiveName = name;
+        //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.8 1.3.1 1.7.3
         archive = readSizedFile(name, name);
+        //#endif
     }
 
     public static void closeArchive() {
@@ -676,12 +695,17 @@ public class DeserterMidlet extends MIDlet implements CommandListener {
     public static InputStream openResource(int id) {
         try {
             DataInputStream in;
+            //#if 1.1.3-nokia
+            //# in = new DataInputStream(archiveName.getClass().getResourceAsStream(archiveName));
+            //# in.skip(Archive.HEADER);
+            //#else
             if (archive != null) {
                 in = new DataInputStream(new ByteArrayInputStream(archive));
             } else {
                 in = new DataInputStream(archiveName.getClass().getResourceAsStream(archiveName));
                 in.skip(Archive.HEADER);
             }
+            //#endif
             int count = in.read() & 0xFF;
             int entryId;
             int offset;
@@ -708,9 +732,14 @@ public class DeserterMidlet extends MIDlet implements CommandListener {
         }
     }
 
+    //#if 1.1.3-nokia
+    //# /** Read a resource, or return null. */
+    //#else
     /** Read a resource, or return null. This does the same as openResource, but straight from memory. */
+    //#endif
     public static synchronized byte[] loadResource(int id) {
         try {
+            //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.8 1.3.1 1.7.3
             if (archive != null) {
                 int count = archive[0] & 0xFF;
                 int entryId;
@@ -739,6 +768,7 @@ public class DeserterMidlet extends MIDlet implements CommandListener {
                 System.arraycopy(archive, position, data, 0, size);
                 return data;
             }
+            //#endif
             DataInputStream in = (DataInputStream) openResource(id);
             byte[] data = new byte[resourceSize];
             in.readFully(data);
@@ -814,7 +844,11 @@ public class DeserterMidlet extends MIDlet implements CommandListener {
             return;
         }
         init();
+        //#if 1.1.3-nokia
+        //# askForSound = false;
+        //#else
         askForSound = true;
+        //#endif
         try {
             screen = createScreen();
         } catch (Exception e) {
@@ -831,6 +865,12 @@ public class DeserterMidlet extends MIDlet implements CommandListener {
         }
     }
 
+    //#if 1.1.3-nokia
+    //# /** This version never asks whether to play sound. */
+    //# private void askForSound() {
+    //#     screen.start();
+    //# }
+    //#else
     /** Ask whether to play sound, unless it is off already. commandAction gets the answer. */
     private void askForSound() {
         if (musicOn || soundOn) {
@@ -843,6 +883,7 @@ public class DeserterMidlet extends MIDlet implements CommandListener {
             screen.start();
         }
     }
+    //#endif
 
     public void commandAction(Command command, Displayable displayable) {
         processCommand(command, displayable);
@@ -854,7 +895,9 @@ public class DeserterMidlet extends MIDlet implements CommandListener {
                 // The first two settings are sound and music; see GameScreen.createSettings
                 boolean[] flags = screen.getSettings();
                 int i = 0;
+                //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.8 1.3.1 1.7.3
                 flags[i++] = false;
+                //#endif
                 //#if 1.7.3
                 flags[i] = false;
                 //#endif
@@ -866,7 +909,7 @@ public class DeserterMidlet extends MIDlet implements CommandListener {
 
     public void pauseApp() {
         if (screen != null) {
-            //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.8
+            //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.3-nokia 1.1.8
             //# screen.stop();
             //#else
             screen.hideNotify();

@@ -1,3 +1,4 @@
+//#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.8 1.3.1 1.7.3
 import java.io.DataInputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -683,3 +684,4 @@ public class AnimatedSprite extends Sprite {
         return !looping[sequence] && step == stepFrame[sequence].length - 1;
     }
 }
+//#endif

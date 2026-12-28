@@ -14,6 +14,9 @@ import javax.microedition.lcdui.Command;
 import javax.microedition.lcdui.CommandListener;
 import javax.microedition.lcdui.Display;
 import javax.microedition.lcdui.Displayable;
+//#if 1.1.3-nokia
+//# import javax.microedition.lcdui.Font;
+//#endif
 import javax.microedition.lcdui.Form;
 import javax.microedition.lcdui.Graphics;
 import javax.microedition.lcdui.Image;
@@ -22,12 +25,20 @@ import javax.microedition.lcdui.List;
 //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.8 1.3.1 1.7.3
 import javax.microedition.lcdui.game.GameCanvas;
 //#endif
+//#if 1.1.3-nokia
+//# import com.nokia.mid.sound.Sound;
+//# import com.nokia.mid.sound.SoundListener;
+//# import com.nokia.mid.ui.DirectGraphics;
+//# import com.nokia.mid.ui.DirectUtils;
+//# import com.nokia.mid.ui.FullCanvas;
+//#else
 import javax.microedition.media.Manager;
 import javax.microedition.media.MediaException;
 import javax.microedition.media.Player;
 import javax.microedition.media.PlayerListener;
 import javax.microedition.media.control.VolumeControl;
-//#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.8
+//#endif
+//#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.3-nokia 1.1.8
 //# import javax.microedition.rms.RecordStore;
 //#endif
 
@@ -46,7 +57,9 @@ import javax.microedition.media.control.VolumeControl;
  * docs/pipeline.md before changing names of fields, parameters or local variables.
  * Constants.java has the names for the numbers used here.
  */
-//#if 1.1.3-128x128
+//#if 1.1.3-nokia
+//# public class GameScreen extends FullCanvas implements SoundListener, Runnable, CommandListener {
+//#elif 1.1.3-128x128
 //# public class GameScreen extends Canvas implements PlayerListener, Runnable, CommandListener {
 //#else
 public class GameScreen extends GameCanvas implements PlayerListener, Runnable, CommandListener {
@@ -57,6 +70,17 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
     //# static final boolean UNKNOWN_FLAG = false;
     //#endif
     public DeserterMidlet midlet;
+    //#if 1.1.3-nokia
+    //# // Pixel buffer as in the other versions, but nothing uses it here
+    //# public short[] pixels;
+    //# public int bufferWidth;
+    //# public int bufferHeight;
+    //# public int bufferX;
+    //# public int bufferY;
+    //# public boolean bufferChanged;
+    //# public boolean useLinePixels = true;
+    //# static final int TRANSPARENT = 0;
+    //#endif
     //#if 1.1.3-128x128
     //# static final int UNKNOWN1 = 0;
     //# static final int UNKNOWN3 = 0;
@@ -157,7 +181,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
     protected int backlightOption = -1;
     String[] extraOptions;
     boolean[] settings;
-    //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.8 1.3.1
+    //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.3-nokia 1.1.8 1.3.1
     //# private Vector unusedNames = new Vector();
     //#else
     // Unused and removed from the shipped class.
@@ -171,7 +195,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
     long elapsedTime;
     long lastTime;
     boolean visible;
-    //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.8 1.3.1
+    //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.3-nokia 1.1.8 1.3.1
     //# /** What is on the screen; nothing uses it. */
     //# Displayable shown;
     //#endif
@@ -188,6 +212,13 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
     //#endif
 
     // Sound
+    //#if 1.1.3-nokia
+    //# Sound[] sounds;
+    //# short[] soundIds;
+    //# boolean[] soundDisposable;
+    //# /** Removed as unused; the constant pool shows only the type. */
+    //# short soundCount;
+    //#else
     static final String[] SOUND_EXTENSIONS = {"mid", "wav", "amr", "mmf", "spf", "mp3"};
     static final String[] SOUND_TYPES = {
         "audio/midi", "audio/x-wav", "audio/amr", "audio/mmf", "audio/x-smaf", "audio/mp3"
@@ -209,11 +240,12 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
     //#if 1.7.3
     int loopsLeft;
     //#endif
+    //#endif
 
     // Menus
     String startLabel;
     String newGameLabel;
-    //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.8 1.3.1
+    //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.3-nokia 1.1.8 1.3.1
     //# String resumeLabel;
     //#endif
     String helpLabel;
@@ -243,6 +275,215 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
     //#endif
     Thread menuThread;
     int nextState;
+    //#if 1.1.3-nokia
+    //# /** The same as midlet. */
+    //# DeserterMidlet owner;
+    //#
+    //# // The adventure. This version has its own code for all of it, with smaller types.
+    //# byte[] script;
+    //# byte[] inventoryCounts = new byte[2];
+    //# /** One more than the first visible line of longTextLines. */
+    //# short textLine;
+    //# short itemMenuX;
+    //# short itemMenuY;
+    //# short scriptPosition;
+    //# int[] roomOffsets;
+    //# int[] objectOffsets;
+    //# short[] menuX;
+    //# int backgroundId;
+    //# int actionMenuWidth;
+    //# /** A loop counter that is a field, like line below. */
+    //# int counter;
+    //# int chosenAction;
+    //# int highlighted;
+    //# int actionDone;
+    //# int actionMenuX;
+    //# /** Position of a script, and which file it is in; see loadScript. */
+    //# int scriptOffset;
+    //# /** What to do if a script has nothing for the event; see Reaction. */
+    //# int reaction;
+    //# // Removed fields that left only their places in the constant pool: five here and one
+    //# // below. That they were constants, and their names, are guesses.
+    //# static final int UNKNOWN3 = 0;
+    //# static final int UNKNOWN4 = 0;
+    //# static final int UNKNOWN5 = 0;
+    //# static final int UNKNOWN6 = 0;
+    //# static final int UNKNOWN7 = 0;
+    //# byte line;
+    //# byte visibleItems;
+    //# byte argumentIndex = -1;
+    //# /** The timer that has just fired. The original name; the constant pool shows it. */
+    //# byte h = -1;
+    //# /** Whose inventory is in use. */
+    //# byte character;
+    //# /** The last key as one of Input, or 0 when it has been handled. */
+    //# byte key;
+    //# /** The same, but kept until the next key. */
+    //# byte lastKey;
+    //# byte firstItem;
+    //# byte eventCount;
+    //# byte firstRoom;
+    //# byte roomCount;
+    //# byte objectCount;
+    //# static final int UNKNOWN8 = 0;
+    //# /** Number of script variables. The name is original too. */
+    //# byte k;
+    //# byte loadedScript;
+    //# byte mode;
+    //# /** The mode to go back to after a script. */
+    //# byte returnMode;
+    //# // What the game is doing; see update()
+    //# /** Only used within one step, when a text was closed early. */
+    //# static final int MODE_DONE = 0;
+    //# /** An action is over; back to the menus. */
+    //# static final int MODE_READY = 2;
+    //# /** Choosing a menu. */
+    //# static final int MODE_MENU = 3;
+    //# /** A menu is open. */
+    //# static final int MODE_ITEMS = 5;
+    //# /** An entry was chosen. */
+    //# static final int MODE_ITEM_CHOSEN = 6;
+    //# /** Showing a long text. */
+    //# static final int MODE_TEXT = 10;
+    //# static final int MODE_TEXT_UNUSED = 11;
+    //# /** A script has set a new long text. */
+    //# static final int MODE_NEW_TEXT = 12;
+    //# /** Opening the chosen menu. */
+    //# static final int MODE_OPEN_ITEMS = 14;
+    //# /** Choosing what to do with an object of the inventory. */
+    //# static final int MODE_ACTIONS = 17;
+    //# /** An object of the inventory was chosen. */
+    //# static final int MODE_OBJECT_CHOSEN = 19;
+    //# /** Choosing what to use the object with or talk about it to. */
+    //# static final int MODE_TARGETS = 20;
+    //# /** Start of the game: ask about a saved game if there is one. */
+    //# static final int MODE_START = 22;
+    //# /** Asking whether to continue the saved game. */
+    //# static final int MODE_ASK_CONTINUE = 23;
+    //# /** The story is over. */
+    //# static final int MODE_WON = 24;
+    //# /** The final text is up, and nothing follows it. */
+    //# static final int MODE_THE_END = 25;
+    //# /** The end of the text was reached. */
+    //# static final int MODE_TEXT_READ = 28;
+    //# /** Asking whether a new game may replace the saved one. */
+    //# static final int MODE_ASK_OVERWRITE = 29;
+    //# static final int MODE_UNUSED = 31;
+    //# /** A script has just run or was interrupted. */
+    //# static final int MODE_SCRIPT = 32;
+    //# static final int MODE_ANIMATION = 33;
+    //# byte itemCount;
+    //# /** The highlighted entry of the open menu. */
+    //# byte selection;
+    //# /** The current menu; see Menu. */
+    //# byte menu;
+    //# /** 1 if a long text waits to be shown. */
+    //# byte textPending;
+    //# boolean firstPaint = true;
+    //# /** The end of the long text is visible. */
+    //# boolean textDone;
+    //# boolean textHidden;
+    //# boolean itemsOpen;
+    //# boolean introduction;
+    //# boolean itemsPainted;
+    //# String event;
+    //# String caption;
+    //# String[] message;
+    //# String[] menuNames = new String[7];
+    //# String[] objectNames;
+    //# String[] eventNames;
+    //# String[] roomNames;
+    //# StringBuffer[] textLines;
+    //# /** The entries of the open menu. */
+    //# StringBuffer[] items = new StringBuffer[Limit.INVENTORY];
+    //# Vector longTextLines;
+    //# Vector messageLines;
+    //# Vector targets;
+    //# Image frameImage;
+    //# Image backgroundImage;
+    //# Image menuImage;
+    //# Image arrowsImage;
+    //# Font font;
+    //# String[] actionNames;
+    //# int itemMenuWidth;
+    //# int itemWidth;
+    //# // Used by wrapText
+    //# int textLength;
+    //# int textPosition;
+    //# int breaks;
+    //# int lineWidth;
+    //# int lineStart;
+    //# int lineLength;
+    //# short[] lineBreaks = new short[25];
+    //# /** The current character in wrapText. The original name again. */
+    //# char c;
+    //# StringBuffer lineBuffer = new StringBuffer();
+    //# boolean lineComplete;
+    //#
+    //# // Script interpreter
+    //# /** What the event is about; see Argument. */
+    //# String[] arguments;
+    //# /** The next instruction in script. */
+    //# int codePosition;
+    //# int stackPosition;
+    //# /** ScriptKind.ROOM or ScriptKind.OBJECT; also the index into numbers and scriptNames. */
+    //# int scriptKind;
+    //# byte[] stack;
+    //# StringBuffer[] lookItems = new StringBuffer[Limit.MENU_ITEMS];
+    //# StringBuffer[] useItems = new StringBuffer[Limit.MENU_ITEMS];
+    //# StringBuffer[] walkItems = new StringBuffer[Limit.MENU_ITEMS];
+    //# StringBuffer[] takeItems = new StringBuffer[Limit.MENU_ITEMS];
+    //# StringBuffer[] talkItems = new StringBuffer[Limit.MENU_ITEMS];
+    //# StringBuffer[][] inventory = new StringBuffer[2][Limit.INVENTORY];
+    //# /** Entries per menu: look, use, take, walk, talk, inventory. */
+    //# byte[] itemCounts = new byte[Menu.COUNT];
+    //# StringBuffer messageText = new StringBuffer();
+    //# StringBuffer longText = new StringBuffer();
+    //# byte[] stateBytes;
+    //# String savedState;
+    //# StringBuffer inventoryText = new StringBuffer();
+    //# String savedInventory;
+    //# StringBuffer nextRoom = new StringBuffer();
+    //# ScriptValue[] variables;
+    //# byte[] timerDelays = new byte[Limit.TIMERS];
+    //# long[] timerStarts = new long[Limit.TIMERS];
+    //# String[] timerEvents = new String[Limit.TIMERS];
+    //# byte timerCount;
+    //# boolean gameWon;
+    //# /** True until the script reaches its end, even while it waits for a text. */
+    //# boolean scriptRunning;
+    //# /** Always 0; scripts cannot add pictures in this version. */
+    //# byte pictureCount;
+    //# /** Loop counters and a digit that are fields. */
+    //# int position;
+    //# int digit;
+    //# int position2;
+    //# StringBuffer savedItem = new StringBuffer();
+    //# boolean found;
+    //# boolean eventFound;
+    //# boolean timerSet;
+    //# String[] pictureNames = new String[Limit.PICTURES];
+    //# Image[] pictures = new Image[Limit.PICTURES];
+    //# short[] pictureX = new short[Limit.PICTURES];
+    //# short[] pictureY = new short[Limit.PICTURES];
+    //# byte[] pictureLayer = new byte[Limit.PICTURES];
+    //# boolean[] pictureVisible = new boolean[Limit.PICTURES];
+    //# String[] scriptEvents = new String[Limit.SCRIPT_EVENTS];
+    //# /** Start of each event in the script, relative to the start of the script. */
+    //# short[] eventOffsets = new short[Limit.SCRIPT_EVENTS];
+    //# byte eventIndex;
+    //# String[] scriptNames = new String[2];
+    //# /** Where each script starts. */
+    //# int[] numbers = new int[2];
+    //# byte room;
+    //#
+    //# /** Removed from the shipped class with setActive and isActive, which are all that used it. */
+    //# boolean active;
+    //# static final int VARIABLES = 95;
+    //# static final int TEXT_LINES = 4;
+    //# static final int UNKNOWN9 = 0;
+    //#
+    //#else
     //#if 1.1.3-132x176 1.1.3-128x128
     //# /** The same as midlet. */
     //# public DeserterMidlet owner;
@@ -778,8 +1019,9 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
     //#endif
     byte[][] unusedData = new byte[5][];
     //#endif
+    //#endif
 
-    //#if 1.1.3-128x128
+    //#if 1.1.3-128x128 1.1.3-nokia
     //# // ---- Drawing on the screen ----
     //#
     //# public void initBuffer(DeserterMidlet midlet) {
@@ -791,6 +1033,352 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
     //#     serviceRepaints();
     //# }
     //#
+    //#endif
+    //#if 1.1.3-nokia
+    //# public void paint(Graphics g) {
+    //#     try {
+    //#         g.setClip(0, 0, getWidth(), getHeight());
+    //#         draw(g);
+    //#     } catch (Exception e) {
+    //#         midlet.showAlert("paintFrame: " + e);
+    //#     }
+    //# }
+    //#
+    //# // ---- Pixel buffer ----
+    //#
+    //# // Removed from the shipped class as unused: from here to getHeight. The constant pool shows that
+    //# // the pixels were shorts, the format of the Nokia API, and that something here used
+    //# // useLinePixels, 65536 and 65535. The code is that of the other versions.
+    //#
+    //# public void refresh(Graphics g) {
+    //#     if (bufferChanged) {
+    //#         g.setClip(bufferX, bufferY, bufferWidth, bufferHeight);
+    //#         DirectUtils.getDirectGraphics(g).drawPixels(pixels, true, 0, bufferWidth, bufferX, bufferY,
+    //#                 bufferWidth, bufferHeight, 0, DirectGraphics.TYPE_USHORT_4444_ARGB);
+    //#         clearBuffer();
+    //#     }
+    //# }
+    //#
+    //# public void clearBuffer() {
+    //#     for (int i = 0; i < pixels.length; i++) {
+    //#         pixels[i] = TRANSPARENT;
+    //#     }
+    //#     bufferChanged = false;
+    //# }
+    //#
+    //# protected void allocateBuffer() {
+    //#     if (pixels == null) {
+    //#         pixels = new short[bufferWidth * (useLinePixels ? bufferHeight + 1 : bufferHeight)];
+    //#     }
+    //# }
+    //#
+    //# /** Copy an indexed-colour picture into the pixel buffer; packed ones have two pixels per byte. */
+    //# public void drawPacked(Graphics g, byte[] data, boolean packed, int width, int height, short[] palette,
+    //#         int x, int y, boolean flipX, boolean flipY, int left, int top, int right, int bottom) {
+    //#     int to;
+    //#     int toSkip;
+    //#     int from;
+    //#     int firstRow = 0;
+    //#     int firstColumn = 0;
+    //#     int fromSkip;
+    //#     int a;
+    //#     int fullWidth = width;
+    //#     int fullHeight = height;
+    //#     short color;
+    //#     x += g.getTranslateX();
+    //#     y += g.getTranslateY();
+    //#     x -= bufferX;
+    //#     y -= bufferY;
+    //#     left -= bufferX;
+    //#     top -= bufferY;
+    //#     right -= bufferX;
+    //#     bottom -= bufferY;
+    //#     if (left < 0) {
+    //#         left = 0;
+    //#     }
+    //#     if (right > bufferWidth) {
+    //#         right = bufferWidth;
+    //#     }
+    //#     if (top < 0) {
+    //#         top = 0;
+    //#     }
+    //#     if (bottom > bufferHeight) {
+    //#         bottom = bufferHeight;
+    //#     }
+    //#     if (y < top) {
+    //#         if ((height += y - top) <= 0) {
+    //#             return;
+    //#         }
+    //#         firstRow = -(y - top);
+    //#         y = top;
+    //#     }
+    //#     if (y + height > bottom) {
+    //#         if ((height = bottom - y) <= 0) {
+    //#             return;
+    //#         }
+    //#     }
+    //#     if (x < left) {
+    //#         if ((width += x - left) <= 0) {
+    //#             return;
+    //#         }
+    //#         firstColumn = -(x - left);
+    //#         x = left;
+    //#     }
+    //#     if (x + width > right) {
+    //#         if ((width = right - x) <= 0) {
+    //#             return;
+    //#         }
+    //#     }
+    //#     to = y * bufferWidth + x;
+    //#     toSkip = bufferWidth - width;
+    //#     allocateBuffer();
+    //#     if (flipY) {
+    //#         firstRow = fullHeight - 1 - firstRow;
+    //#     }
+    //#     if (flipX) {
+    //#         firstColumn = fullWidth - 1 - firstColumn;
+    //#     }
+    //#     if (packed) {
+    //#         boolean oddStart = (firstColumn & 1) == 1;
+    //#         boolean oddEnd = (firstColumn + width & 1) == 1;
+    //#         fullWidth = fullWidth + 1 >> 1;
+    //#         if (!flipX) {
+    //#             width = (firstColumn & 1) + width + 1 >> 1;
+    //#             if (!flipY) {
+    //#                 fromSkip = fullWidth - width;
+    //#             } else {
+    //#                 fromSkip = -fullWidth - width;
+    //#             }
+    //#         } else {
+    //#             width = 1 - (firstColumn & 1) + width + 1 >> 1;
+    //#             fromSkip = fullWidth + width;
+    //#             oddStart = !oddStart;
+    //#             oddEnd = !oddEnd;
+    //#         }
+    //#         from = firstRow * fullWidth + (firstColumn >> 1);
+    //#         if (oddStart) {
+    //#             width--;
+    //#         }
+    //#         if (oddEnd) {
+    //#             width--;
+    //#         }
+    //#         if (!flipX) {
+    //#             for (int i = height; i > 0; i--) {
+    //#                 if (oddStart) {
+    //#                     a = data[from++];
+    //#                     if ((color = palette[a & 0x0F]) != TRANSPARENT) {
+    //#                         pixels[to] = color;
+    //#                     }
+    //#                     to++;
+    //#                 }
+    //#                 for (int j = width; j > 0; j--) {
+    //#                     a = data[from++];
+    //#                     if ((color = palette[a & 0xF0]) != TRANSPARENT) {
+    //#                         pixels[to] = color;
+    //#                     }
+    //#                     to++;
+    //#                     if ((color = palette[a & 0x0F]) != TRANSPARENT) {
+    //#                         pixels[to] = color;
+    //#                     }
+    //#                     to++;
+    //#                 }
+    //#                 if (oddEnd) {
+    //#                     a = data[from++];
+    //#                     if ((color = palette[a & 0xF0]) != TRANSPARENT) {
+    //#                         pixels[to] = color;
+    //#                     }
+    //#                     to++;
+    //#                 }
+    //#                 to += toSkip;
+    //#                 from += fromSkip;
+    //#             }
+    //#         } else {
+    //#             for (int i = height; i > 0; i--) {
+    //#                 if (oddStart) {
+    //#                     a = data[from--];
+    //#                     if ((color = palette[a & 0xF0]) != TRANSPARENT) {
+    //#                         pixels[to] = color;
+    //#                     }
+    //#                     to++;
+    //#                 }
+    //#                 for (int j = width; j > 0; j--) {
+    //#                     a = data[from--];
+    //#                     if ((color = palette[a & 0x0F]) != TRANSPARENT) {
+    //#                         pixels[to] = color;
+    //#                     }
+    //#                     to++;
+    //#                     if ((color = palette[a & 0xF0]) != TRANSPARENT) {
+    //#                         pixels[to] = color;
+    //#                     }
+    //#                     to++;
+    //#                 }
+    //#                 if (oddEnd) {
+    //#                     a = data[from--];
+    //#                     if ((color = palette[a & 0x0F]) != TRANSPARENT) {
+    //#                         pixels[to] = color;
+    //#                     }
+    //#                     to++;
+    //#                 }
+    //#                 to += toSkip;
+    //#                 from += fromSkip;
+    //#             }
+    //#         }
+    //#     } else {
+    //#         if (!flipX) {
+    //#             if (!flipY) {
+    //#                 fromSkip = fullWidth - width;
+    //#             } else {
+    //#                 fromSkip = -fullWidth - width;
+    //#             }
+    //#         } else {
+    //#             fromSkip = fullWidth + width;
+    //#         }
+    //#         from = firstRow * fullWidth + firstColumn;
+    //#         if (!flipX) {
+    //#             for (int i = height; i > 0; i--) {
+    //#                 for (int j = width; j > 0; j--) {
+    //#                     if ((color = palette[data[from++]]) != TRANSPARENT) {
+    //#                         pixels[to] = color;
+    //#                     }
+    //#                     to++;
+    //#                 }
+    //#                 to += toSkip;
+    //#                 from += fromSkip;
+    //#             }
+    //#         } else {
+    //#             for (int i = height; i > 0; i--) {
+    //#                 for (int j = width; j > 0; j--) {
+    //#                     if ((color = palette[data[from--]]) != TRANSPARENT) {
+    //#                         pixels[to] = color;
+    //#                     }
+    //#                     to++;
+    //#                 }
+    //#                 to += toSkip;
+    //#                 from += fromSkip;
+    //#             }
+    //#         }
+    //#     }
+    //#     bufferChanged = true;
+    //# }
+    //#
+    //# /** The same, stretched to another size. Positions in the picture are 16.16 fixed point. */
+    //#
+    //# public void drawPacked(Graphics g, byte[] data, boolean packed, int width, int height, short[] palette,
+    //#
+    //#         int x, int y, int toWidth, int toHeight, boolean flipX, boolean flipY,
+    //#         int left, int top, int right, int bottom) {
+    //#     int fromY = 0;
+    //#     int rowStart;
+    //#     int firstX = 0;
+    //#     int fromX;
+    //#     int to = 0;
+    //#     int toSkip;
+    //#     int stepY;
+    //#     int stepX;
+    //#     int j;
+    //#     int i;
+    //#     short color;
+    //#     if (toWidth == 0 || toHeight == 0) {
+    //#         return;
+    //#     }
+    //#     stepY = height * 65536 / toHeight;
+    //#     stepX = width * 65536 / toWidth;
+    //#     x += g.getTranslateX();
+    //#     y += g.getTranslateY();
+    //#     x -= bufferX;
+    //#     y -= bufferY;
+    //#     left -= bufferX;
+    //#     top -= bufferY;
+    //#     right -= bufferX;
+    //#     bottom -= bufferY;
+    //#     if (left < 0) {
+    //#         left = 0;
+    //#     }
+    //#     if (right > bufferWidth) {
+    //#         right = bufferWidth;
+    //#     }
+    //#     if (top < 0) {
+    //#         top = 0;
+    //#     }
+    //#     if (bottom > bufferHeight) {
+    //#         bottom = bufferHeight;
+    //#     }
+    //#     if (y < top) {
+    //#         if ((toHeight += y - top) <= 0) {
+    //#             return;
+    //#         }
+    //#         fromY += (top - y) * stepY;
+    //#         y = top;
+    //#     }
+    //#     if (y + toHeight > bottom) {
+    //#         if ((toHeight = bottom - y) <= 0) {
+    //#             return;
+    //#         }
+    //#     }
+    //#     if (x < left) {
+    //#         if ((toWidth += x - left) <= 0) {
+    //#             return;
+    //#         }
+    //#         firstX += (left - x) * stepX;
+    //#         x = left;
+    //#     }
+    //#     if (x + toWidth > right) {
+    //#         if ((toWidth = right - x) <= 0) {
+    //#             return;
+    //#         }
+    //#     }
+    //#     to = y * bufferWidth + x;
+    //#     toSkip = bufferWidth - toWidth;
+    //#     if (flipX) {
+    //#         firstX = (width - 1 << 16) + 65535 - firstX;
+    //#         stepX = -stepX;
+    //#     } else if (flipY) {
+    //#         fromY = (height - 1 << 16) + 65535 - fromY;
+    //#         stepY = -stepY;
+    //#     }
+    //#     allocateBuffer();
+    //#     if (packed) {
+    //#         int rowBytes = width + 1 >> 1;
+    //#         for (i = toHeight; i > 0; i--) {
+    //#             rowStart = (fromY >> 16) * rowBytes;
+    //#             fromX = firstX;
+    //#             for (j = toWidth; j > 0; j--) {
+    //#                 if ((fromX & 65536) == 0) {
+    //#                     color = palette[data[rowStart + (fromX >> 17)] & 0xF0];
+    //#                 } else {
+    //#                     color = palette[data[rowStart + (fromX >> 17)] & 0x0F];
+    //#                 }
+    //#                 if (color != TRANSPARENT) {
+    //#                     pixels[to] = color;
+    //#                 }
+    //#                 to++;
+    //#                 fromX += stepX;
+    //#             }
+    //#             fromY += stepY;
+    //#             to += toSkip;
+    //#         }
+    //#     } else {
+    //#         for (i = toHeight; i > 0; i--) {
+    //#             rowStart = (fromY >> 16) * width;
+    //#             fromX = firstX;
+    //#             for (j = toWidth; j > 0; j--) {
+    //#                 if ((color = palette[data[rowStart + (fromX >> 16)]]) != TRANSPARENT) {
+    //#                     pixels[to] = color;
+    //#                 }
+    //#                 to++;
+    //#                 fromX += stepX;
+    //#             }
+    //#             fromY += stepY;
+    //#             to += toSkip;
+    //#         }
+    //#     }
+    //#     bufferChanged = true;
+    //# }
+    //#
+    //# public int getHeight() {
+    //#     return Layout.HEIGHT;
+    //# }
+    //#elif 1.1.3-128x128
     //# // The constant pool shows that this parameter was not called g. The name is a guess.
     //# public void paint(Graphics graphics) {
     //#     try {
@@ -1218,9 +1806,11 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
     //#endif
     // ---- Settings ----
 
+    //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.8 1.3.1 1.7.3
     public int getWidth() {
         return super.getWidth();
     }
+    //#endif
 
     //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.8 1.3.1 1.7.3
     //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.8 1.3.1
@@ -1241,12 +1831,12 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
     public void setDevice(int device, boolean on) {
     }
 
-    //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.8 1.3.1
+    //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.3-nokia 1.1.8 1.3.1
     //# public void initKeys(DeserterMidlet midlet) throws IOException {
     //#else
     public void initKeys(DeserterMidlet midlet) {
     //#endif
-        //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.8
+        //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.3-nokia 1.1.8
         //# int x, y, i; // red, green and blue; the original reused names from elsewhere
         //#else
         int unused1, unused2, unused3; // room the original reserves; version 1.1.8 has colours here
@@ -1255,7 +1845,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         loadingData = DeserterMidlet.loadResource(Resource.LOADING_DATA);
         barX = getWidth() / 3;
         barY = getHeight() - 20;
-        //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128
+        //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.3-nokia
         //# barWidth = getWidth() / 3;
         //#else
         barWidth = 40;
@@ -1274,7 +1864,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         foreground = Color.WHITE;
         background = Color.BLACK;
         //#endif
-        //#if 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128
+        //#if 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.3-nokia
         //# arrowX = getWidth() - 10;
         //# arrowY = getHeight() - 7;
         //#else
@@ -1295,7 +1885,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         //#elif 1.1.3-128x128
         //# keyCodes[14] = KEY_POUND;
         //# keyCodes[15] = KEY_STAR;
-        //#elif 1.1.5 1.1.8-128x128 1.1.8 1.3.1
+        //#elif 1.1.5 1.1.8-128x128 1.1.3-nokia 1.1.8 1.3.1
         //# keyCodes[14] = -7;
         //# keyCodes[15] = -6;
         //#else
@@ -1341,10 +1931,16 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         createSettings();
     }
 
+    //#if 1.1.3-nokia
+    //# /** There are no settings in this version, so all options stay -1. */
+    //#else
     /** Vibration and backlight have no setting in this version, so their options stay -1. */
+    //#endif
     int createSettings() {
         int count = 0;
+        //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.8 1.3.1 1.7.3
         soundOption = count++;
+        //#endif
         //#if 1.7.3
         musicOption = count++;
         //#endif
@@ -1381,7 +1977,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
     }
 
     /** Save the settings. The odd name is the original one. */
-    //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.8 1.3.1
+    //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.3-nokia 1.1.8 1.3.1
     //#if 1.1.8-128x128
     //# void set() {
     //#     String digits = "";
@@ -1423,7 +2019,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         settings[option] = on;
         if (option == soundOption) {
             midlet.soundOn = on;
-            //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.8 1.3.1
+            //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.3-nokia 1.1.8 1.3.1
             //# if (on && musicOption != -1 && midlet.musicOn) {
             //#     changeOption(musicOption, false);
             //#else
@@ -1436,7 +2032,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
             }
         } else if (option == musicOption) {
             midlet.musicOn = on;
-            //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.8 1.3.1
+            //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.3-nokia 1.1.8 1.3.1
             //# if (on && soundOption != -1 && midlet.soundOn) {
             //#     changeOption(soundOption, false);
             //#else
@@ -1462,7 +2058,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
 
     public Image loadImage(int id) throws IOException {
         try {
-        //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.8 1.3.1
+        //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.3-nokia 1.1.8 1.3.1
         //#     return Image.createImage("/_" + Integer.toHexString(id).toUpperCase() + ".png");
         //# } catch (Exception e) {
         //#     byte[] imageData = DeserterMidlet.loadResource(id);
@@ -1492,12 +2088,16 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         if (thread == loadingThread) {
             if (state == STATE_QUIT) {
                 try {
-                    //#if 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128
+                    //#if 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.3-nokia
+                    //#if 1.1.3-nokia
+                    //# splash = loadImage(Resource.SPLASH);
+                    //#else
                     //# splash = loadImage(Resource.LOGO);
+                    //#endif
                     //# refresh();
                     //#endif
                     Thread.sleep(4000);
-                    //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.8
+                    //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.3-nokia 1.1.8
                     //# midlet.destroyApp(true);
                     //#else
                     quit();
@@ -1558,7 +2158,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         //# g.setColor(foreground);
         //# g.fillRect(0, 0, getWidth(), getHeight());
         //# if (splash != null) {
-        //#elif 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128
+        //#elif 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.3-nokia
         //# if (splash != null) {
         //#     g.setColor(foreground);
         //#     g.fillRect(0, 0, getWidth(), getHeight());
@@ -1581,12 +2181,15 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         if (state == STATE_LOADING) {
             if (splash != null) {
                 paintSplash(g);
+                //#if 1.1.3-nokia
+                //# splash = null;
+                //#endif
             }
             if (loaded) {
                 if (barBackground != null) {
                     g.drawImage(barBackground, barX, barY, Graphics.TOP | Graphics.LEFT);
                 }
-                //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.8 1.3.1
+                //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.3-nokia 1.1.8 1.3.1
                 //# paintArrow(g);
                 //#else
                 paintLoaded(g);
@@ -1618,18 +2221,32 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         }
     }
 
+    //#if 1.1.3-nokia
+    //# /** Show the title. Keep what is behind the bar and the arrow, to erase them. */
+    //#else
     /** Show the logo, then the title. Keep what is behind the bar and the arrow, to erase them. */
+    //#endif
     public void loadSplash() {
         try {
+            //#if 1.1.3-nokia
+            //# splash = loadImage(Resource.SPLASH);
+            //#else
             splash = loadImage(Resource.LOGO);
+            //#endif
             refresh();
             Thread.sleep(4000);
         } catch (Exception e) {
         }
         try {
+            //#if 1.1.3-nokia
+            //# if (splash == null) {
+            //#     splash = loadImage(Resource.SPLASH);
+            //# }
+            //#else
             splash = loadImage(Resource.SPLASH);
+            //#endif
             barBackground = Image.createImage(barWidth, barHeight);
-            //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.8
+            //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.3-nokia 1.1.8
             //# barBackground.getGraphics().drawImage(splash, (getWidth() - splash.getWidth()) / 2 - barX,
             //#else
             Graphics g = barBackground.getGraphics();
@@ -1638,12 +2255,12 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
             g.drawImage(splash, (getWidth() - splash.getWidth()) / 2 - barX,
             //#endif
                     (getHeight() - splash.getHeight()) / 2 - barY, Graphics.TOP | Graphics.LEFT);
-            //#if 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128
+            //#if 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.3-nokia
             //# arrowBackground = Image.createImage(10, 10);
             //#else
             arrowBackground = Image.createImage(arrowWidth, arrowHeight);
             //#endif
-            //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.8
+            //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.3-nokia 1.1.8
             //# arrowBackground.getGraphics().drawImage(splash, (getWidth() - splash.getWidth()) / 2 - arrowX,
             //#else
             g = arrowBackground.getGraphics();
@@ -1661,6 +2278,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         return midlet.submitScore(getScore());
     }
 
+    //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.8 1.3.1 1.7.3
     //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.8
     //# // Removed from the shipped class, as nothing uses it yet
     //#endif
@@ -1673,6 +2291,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         //#endif
         lastTime = System.currentTimeMillis();
     }
+    //#endif
 
     /** The main loop, once per frame. */
     public void runGame() {
@@ -1736,7 +2355,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
     //#else
     public void show(Displayable displayable) {
         Display display = Display.getDisplay(midlet);
-        //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.8 1.3.1
+        //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-nokia 1.1.8 1.3.1
         //# shown = displayable;
         //#else
         if (display.getCurrent() == displayable) {
@@ -1794,13 +2413,13 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
                     } else {
                         continueGame();
                     }
-                //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.8 1.3.1
+                //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.3-nokia 1.1.8 1.3.1
                 //# }
                 //# previousState = STATE_PAUSED;
                 //# showGame();
                 //# started = true;
                 //#endif
-                //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.8
+                //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.3-nokia 1.1.8
                 //# gameThread = new Thread(this);
                 //# gameThread.start();
                 //#elif 1.3.1
@@ -1824,7 +2443,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         state = id;
     }
 
-    //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.8 1.3.1
+    //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.3-nokia 1.1.8 1.3.1
     //# /** Empty in this version, like paintOther, actionReleased and menuSelected. */
     //# public void continueGame() {
     //#else
@@ -1837,7 +2456,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         checkAction(actions);
     }
 
-    //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.8
+    //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.3-nokia 1.1.8
     //# public void actionReleased(long released) {
     //#else
     public void actionReleased(long actions) {
@@ -1881,7 +2500,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         return actions;
     }
 
-    //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.8 1.3.1
+    //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.3-nokia 1.1.8 1.3.1
     //# public void keyPressed(int keyCode) {
     //#     int actions = getActions(keyCode);
     //#     pressedKeys |= actions;
@@ -1967,7 +2586,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         }
     }
 
-    //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.8
+    //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.3-nokia 1.1.8
     //# public void keyRepeated(int keyCode) {
     //# }
     //#endif
@@ -2008,8 +2627,12 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
     }
 
     //#endif
+    //#if 1.1.3-nokia
+    //# public void showNotify() {
+    //#else
     public void resume() {
-        //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.8
+    //#endif
+        //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.3-nokia 1.1.8
         //# if (hiddenState == STATE_LOADING || hiddenState == STATE_QUIT) {
         //#     loadingThread = new Thread(this);
         //#     loadingThread.start();
@@ -2055,7 +2678,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
 
     // The next two were removed from the shipped class as unused; only the descriptors are known.
     public void setActive(boolean on) {
-        //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.8 1.3.1
+        //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.3-nokia 1.1.8 1.3.1
         //# active = on;
         //#else
         visible = on;
@@ -2063,7 +2686,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
     }
 
     public boolean isActive() {
-        //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.8 1.3.1
+        //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.3-nokia 1.1.8 1.3.1
         //# return active;
         //#else
         return visible;
@@ -2081,13 +2704,13 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         }
     }
 
-    //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.8 1.3.1
+    //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.3-nokia 1.1.8 1.3.1
     //# // Removed from the shipped class as unused. The constant pool has room for four names here,
     //# // three in 1.3.1, and shows that it did not use Alert; the body only fills that room.
     //# public void showAlert(String title, String text) {
     //#     String heading = title;
     //#endif
-    //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.8
+    //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.3-nokia 1.1.8
     //#     String body = text;
     //#endif
     //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.8 1.3.1
@@ -2122,6 +2745,78 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
     //#endif
     // ---- Sound ----
 
+    //#if 1.1.3-nokia
+    //# /** There is no sound in this version: the arrays stay empty, and nothing plays any. */
+    //# public void initSounds(DeserterMidlet midlet) throws IOException {
+    //#     initKeys(midlet);
+    //#     int capacity = 0;
+    //#     sounds = new Sound[capacity];
+    //#     soundIds = new short[capacity];
+    //#     soundDisposable = new boolean[capacity];
+    //# }
+    //#
+    //# public void soundStateChanged(Sound sound, int event) {
+    //#     if (event == Sound.SOUND_STOPPED) {
+    //#         int i;
+    //#         for (i = 0; i < sounds.length && sounds[i] != sound; i++) {
+    //#         }
+    //#         if (i < sounds.length && soundDisposable[i]) {
+    //#             soundDisposable[i] = false;
+    //#             releaseSound(soundIds[i]);
+    //#         }
+    //#     }
+    //# }
+    //#
+    //# private int findSound(int id) {
+    //#     int i;
+    //#     for (i = 0; i < soundIds.length && soundIds[i] != id; i++) {
+    //#     }
+    //#     if (i < soundIds.length) {
+    //#         return i;
+    //#     }
+    //#     return -1;
+    //# }
+    //#
+    //# // Removed from the shipped class as unused. The constant pool shows that something here used the
+    //# // class String after findSound, and that removed code used three more methods or fields before
+    //# // the constructor. The rest is a guess.
+    //# private int loadSound(int id) {
+    //#     int index = findSound(id);
+    //#     if (index != -1 && sounds[index] == null) {
+    //#         byte[] data = DeserterMidlet.loadResource(id);
+    //#         String[] names = new String[1];
+    //#         sounds[index] = new Sound(data, Sound.FORMAT_TONE);
+    //#         sounds[index].setSoundListener(this);
+    //#         if (sounds[index].getState() == Sound.SOUND_STOPPED) {
+    //#             sounds[index].setGain(100);
+    //#             sounds[index].play(1);
+    //#         }
+    //#     }
+    //#     return index;
+    //# }
+    //#
+    //# public void releaseSound(int id) {
+    //#     int index = findSound(id);
+    //#     if (index != -1) {
+    //#         try {
+    //#             sounds[index].release();
+    //#             sounds[index] = null;
+    //#         } catch (Exception e) {
+    //#         }
+    //#     }
+    //# }
+    //#
+    //# public void stopSounds(int channel) {
+    //#     try {
+    //#         for (int i = 0; i < sounds.length; i++) {
+    //#             if (sounds[i] != null) {
+    //#                 sounds[i].stop();
+    //#             }
+    //#         }
+    //#     } catch (Exception e) {
+    //#     }
+    //# }
+    //#else
     //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.8 1.3.1
     //# public void initSounds(DeserterMidlet midlet) throws IOException {
     //#else
@@ -2419,10 +3114,11 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
             }
         }
     }
+    //#endif
 
     // ---- Menus outside the game ----
 
-    //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.8 1.3.1
+    //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.3-nokia 1.1.8 1.3.1
     //# public void initMenus(DeserterMidlet midlet) throws IOException {
     //#     initSounds(midlet);
     //#     createCommands();
@@ -2442,7 +3138,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         for (int i = 0; i < menuIcons.length; i++) {
             menuIcons[i] = loadIcon(Resource.MENU_ICONS + i);
         }
-        //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.8 1.3.1
+        //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.3-nokia 1.1.8 1.3.1
         //# createHelp(midlet.getString(Text.HELP_TEXT));
         //#else
         String text = midlet.getString(Text.HELP_TEXT);
@@ -2458,7 +3154,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         //#endif
         aboutLabel = midlet.getString(Text.ABOUT);
         aboutForm = new Form(midlet.getString(Text.ABOUT));
-        //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.8 1.3.1
+        //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.3-nokia 1.1.8 1.3.1
         //# // The string comes from the other class; that it goes through the object left a trace
         //# aboutForm.append(midlet.getString(Text.CREDITS) + midlet.getAppProperty("MIDlet-Version") + midlet.BUILD);
         //#else
@@ -2489,7 +3185,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         //#endif
     }
 
-    //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.8 1.3.1
+    //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.3-nokia 1.1.8 1.3.1
     //# public void createMenu() {
     //#else
     public synchronized void createMenu() {
@@ -2498,7 +3194,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         menuList = new List(midlet.getString(Text.TITLE), List.IMPLICIT);
         startLabel = midlet.getString(started ? Text.RESUME : saved ? Text.CONTINUE : Text.START);
         menuList.append(startLabel, menuIcons[Icon.START]);
-        //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.8 1.3.1
+        //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.3-nokia 1.1.8 1.3.1
         //# Vector extra = getExtraItems();
         //# if (extra != null) {
         //#     for (int a = 0; a < extra.size() / 3; a++) {
@@ -2513,7 +3209,9 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         //#endif
         }
         menuList.append(helpLabel, menuIcons[Icon.INFO]);
+        //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.8 1.3.1 1.7.3
         menuList.append(optionsLabel, menuIcons[Icon.OPTIONS]);
+        //#endif
         menuList.append(aboutLabel, menuIcons[Icon.INFO]);
         menuList.append(quitLabel, menuIcons[Icon.QUIT]);
         menuList.setCommandListener(this);
@@ -2525,7 +3223,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         //#endif
     }
 
-    //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.8 1.3.1
+    //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.3-nokia 1.1.8 1.3.1
     //# /** More entries for the menu: name, icon, and when to show it. There are none in this version. */
     //# public Vector getExtraItems() {
     //#     return null;
@@ -2568,7 +3266,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         show(form);
     }
 
-    //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.8 1.3.1
+    //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.3-nokia 1.1.8 1.3.1
     //# public void createHelp(String text) {
     //#     helpForm = new Form(midlet.getString(Text.HELP));
     //#     helpForm.append(text);
@@ -2632,7 +3330,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         }
         optionsList.setCommandListener(this);
         optionsList.addCommand(formBackCommand);
-        //#if 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.8 1.3.1
+        //#if 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.3-nokia 1.1.8 1.3.1
         //# setSettings(settings);
         //# show(optionsList);
         //#else
@@ -2650,7 +3348,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         setOption(option, on);
         if (optionsList != null) {
             String label = optionsList.getString(option);
-            //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.8 1.3.1
+            //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.3-nokia 1.1.8 1.3.1
             //# optionsList.set(option, label, on ? menuIcons[Icon.ON] : menuIcons[Icon.OFF]);
             //#else
             optionsList.set(option, label, menuIcons[on ? Icon.ON : Icon.OFF]);
@@ -2688,7 +3386,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         //#endif
         if (command == formBackCommand || command == cancelCommand) {
             changeState(previousState);
-        //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.8 1.3.1
+        //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.3-nokia 1.1.8 1.3.1
         //# } else if (command == okCommand) {
         //#else
             return;
@@ -2705,7 +3403,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
                 setState(STATE_MENU);
             }
         }
-        //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.8 1.3.1
+        //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.3-nokia 1.1.8 1.3.1
         //# if (displayable == optionsList && command == List.SELECT_COMMAND) {
         //#     int index = optionsList.getSelectedIndex();
         //#else
@@ -2732,7 +3430,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
                 changeState(STATE_GAME);
             } else if (label == newGameLabel) {
                 previousState = STATE_MENU;
-                //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.8 1.3.1
+                //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.3-nokia 1.1.8 1.3.1
                 //# show(confirmForm);
                 //#else
                 showConfirm();
@@ -2770,7 +3468,13 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
 
     // Removed from the shipped class as unused; its body is a guess.
     public boolean isRunning() {
-        //#if 1.1.3-128x128
+        //#if 1.1.3-nokia
+        //# // A guess; something removed called these three
+        //# if (!isActive()) {
+        //#     setActive(true);
+        //# }
+        //# showAlert(null, null);
+        //#elif 1.1.3-128x128
         //# // A guess; something removed used these four. It cannot have been showAlert itself: there
         //# // are too few unused references before the strings of showScores.
         //# if (!isActive()) {
@@ -2793,7 +3497,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         return gameThread != null;
     }
 
-    //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.8 1.3.1
+    //#if 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.3-nokia 1.1.8 1.3.1
     //# public void initMenu(DeserterMidlet midlet) throws IOException {
     //#else
     public void initMenu(DeserterMidlet midlet) {
@@ -2801,6 +3505,1695 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
         initMenus(midlet);
     }
 
+    //#if 1.1.3-nokia
+    //# public GameScreen(DeserterMidlet midlet) throws IOException {
+    //#     initMenu(midlet);
+    //#     owner = midlet;
+    //# }
+    //#
+    //# // ---- Loading ----
+    //#
+    //# /** Load everything while the loading screen is up. */
+    //# public void loadGame() throws IOException {
+    //#     if (font == null) {
+    //#         font = Font.getFont(Font.FACE_PROPORTIONAL, Font.STYLE_PLAIN, Font.SIZE_SMALL);
+    //#     }
+    //#     arrowsImage = loadImage(Resource.ARROWS);
+    //#     byte scriptFile = 0;
+    //#     menuX = new short[Menu.COUNT];
+    //#     setProgress(10);
+    //#     actionNames = new String[4];
+    //#     for (counter = 0; counter < Menu.COUNT; counter++) {
+    //#         menuX[counter] = (short) (Layout.MENUS_X + counter * Layout.MENUS_STEP);
+    //#         if (counter < 4) {
+    //#             actionNames[counter] = midlet.getString(Text.OBJECT_MENU + counter);
+    //#         }
+    //#     }
+    //#     script = owner.readSizedFile(this, "/_30.raw");
+    //#     setProgress(20);
+    //#     menuImage = loadImage(Resource.MENU);
+    //#     targets = new Vector();
+    //#     int nameLength;
+    //#     // The first file starts with four counts, the object names, and where each script is
+    //#     firstRoom = script[scriptPosition++];
+    //#     roomCount = script[scriptPosition++];
+    //#     objectCount = script[scriptPosition++];
+    //#     k = script[scriptPosition++];
+    //#     objectNames = new String[objectCount];
+    //#     roomOffsets = new int[roomCount];
+    //#     objectOffsets = new int[objectCount];
+    //#     eventNames = new String[Limit.EVENTS];
+    //#     roomNames = new String[roomCount];
+    //#     for (counter = 0; counter < objectCount; counter++) {
+    //#         nameLength = script[scriptPosition++];
+    //#         objectNames[counter] = new String(script, scriptPosition, nameLength);
+    //#         scriptPosition += nameLength;
+    //#     }
+    //#     for (counter = 0; counter < roomCount; counter++) {
+    //#         roomOffsets[counter] = script[scriptPosition++] & 0xFF;
+    //#         if ((script[scriptPosition] >> 6 & 3) != scriptFile && scriptFile < 4) {
+    //#             scriptFile++;
+    //#         }
+    //#         if (scriptFile == 4 && (script[scriptPosition] >> 6 & 3) == 1) {
+    //#             scriptFile = 5;
+    //#         }
+    //#         roomOffsets[counter] = roomOffsets[counter] | (script[scriptPosition++] & 0xFF) << 8;
+    //#         if (scriptFile == 4) {
+    //#             roomOffsets[counter] = roomOffsets[counter] | 0x10000;
+    //#         }
+    //#         if (scriptFile == 5) {
+    //#             roomOffsets[counter] = roomOffsets[counter] | 0x100000;
+    //#         }
+    //#     }
+    //#     for (counter = 0; counter < objectCount; counter++) {
+    //#         objectOffsets[counter] = script[scriptPosition++] & 0xFF;
+    //#         if ((script[scriptPosition] >> 6 & 3) != scriptFile && scriptFile < 4) {
+    //#             scriptFile++;
+    //#         }
+    //#         if (scriptFile == 4 && (script[scriptPosition] >> 6 & 3) == 1) {
+    //#             scriptFile = 5;
+    //#         }
+    //#         objectOffsets[counter] = objectOffsets[counter] | (script[scriptPosition++] & 0xFF) << 8;
+    //#         if (scriptFile == 4) {
+    //#             objectOffsets[counter] = objectOffsets[counter] | 0x10000;
+    //#         }
+    //#         if (scriptFile == 5) {
+    //#             objectOffsets[counter] = objectOffsets[counter] | 0x100000;
+    //#         }
+    //#     }
+    //#     setProgress(30);
+    //#     textLines = new StringBuffer[TEXT_LINES];
+    //#     for (counter = 0; counter < TEXT_LINES; counter++) {
+    //#         textLines[counter] = new StringBuffer();
+    //#         textLines[counter].setLength(0);
+    //#     }
+    //#     setProgress(40);
+    //#     message = new String[2];
+    //#     for (counter = 0; counter < 2; counter++) {
+    //#         message[counter] = "";
+    //#     }
+    //#     longTextLines = new Vector();
+    //#     messageLines = new Vector();
+    //#     setProgress(60);
+    //#     frameImage = loadImage(Resource.FRAME);
+    //#     for (counter = 0; counter < roomCount; counter++) {
+    //#         roomNames[counter] = midlet.getString(Text.ROOM_NAMES + counter);
+    //#     }
+    //#     setProgress(80);
+    //#     for (counter = 0; counter < Limit.EVENTS; counter++) {
+    //#         eventNames[counter] = midlet.getString(Text.EVENT_NAMES + counter);
+    //#     }
+    //#     for (counter = 0; counter < 7; counter++) {
+    //#         menuNames[counter] = midlet.getString(Text.MENU_NAMES + counter);
+    //#     }
+    //#     stack = new byte[4096];
+    //#     for (counter = 0; counter < Limit.INVENTORY; counter++) {
+    //#         if (counter < Limit.MENU_ITEMS) {
+    //#             if (counter < Menu.COUNT) {
+    //#                 itemCounts[counter] = 0;
+    //#             }
+    //#             lookItems[counter] = new StringBuffer();
+    //#             useItems[counter] = new StringBuffer();
+    //#             walkItems[counter] = new StringBuffer();
+    //#             takeItems[counter] = new StringBuffer();
+    //#             talkItems[counter] = new StringBuffer();
+    //#         }
+    //#         inventory[Person.MULDER][counter] = new StringBuffer();
+    //#         inventory[Person.SCULLY][counter] = new StringBuffer();
+    //#         items[counter] = new StringBuffer();
+    //#     }
+    //#     variables = new ScriptValue[VARIABLES];
+    //#     for (counter = 0; counter < VARIABLES; counter++) {
+    //#         variables[counter] = new ScriptValue();
+    //#     }
+    //#     arguments = new String[4];
+    //#     stateBytes = new byte[k + 2];
+    //#     System.gc();
+    //#     setProgress(100);
+    //#     setProgress(0);
+    //# }
+    //#
+    //# // ---- One step of the game ----
+    //#
+    //# /** One step of the game. handleAction has already moved the selection. */
+    //# public void update(long elapsed) {
+    //#     if (timerCount > 0 && textPending == 0 && !scriptRunning && mode != MODE_ACTIONS
+    //#             && mode != MODE_OBJECT_CHOSEN && mode != MODE_TARGETS) {
+    //#         for (h = 0; h < timerCount; h++) {
+    //#             if (timerDelays[h] != 0
+    //#                     && timerDelays[h] * 1000 < System.currentTimeMillis() - timerStarts[h]) {
+    //#                 fireTimer();
+    //#                 break;
+    //#             }
+    //#         }
+    //#     }
+    //#     switch (mode) {
+    //#         case MODE_READY:
+    //#             if (scriptRunning) {
+    //#                 trigger("a");
+    //#                 break;
+    //#             }
+    //#             if (gameWon) {
+    //#                 mode = MODE_WON;
+    //#                 break;
+    //#             }
+    //#             if (!itemsOpen) {
+    //#                 textHidden = false;
+    //#                 setTitle("");
+    //#                 itemCount = selection = firstItem = 0;
+    //#             }
+    //#             returnMode = MODE_READY;
+    //#             while (itemCounts[menu] == 0) {
+    //#                 if (lastKey == Input.LEFT) {
+    //#                     if (--menu < 0) {
+    //#                         menu = Menu.INVENTORY;
+    //#                     }
+    //#                 } else if (++menu > Menu.INVENTORY) {
+    //#                     menu = Menu.LOOK;
+    //#                 }
+    //#             }
+    //#             setCaption(menuNames[1 + menu]);
+    //#             mode = MODE_MENU;
+    //#             break;
+    //#         case MODE_ITEMS:
+    //#             if (key == Input.SELECT) {
+    //#                 key = 0;
+    //#                 // To MODE_ITEM_CHOSEN
+    //#                 mode++;
+    //#             }
+    //#             break;
+    //#         case MODE_MENU:
+    //#             if (nextRoom.length() > 0) {
+    //#                 setCaption(menuNames[0]);
+    //#                 enterRoom();
+    //#             } else if (itemsOpen) {
+    //#                 mode = MODE_OPEN_ITEMS;
+    //#             }
+    //#             break;
+    //#         case MODE_OPEN_ITEMS:
+    //#             key = 0;
+    //#             mode = MODE_ITEMS;
+    //#             switch (menu) {
+    //#                 case Menu.LOOK:
+    //#                     setItems(lookItems, itemCounts[Menu.LOOK]);
+    //#                     event = "on_look";
+    //#                     reaction = Reaction.NOTHING_FOUND;
+    //#                     argumentIndex = Argument.OBJECT;
+    //#                     break;
+    //#                 case Menu.USE:
+    //#                     setItems(useItems, itemCounts[Menu.USE]);
+    //#                     event = "on_use";
+    //#                     argumentIndex = Argument.OBJECT;
+    //#                     break;
+    //#                 case Menu.TAKE:
+    //#                     setItems(takeItems, itemCounts[Menu.TAKE]);
+    //#                     event = "on_take";
+    //#                     argumentIndex = Argument.OBJECT;
+    //#                     break;
+    //#                 case Menu.WALK:
+    //#                     setItems(walkItems, itemCounts[Menu.WALK]);
+    //#                     event = "on_walk";
+    //#                     argumentIndex = Argument.OBJECT;
+    //#                     break;
+    //#                 case Menu.TALK:
+    //#                     setItems(talkItems, itemCounts[Menu.TALK]);
+    //#                     event = "on_talk";
+    //#                     argumentIndex = Argument.OBJECT;
+    //#                     break;
+    //#                 case Menu.INVENTORY:
+    //#                     setItems(inventory[character], inventoryCounts[character]);
+    //#                     event = "inv";
+    //#                     argumentIndex = Argument.SECOND_OBJECT;
+    //#             }
+    //#             break;
+    //#         case MODE_ITEM_CHOSEN:
+    //#             returnMode = mode;
+    //#             itemsOpen = false;
+    //#             setTitle(items[selection].toString());
+    //#             if (event.equals("inv")) {
+    //#                 mode = MODE_OBJECT_CHOSEN;
+    //#             } else if (event != "") {
+    //#                 if (argumentIndex != -1) {
+    //#                     arguments[argumentIndex] = items[selection].toString();
+    //#                     argumentIndex = -1;
+    //#                 }
+    //#                 trigger(event);
+    //#             } else {
+    //#                 mode = MODE_READY;
+    //#             }
+    //#             break;
+    //#         case MODE_TEXT:
+    //#             if (key == Input.CLOSE) {
+    //#                 textDone = true;
+    //#                 mode = MODE_DONE;
+    //#             }
+    //#             if (textDone) {
+    //#                 longText.setLength(0);
+    //#                 key = 0;
+    //#                 textPending = 0;
+    //#                 if (mode == MODE_DONE) {
+    //#                     mode = MODE_READY;
+    //#                     if (introduction) {
+    //#                         introduction = false;
+    //#                         enterRoom();
+    //#                     }
+    //#                 } else {
+    //#                     setCaption(menuNames[0]);
+    //#                     mode = returnMode = MODE_TEXT_READ;
+    //#                 }
+    //#             }
+    //#             break;
+    //#         case MODE_NEW_TEXT:
+    //#             showText(longText.toString());
+    //#             break;
+    //#         case MODE_OBJECT_CHOSEN:
+    //#             itemsOpen = false;
+    //#             if (returnMode != MODE_TARGETS) {
+    //#                 selectScript(inventory[character][selection].toString(), ScriptKind.OBJECT);
+    //#             }
+    //#             for (itemCount = 0; itemCount < actionNames.length; itemCount++) {
+    //#                 items[itemCount].setLength(0);
+    //#                 items[itemCount].append(actionNames[itemCount]);
+    //#             }
+    //#             mode = MODE_ACTIONS;
+    //#             selection = firstItem = 0;
+    //#             break;
+    //#         case MODE_ACTIONS:
+    //#             if (key == Input.SELECT) {
+    //#                 returnMode = MODE_ACTIONS;
+    //#                 chosenAction = selection;
+    //#                 arguments[Argument.SECOND_OBJECT] = scriptNames[ScriptKind.OBJECT];
+    //#                 arguments[Argument.OBJECT] = scriptNames[ScriptKind.OBJECT];
+    //#                 targets.removeAllElements();
+    //#                 switch (selection) {
+    //#                     case ObjectMenu.LOOK:
+    //#                         event = "inv_look";
+    //#                         trigger(event);
+    //#                         break;
+    //#                     case ObjectMenu.TALK:
+    //#                         event = "on_talkinv";
+    //#                         if (itemCounts[Menu.TALK] >= 0) {
+    //#                             for (counter = 0; counter < itemCounts[Menu.TALK]; counter++) {
+    //#                                 targets.addElement(talkItems[counter]);
+    //#                             }
+    //#                         }
+    //#                     case ObjectMenu.USE:
+    //#                         if (selection == ObjectMenu.USE) {
+    //#                             event = "on_useinv";
+    //#                             if (itemCounts[Menu.USE] >= 0) {
+    //#                                 for (counter = 0; counter < itemCounts[Menu.USE]; counter++) {
+    //#                                     targets.addElement(useItems[counter]);
+    //#                                 }
+    //#                             }
+    //#                         }
+    //#                     case ObjectMenu.COMBINE:
+    //#                         if (selection == ObjectMenu.COMBINE) {
+    //#                             event = "inv_useinv";
+    //#                             if (itemCounts[Menu.INVENTORY] >= 0) {
+    //#                                 for (counter = 0; counter < itemCounts[Menu.INVENTORY]; counter++) {
+    //#                                     if (!inventory[character][counter].toString()
+    //#                                             .equals(scriptNames[ScriptKind.OBJECT])) {
+    //#                                         targets.addElement(inventory[character][counter]);
+    //#                                     }
+    //#                                 }
+    //#                             }
+    //#                         }
+    //#                         if (targets.size() > 0) {
+    //#                             for (itemCount = 0; itemCount < targets.size(); itemCount++) {
+    //#                                 items[itemCount].setLength(0);
+    //#                                 items[itemCount].append(targets.elementAt(itemCount));
+    //#                             }
+    //#                             mode = MODE_TARGETS;
+    //#                         }
+    //#                 }
+    //#                 key = selection = firstItem = 0;
+    //#             }
+    //#             break;
+    //#         case MODE_TARGETS:
+    //#             if (key == Input.SELECT) {
+    //#                 for (counter = 0; counter < TEXT_LINES; counter++) {
+    //#                     textLines[counter].setLength(0);
+    //#                 }
+    //#                 longTextLines.removeAllElements();
+    //#                 returnMode = MODE_TARGETS;
+    //#                 arguments[Argument.OBJECT] = targets.elementAt(selection).toString();
+    //#                 if (event.equals("inv_useinv")) {
+    //#                     reaction = Reaction.SWAP_OBJECTS;
+    //#                     selectScript(targets.elementAt(selection).toString(), ScriptKind.OBJECT);
+    //#                 } else {
+    //#                     selectScript(scriptNames[ScriptKind.ROOM], ScriptKind.ROOM);
+    //#                 }
+    //#                 if (!arguments[Argument.SECOND_OBJECT].equals("")) {
+    //#                     trigger(event);
+    //#                 }
+    //#             }
+    //#             break;
+    //#         case MODE_START:
+    //#             readSavedGame();
+    //#             if (savedState != null) {
+    //#                 itemCount = 2;
+    //#                 items[0].setLength(0);
+    //#                 items[1].setLength(0);
+    //#                 items[0].append(midlet.getString(Text.CONTINUE_GAME));
+    //#                 items[1].append(midlet.getString(Text.START_NEW_GAME));
+    //#                 selection = 0;
+    //#                 mode = MODE_ASK_CONTINUE;
+    //#             } else {
+    //#                 nextRoom.append(roomNames[firstRoom]);
+    //#                 introduction = true;
+    //#                 setTitle(getString(Text.WELCOME));
+    //#                 showText(getString(Text.INTRODUCTION));
+    //#             }
+    //#             break;
+    //#         case MODE_ASK_CONTINUE:
+    //#             if (key == Input.SELECT) {
+    //#                 switch (selection) {
+    //#                     case 0:
+    //#                         restoreGame();
+    //#                         enterRoom();
+    //#                         break;
+    //#                     case 1:
+    //#                         wrapText(longTextLines, midlet.getString(Text.OVERWRITE_QUESTION), Layout.TEXT_WIDTH);
+    //#                         items[0].setLength(0);
+    //#                         items[1].setLength(0);
+    //#                         items[0].append(midlet.getString(Text.KEEP_GAME));
+    //#                         items[1].append(midlet.getString(Text.OVERWRITE_GAME));
+    //#                         selection = 0;
+    //#                         mode = MODE_ASK_OVERWRITE;
+    //#                 }
+    //#                 key = 0;
+    //#             }
+    //#             break;
+    //#         case MODE_ASK_OVERWRITE:
+    //#             if (key == Input.SELECT) {
+    //#                 switch (selection) {
+    //#                     case 0:
+    //#                         key = 0;
+    //#                         mode = MODE_START;
+    //#                         break;
+    //#                     case 1:
+    //#                         nextRoom.append(roomNames[firstRoom]);
+    //#                         introduction = true;
+    //#                         setTitle("Welcome");
+    //#                         showText(owner.getString(Text.INTRODUCTION));
+    //#                 }
+    //#             }
+    //#             break;
+    //#         case MODE_WON:
+    //#             setTitle(midlet.getString(Text.CONGRATULATIONS));
+    //#             showText(midlet.getString(Text.THE_END));
+    //#             key = 0;
+    //#             setCaption("");
+    //#             mode = MODE_THE_END;
+    //#             break;
+    //#         case MODE_SCRIPT:
+    //#             if (!scriptRunning && (event.equals("inv_useinv") || event.equals("inv_look"))) {
+    //#                 selectScript(scriptNames[ScriptKind.ROOM], ScriptKind.ROOM);
+    //#             }
+    //#             if (textPending == 1) {
+    //#                 mode = MODE_NEW_TEXT;
+    //#             } else if (returnMode != MODE_TEXT_READ) {
+    //#                 mode = MODE_READY;
+    //#             } else {
+    //#                 mode = MODE_TEXT_READ;
+    //#             }
+    //#     }
+    //# }
+    //#
+    //# /** Run the event of a timer that has run out. */
+    //# void fireTimer() {
+    //#     if (h == timerCount - 1) {
+    //#         timerCount--;
+    //#     }
+    //#     timerDelays[h] = 0;
+    //#     trigger(timerEvents[h]);
+    //#     h = -1;
+    //# }
+    //#
+    //# // ---- Drawing the game ----
+    //#
+    //# /** Draw whatever is on: loading screen, or picture, menus and text. */
+    //# public void draw(Graphics g) {
+    //#     g.setClip(0, 0, Layout.WIDTH, Layout.HEIGHT);
+    //#     if (currentState() != STATE_GAME) {
+    //#         if (firstPaint) {
+    //#             font = Font.getFont(Font.FACE_PROPORTIONAL, Font.STYLE_PLAIN, Font.SIZE_SMALL);
+    //#             firstPaint = false;
+    //#         }
+    //#         g.setFont(font);
+    //#         paintState(g);
+    //#         g.setColor(Color.BLACK);
+    //#         if (currentState() == STATE_QUIT) {
+    //#             g.fillRect(0, 38, 5, 59);
+    //#             g.fillRect(0, 98, Layout.WIDTH, 30);
+    //#             g.setColor(80, 255, 80);
+    //#             for (line = 0; line < 3; line++) {
+    //#                 g.drawString(getString(Text.QUIT_SCREEN + line),
+    //#                         Layout.WIDTH / 2 - font.stringWidth(getString(Text.QUIT_SCREEN + line)) / 2,
+    //#                         Layout.QUIT_Y + line * Layout.LINE, 0);
+    //#             }
+    //#         }
+    //#         if (currentState() == STATE_LOADING && barBackground == null) {
+    //#             g.setColor(Color.BLACK);
+    //#             g.fillRect(0, 38, 5, 59);
+    //#             g.fillRect(0, 98, Layout.WIDTH, 30);
+    //#             g.setColor(80, 255, 80);
+    //#             for (line = 0; line < 2; line++) {
+    //#                 g.drawString(getString(Text.LOADING_SCREEN + line),
+    //#                         Layout.WIDTH / 2 - font.stringWidth(getString(Text.LOADING_SCREEN + line)) / 2,
+    //#                         Layout.LOADING_Y + line * Layout.LINE, 0);
+    //#             }
+    //#         }
+    //#         return;
+    //#     }
+    //#     g.setFont(font);
+    //#     if (mode != MODE_START && mode != MODE_ASK_CONTINUE && mode != MODE_ASK_OVERWRITE || introduction) {
+    //#         g.setClip(0, 0, Layout.WIDTH, Layout.HEIGHT);
+    //#         g.setColor(Color.LOWER);
+    //#         g.fillRect(0, Layout.LOWER_Y, Layout.WIDTH, Layout.LOWER_HEIGHT);
+    //#         g.setColor(Color.BLACK);
+    //#         g.fillRect(0, Layout.LOWER_Y + Layout.LOWER_HEIGHT, Layout.WIDTH, 11);
+    //#         g.fillRect(0, Layout.BAR_HEIGHT, Layout.WIDTH, 51);
+    //#         g.setColor(80, 255, 80);
+    //#         g.drawString("Menu", Layout.MENU_X, Layout.CAPTION_Y, Graphics.TOP | Graphics.LEFT);
+    //#         if (backgroundId != 77) {
+    //#             if (introduction) {
+    //#                 g.setColor(Color.BLACK);
+    //#                 g.fillRect(Layout.SCENE_X, Layout.SCENE_Y, Layout.SCENE_WIDTH, Layout.SCENE_HEIGHT);
+    //#                 g.setColor(80, 255, 80);
+    //#                 g.drawString("X-Files: The deserter", 10, Layout.TITLE_Y, 0);
+    //#             } else if (backgroundImage != null) {
+    //#                 g.drawImage(backgroundImage, Layout.SCENE_X, Layout.SCENE_Y, 0);
+    //#             }
+    //#         } else {
+    //#             g.setColor(Color.BLACK);
+    //#             g.fillRect(Layout.SCENE_X, Layout.SCENE_Y, Layout.SCENE_WIDTH, Layout.SCENE_HEIGHT);
+    //#         }
+    //#         for (line = 0; line < pictureCount; line++) {
+    //#             for (int picture = 0; picture < pictureCount; picture++) {
+    //#                 if (pictureVisible[picture] && pictureLayer[picture] == line + 1 && pictures[picture] != null) {
+    //#                     g.drawImage(pictures[picture], pictureX[picture] + Layout.SCENE_X,
+    //#                             pictureY[picture] + Layout.SCENE_Y, 0);
+    //#                 }
+    //#             }
+    //#         }
+    //#         if (!textHidden) {
+    //#             g.setColor(80, 255, 80);
+    //#             for (line = 0; line < TEXT_LINES; line++) {
+    //#                 g.drawString(textLines[line].toString(), Layout.TEXT_X, Layout.TEXT_Y + line * Layout.LINE,
+    //#                         Graphics.TOP | Graphics.LEFT);
+    //#             }
+    //#             g.drawString(caption, Layout.TEXT_X, Layout.CAPTION_Y, Graphics.TOP | Graphics.LEFT);
+    //#             if (longTextLines.size() > TEXT_LINES) {
+    //#                 if (textLine <= 1) {
+    //#                     g.setClip(Layout.ARROWS_X, Layout.ARROWS_Y + 3,
+    //#                             arrowsImage.getWidth(), arrowsImage.getHeight() - 3);
+    //#                 } else if (textLine > longTextLines.size() - TEXT_LINES) {
+    //#                     g.setClip(Layout.ARROWS_X, Layout.ARROWS_Y,
+    //#                             arrowsImage.getWidth(), arrowsImage.getHeight() - 3);
+    //#                 }
+    //#                 g.drawImage(arrowsImage, Layout.ARROWS_X, Layout.ARROWS_Y, g.TOP | g.LEFT);
+    //#             }
+    //#         }
+    //#         if (mode == MODE_MENU || mode == MODE_ITEMS || itemsOpen) {
+    //#             g.setClip(0, 0, frameImage.getWidth(), frameImage.getHeight());
+    //#             g.drawImage(frameImage, 0, 0, 0);
+    //#             g.setClip(menuX[menu], Layout.MENUS_Y, Layout.MENU_ICON, Layout.MENU_ICON);
+    //#             g.drawImage(menuImage, menuX[menu] - menu * Layout.MENU_ICON, Layout.MENUS_Y, 0);
+    //#         } else {
+    //#             g.setClip(0, 0, frameImage.getWidth(), Layout.MENUS_Y);
+    //#             g.drawImage(frameImage, 0, 0, 0);
+    //#         }
+    //#     }
+    //#     g.setClip(0, 0, Layout.WIDTH, Layout.HEIGHT);
+    //#     switch (mode) {
+    //#         case MODE_TEXT:
+    //#         case MODE_TEXT_UNUSED:
+    //#         case MODE_ACTIONS:
+    //#         case MODE_TARGETS:
+    //#         case MODE_THE_END:
+    //#         case MODE_TEXT_READ:
+    //#         case MODE_UNUSED:
+    //#             // The message bar
+    //#             g.setColor(Color.MESSAGE_BAR);
+    //#             g.fillRect(Layout.BAR_X, Layout.BAR_Y, Layout.BAR_WIDTH, Layout.BAR_HEIGHT);
+    //#             g.setColor(80, 255, 80);
+    //#             if (message[1].equals("") || message[1].equals(" ")) {
+    //#                 g.drawString(message[0], Layout.MESSAGE_X - font.stringWidth(message[0]) / 2, Layout.MESSAGE_Y,
+    //#                         Graphics.TOP | Graphics.LEFT);
+    //#             } else {
+    //#                 for (line = 0; line < 2; line++) {
+    //#                     g.drawString(message[line], Layout.MESSAGE_X - font.stringWidth(message[line]) / 2,
+    //#                             Layout.MESSAGE_Y2 + line * Layout.LINE + 1, Graphics.TOP | Graphics.LEFT);
+    //#                 }
+    //#             }
+    //#             if (mode != MODE_ACTIONS && mode != MODE_TARGETS || mode == MODE_ANIMATION) {
+    //#                 break;
+    //#             }
+    //#             // The menu of an object
+    //#             itemMenuWidth = 0;
+    //#             for (line = 0; line < itemCount; line++) {
+    //#                 itemWidth = font.stringWidth(items[line].toString());
+    //#                 if (itemWidth > itemMenuWidth) {
+    //#                     itemMenuWidth = itemWidth;
+    //#                 }
+    //#             }
+    //#             itemMenuWidth += 2;
+    //#             if (mode == MODE_ACTIONS) {
+    //#                 actionMenuWidth = itemMenuWidth;
+    //#             }
+    //#             g.setColor(Color.MENU);
+    //#             if (mode == MODE_ACTIONS) {
+    //#                 actionMenuX = Layout.WIDTH / 2 - itemMenuWidth / 2;
+    //#                 highlighted = selection;
+    //#                 actionDone = 0;
+    //#             } else {
+    //#                 actionMenuX = Layout.ACTIONS_X;
+    //#                 highlighted = chosenAction;
+    //#                 actionDone = 1;
+    //#             }
+    //#             g.fillRect(actionMenuX, Layout.MENU_Y, actionMenuWidth, Layout.MENU_ROW * actionNames.length + 1);
+    //#             g.setColor(255, 255, 255);
+    //#             g.drawLine(actionMenuX, Layout.MENU_Y,
+    //#                     actionMenuX, Layout.MENU_Y + Layout.MENU_ROW * actionNames.length);
+    //#             g.drawLine(actionMenuX, Layout.MENU_Y, actionMenuX + actionMenuWidth, Layout.MENU_Y);
+    //#             g.setColor(Color.BLACK);
+    //#             g.drawLine(actionMenuX + actionMenuWidth, Layout.MENU_Y,
+    //#                     actionMenuX + actionMenuWidth, Layout.MENU_Y + Layout.MENU_ROW * actionNames.length);
+    //#             g.drawLine(actionMenuX + 1, Layout.MENU_Y + 1 + Layout.MENU_ROW * actionNames.length,
+    //#                     actionMenuX + actionMenuWidth, Layout.MENU_Y + 1 + Layout.MENU_ROW * actionNames.length);
+    //#             for (line = 0; line < actionNames.length; line++) {
+    //#                 if (highlighted == line) {
+    //#                     if (actionDone == 0) {
+    //#                         g.setColor(Color.SELECTED);
+    //#                     } else {
+    //#                         g.setColor(Color.CHOSEN);
+    //#                     }
+    //#                     g.fillRect(actionMenuX + 1, Layout.MENU_Y + line * Layout.MENU_ROW + 1,
+    //#                             actionMenuWidth - 2, Layout.MENU_ROW);
+    //#                 }
+    //#                 g.setColor(80, 255, 80);
+    //#                 g.drawString(actionNames[line], actionMenuX + 2 + Layout.FONT_X,
+    //#                         Layout.MENU_Y + 1 + Layout.FONT_Y + line * Layout.MENU_ROW, Graphics.TOP | Graphics.LEFT);
+    //#             }
+    //#             if (mode == MODE_ACTIONS) {
+    //#                 break;
+    //#             }
+    //#         case MODE_ASK_CONTINUE:
+    //#         case MODE_ASK_OVERWRITE:
+    //#             if (mode == MODE_ASK_CONTINUE || mode == MODE_ASK_OVERWRITE) {
+    //#                 itemsOpen = true;
+    //#                 g.setColor(Color.QUESTION);
+    //#                 g.fillRect(0, 0, Layout.WIDTH, Layout.HEIGHT);
+    //#                 g.setColor(80, 255, 80);
+    //#                 if (mode == MODE_ASK_OVERWRITE) {
+    //#                     for (line = 0; line < longTextLines.size(); line++) {
+    //#                         g.drawString(longTextLines.elementAt(line).toString(), 2, 10 + line * Layout.LINE,
+    //#                                 Graphics.TOP | Graphics.LEFT);
+    //#                     }
+    //#                 }
+    //#             }
+    //#         case MODE_MENU:
+    //#             if (mode == MODE_MENU && !itemsOpen) {
+    //#                 break;
+    //#             }
+    //#         case MODE_ITEMS:
+    //#             drawItems(g, itemCount > Layout.MENU_ROWS);
+    //#             itemsPainted = true;
+    //#     }
+    //#     if (itemsOpen && !itemsPainted && mode != MODE_ACTIONS) {
+    //#         drawItems(g, itemCount > Layout.MENU_ROWS);
+    //#     }
+    //#     itemsPainted = false;
+    //# }
+    //#
+    //# public int getScore() {
+    //#     return 0;
+    //# }
+    //#
+    //# /** Draw the open menu, with an arrow in the last row if there is more. */
+    //# void drawItems(Graphics g, boolean scrolling) {
+    //#     if (scrolling) {
+    //#         visibleItems = Layout.MENU_ROWS;
+    //#     } else {
+    //#         visibleItems = itemCount;
+    //#         firstItem = 0;
+    //#     }
+    //#     itemMenuWidth = 0;
+    //#     for (line = firstItem; line < firstItem + visibleItems; line++) {
+    //#         itemWidth = font.stringWidth(items[line].toString());
+    //#         if (itemWidth > itemMenuWidth) {
+    //#             itemMenuWidth = itemWidth;
+    //#         }
+    //#     }
+    //#     itemMenuWidth += 2;
+    //#     itemMenuY = Layout.ITEMS_Y;
+    //#     if (menu > Menu.TAKE) {
+    //#         itemMenuX = (short) (menuX[menu] + Layout.MENU_ICON - itemMenuWidth);
+    //#         if (itemMenuX < 0) {
+    //#             itemMenuX = 0;
+    //#         }
+    //#     } else {
+    //#         itemMenuX = menuX[menu];
+    //#         if (itemMenuX + itemMenuWidth > Layout.WIDTH) {
+    //#             itemMenuX -= itemMenuX + itemMenuWidth - Layout.WIDTH;
+    //#         }
+    //#     }
+    //#     if (mode == MODE_TARGETS) {
+    //#         itemMenuX = (short) actionMenuWidth;
+    //#         if (itemMenuX + itemMenuWidth > Layout.WIDTH) {
+    //#             itemMenuX -= itemMenuX + itemMenuWidth - Layout.WIDTH;
+    //#         }
+    //#         itemMenuY = Layout.MENU_Y;
+    //#     }
+    //#     if (mode == MODE_ASK_CONTINUE || mode == MODE_ASK_OVERWRITE) {
+    //#         itemMenuX = (short) (Layout.WIDTH / 2 - itemMenuWidth / 2);
+    //#         if (mode == MODE_ASK_CONTINUE) {
+    //#             itemMenuY = 10;
+    //#         } else {
+    //#             itemMenuY = (short) (15 + longTextLines.size() * Layout.LINE);
+    //#         }
+    //#     }
+    //#     g.setColor(Color.MENU);
+    //#     g.fillRect(itemMenuX, itemMenuY, itemMenuWidth, Layout.MENU_ROW * visibleItems + 1);
+    //#     g.setColor(255, 255, 255);
+    //#     g.drawLine(itemMenuX, itemMenuY, itemMenuX, itemMenuY + 1 + Layout.MENU_ROW * visibleItems);
+    //#     g.drawLine(itemMenuX, itemMenuY, itemMenuX - 1 + itemMenuWidth, itemMenuY);
+    //#     g.setColor(Color.BLACK);
+    //#     g.drawLine(itemMenuX + itemMenuWidth, itemMenuY + 1, itemMenuX + itemMenuWidth,
+    //#             itemMenuY + Layout.MENU_ROW * visibleItems);
+    //#     g.drawLine(itemMenuX + 1, itemMenuY + 1 + Layout.MENU_ROW * visibleItems,
+    //#             itemMenuX + itemMenuWidth, itemMenuY + 1 + Layout.MENU_ROW * visibleItems);
+    //#     for (line = firstItem; line < firstItem + visibleItems; line++) {
+    //#         if (selection == line) {
+    //#             g.setColor(Color.SELECTED);
+    //#             g.fillRect(itemMenuX + 1, itemMenuY + (line - firstItem) * Layout.MENU_ROW + 1,
+    //#                     itemMenuWidth - 2, Layout.MENU_ROW);
+    //#         }
+    //#         g.setColor(80, 255, 80);
+    //#         g.drawString(items[line].toString(), itemMenuX + 2 + Layout.FONT_X,
+    //#                 itemMenuY + 1 + Layout.FONT_Y + (line - firstItem) * Layout.MENU_ROW, Graphics.TOP | Graphics.LEFT);
+    //#         if (scrolling && line == firstItem + visibleItems - 1) {
+    //#             g.setColor(Color.MENU);
+    //#             g.fillRect(itemMenuX + 1, itemMenuY + (line - firstItem) * Layout.MENU_ROW,
+    //#                     itemMenuWidth - 2, Layout.MENU_ROW + 1);
+    //#             g.drawImage(arrowsImage, itemMenuX + itemMenuWidth / 2 - 3,
+    //#                     itemMenuY + (line - firstItem) * Layout.MENU_ROW + 1, Graphics.TOP | Graphics.LEFT);
+    //#         }
+    //#     }
+    //# }
+    //#
+    //# // ---- Keys in the game ----
+    //#
+    //# public void releaseAction(long actions) {
+    //#     actionReleased(actions);
+    //#     key = 0;
+    //# }
+    //#
+    //# /** Handle a key press: move through the menus and texts at once, and leave the rest to update. */
+    //# public void handleAction(long actions) {
+    //#     actionPressed(actions);
+    //#     if ((actions & Button.DOWN) > 0) {
+    //#         key = Input.DOWN;
+    //#     }
+    //#     if ((actions & Button.UP) > 0) {
+    //#         key = Input.UP;
+    //#     }
+    //#     if ((actions & Button.SELECT) > 0 || (actions & Button.LEFT_SOFT) > 0) {
+    //#         key = Input.SELECT;
+    //#     }
+    //#     if ((actions & Button.RIGHT) > 0) {
+    //#         key = Input.RIGHT;
+    //#     }
+    //#     if ((actions & Button.LEFT) > 0) {
+    //#         key = Input.LEFT;
+    //#     }
+    //#     if ((actions & Button.NUM3) > 0) {
+    //#         key = Input.CLOSE;
+    //#     }
+    //#     lastKey = key;
+    //#     switch (mode) {
+    //#         case MODE_ITEMS:
+    //#         case MODE_ACTIONS:
+    //#         case MODE_TARGETS:
+    //#         case MODE_ASK_CONTINUE:
+    //#         case MODE_ASK_OVERWRITE:
+    //#             if (key == Input.DOWN) {
+    //#                 if (++selection >= itemCount) {
+    //#                     selection = firstItem = 0;
+    //#                 } else if (selection > firstItem + Layout.MENU_ROWS - 2) {
+    //#                     firstItem++;
+    //#                 }
+    //#             }
+    //#             if (key == Input.UP) {
+    //#                 if (selection - 1 < 0) {
+    //#                     selection = (byte) (itemCount - 1);
+    //#                     firstItem = (byte) (selection - (Layout.MENU_ROWS - 2));
+    //#                 } else if (--selection < firstItem) {
+    //#                     if (--firstItem < 0) {
+    //#                         firstItem = 0;
+    //#                     }
+    //#                 }
+    //#             }
+    //#             if (key == Input.SELECT) {
+    //#                 returnMode = mode;
+    //#             }
+    //#             if (key == Input.RIGHT || key == Input.LEFT || key == Input.CLOSE) {
+    //#                 if (mode == MODE_TARGETS) {
+    //#                     returnMode = MODE_TARGETS;
+    //#                     mode = MODE_OBJECT_CHOSEN;
+    //#                 } else if (mode == MODE_ACTIONS) {
+    //#                     selectScript(scriptNames[ScriptKind.ROOM], ScriptKind.ROOM);
+    //#                     mode = MODE_READY;
+    //#                 } else if (mode == MODE_ITEMS) {
+    //#                     mode = MODE_MENU;
+    //#                     itemCount = 0;
+    //#                 }
+    //#                 selection = firstItem = 0;
+    //#             }
+    //#             if (key == Input.CLOSE && mode != MODE_OBJECT_CHOSEN) {
+    //#                 itemsOpen = false;
+    //#                 mode = MODE_MENU;
+    //#             }
+    //#             if (mode != MODE_MENU) {
+    //#                 break;
+    //#             }
+    //#         case MODE_MENU:
+    //#             if (key == Input.RIGHT) {
+    //#                 if (menu < Menu.INVENTORY) {
+    //#                     menu++;
+    //#                 } else {
+    //#                     menu = Menu.LOOK;
+    //#                 }
+    //#             }
+    //#             if (key == Input.LEFT) {
+    //#                 if (menu > Menu.LOOK) {
+    //#                     menu--;
+    //#                 } else {
+    //#                     menu = Menu.INVENTORY;
+    //#                 }
+    //#             }
+    //#             while (itemCounts[menu] == 0) {
+    //#                 if (lastKey == Input.LEFT) {
+    //#                     if (--menu < 0) {
+    //#                         menu = Menu.INVENTORY;
+    //#                     }
+    //#                 } else if (++menu > Menu.INVENTORY) {
+    //#                     menu = Menu.LOOK;
+    //#                 }
+    //#             }
+    //#             setCaption(menuNames[1 + menu]);
+    //#             if (key == Input.DOWN) {
+    //#                 scrollDown();
+    //#             }
+    //#             if (key == Input.UP) {
+    //#                 scrollUp();
+    //#             }
+    //#             if (key == Input.SELECT) {
+    //#                 returnMode = mode;
+    //#                 mode = MODE_OPEN_ITEMS;
+    //#                 itemsOpen = true;
+    //#             }
+    //#             break;
+    //#         case MODE_TEXT:
+    //#         case MODE_TEXT_READ:
+    //#             if (key == Input.CLOSE) {
+    //#                 textDone = true;
+    //#             }
+    //#             if (key == Input.DOWN) {
+    //#                 scrollDown();
+    //#             }
+    //#             if (key == Input.UP) {
+    //#                 scrollUp();
+    //#             }
+    //#             if (key == Input.SELECT && mode == MODE_TEXT_READ) {
+    //#                 mode = returnMode = MODE_READY;
+    //#                 if (introduction) {
+    //#                     introduction = false;
+    //#                     enterRoom();
+    //#                 }
+    //#             }
+    //#     }
+    //# }
+    //#
+    //# // ---- Text and rooms ----
+    //#
+    //# /** Show a long text from its start. */
+    //# public void showText(String text) {
+    //#     key = 0;
+    //#     itemsOpen = false;
+    //#     setCaption(menuNames[0]);
+    //#     if (message[0].equals("")) {
+    //#         setTitle(messageText.toString());
+    //#     }
+    //#     wrapText(longTextLines, text, Layout.TEXT_WIDTH);
+    //#     textDone = false;
+    //#     textLine = 0;
+    //#     if (mode != MODE_WON) {
+    //#         mode = MODE_TEXT;
+    //#     }
+    //#     showLines(longTextLines);
+    //#     if (!textDone) {
+    //#         setCaption("");
+    //#     }
+    //# }
+    //#
+    //# /** Show the lines from textLine on. Afterwards textLine is one more than before. */
+    //# void showLines(Vector lines) {
+    //#     int first = textLine;
+    //#     for (counter = 0; counter < TEXT_LINES; counter++) {
+    //#         textLines[counter].setLength(0);
+    //#     }
+    //#     for (counter = 0; counter < TEXT_LINES; counter++) {
+    //#         if (textLine < lines.size()) {
+    //#             textLines[counter].setLength(0);
+    //#             textLines[counter].append(lines.elementAt(textLine++));
+    //#         }
+    //#     }
+    //#     textDone = textLine >= lines.size() || lines.size() <= TEXT_LINES;
+    //#     textLine = (short) (first + 1);
+    //#     textHidden = false;
+    //# }
+    //#
+    //# void scrollDown() {
+    //#     if (textLine < longTextLines.size() - (TEXT_LINES - 1) && longTextLines.size() > TEXT_LINES) {
+    //#         showLines(longTextLines);
+    //#     }
+    //# }
+    //#
+    //# void scrollUp() {
+    //#     if (longTextLines.size() > TEXT_LINES) {
+    //#         if (textLine > 1) {
+    //#             textLine -= 2;
+    //#         } else {
+    //#             textLine = 0;
+    //#         }
+    //#         showLines(longTextLines);
+    //#     }
+    //# }
+    //#
+    //# /** Show up to two lines in the bar at the top. The odd name is the original one, as in Displayable. */
+    //# public void setTitle(String text) {
+    //#     messageLines.removeAllElements();
+    //#     for (counter = 0; counter < 2; counter++) {
+    //#         message[counter] = "";
+    //#     }
+    //#     wrapText(messageLines, text, Layout.BAR_WIDTH);
+    //#     for (counter = 0; counter < messageLines.size(); counter++) {
+    //#         if (counter < 2) {
+    //#             message[counter] = messageLines.elementAt(counter).toString();
+    //#         }
+    //#     }
+    //# }
+    //#
+    //# /** Run the script for an event and show a default answer if it did nothing. */
+    //# void trigger(String name) {
+    //#     interpret(name);
+    //#     if (!scriptRunning) {
+    //#         switch (reaction) {
+    //#             case Reaction.BAD_IDEA:
+    //#                 longText.setLength(0);
+    //#                 longText.append(owner.getString(Text.BAD_IDEA));
+    //#                 textPending = 1;
+    //#                 break;
+    //#             case Reaction.NONE:
+    //#                 reaction = Reaction.BAD_IDEA;
+    //#                 break;
+    //#             case Reaction.NOTHING_FOUND:
+    //#                 longText.setLength(0);
+    //#                 longText.append(owner.getString(Text.NOTHING_FOUND));
+    //#                 textPending = 1;
+    //#                 reaction = Reaction.BAD_IDEA;
+    //#                 break;
+    //#             case Reaction.SWAP_OBJECTS:
+    //#                 String argument = arguments[Argument.OBJECT];
+    //#                 arguments[Argument.OBJECT] = arguments[Argument.SECOND_OBJECT];
+    //#                 arguments[Argument.SECOND_OBJECT] = argument;
+    //#                 selectScript(arguments[Argument.OBJECT], ScriptKind.OBJECT);
+    //#                 reaction = Reaction.BAD_IDEA;
+    //#                 trigger(event);
+    //#         }
+    //#     }
+    //#     mode = MODE_SCRIPT;
+    //# }
+    //#
+    //# /** Go to nextRoom, if there is one. */
+    //# void enterRoom() {
+    //#     if (nextRoom.length() > 0) {
+    //#         resetRoom();
+    //#         selectScript(nextRoom.toString(), ScriptKind.ROOM);
+    //#         nextRoom.setLength(0);
+    //#         trigger("on_enter");
+    //#         setTitle(messageText.toString());
+    //#     }
+    //# }
+    //#
+    //# /** Make the script of a room or an object the current one; see ScriptKind. */
+    //# void selectScript(String name, int kind) {
+    //#     if (kind == ScriptKind.ROOM) {
+    //#         for (counter = 0; counter < roomCount; counter++) {
+    //#             if (roomNames[counter].equals(name)) {
+    //#                 scriptOffset = roomOffsets[counter];
+    //#                 room = (byte) counter;
+    //#                 break;
+    //#             }
+    //#         }
+    //#     } else if (kind == ScriptKind.OBJECT) {
+    //#         for (counter = 0; counter < objectCount; counter++) {
+    //#             if (objectNames[counter].equals(name)) {
+    //#                 scriptOffset = objectOffsets[counter];
+    //#                 break;
+    //#             }
+    //#         }
+    //#     }
+    //#     scriptNames[kind] = name;
+    //#     loadScript();
+    //#     numbers[kind] = scriptPosition;
+    //#     scriptKind = kind;
+    //# }
+    //#
+    //# void resetRoom() {
+    //#     itemsOpen = textHidden = false;
+    //#     caption = event = "";
+    //#     selection = key = 0;
+    //#     for (counter = 0; counter < Menu.INVENTORY; counter++) {
+    //#         itemCounts[counter] = 0;
+    //#     }
+    //#     timerCount = 0;
+    //#     pictureCount = 0;
+    //# }
+    //#
+    //# void setCaption(String newCaption) {
+    //#     if (!newCaption.equals(caption)) {
+    //#         caption = newCaption;
+    //#     }
+    //# }
+    //#
+    //# /** Load the file with the current script if necessary, and read the list of its events. */
+    //# void loadScript() {
+    //#     int oldFile = loadedScript;
+    //#
+    //#     // The upper two of 16 bits are the file, or a higher bit is set for files 4 and 5
+    //#     byte file;
+    //#     scriptPosition = (short) (scriptOffset & 0xFFFF & 0x3FFF);
+    //#     if ((scriptOffset & 0x10000) == 0x10000 || (scriptOffset & 0x100000) == 0x100000) {
+    //#         file = 4;
+    //#         if ((scriptOffset & 0x100000) == 0x100000) {
+    //#             file = 5;
+    //#         }
+    //#     } else {
+    //#         file = (byte) ((scriptOffset & 0xFFFF) >> 14);
+    //#     }
+    //#     if (oldFile != file) {
+    //#         script = null;
+    //#         System.gc();
+    //#         loadedScript = file;
+    //#
+    //#         script = owner.readSizedFile(this, "/_" + (30 + loadedScript) + ".raw");
+    //#     }
+    //#     eventCount = script[scriptPosition++];
+    //#     eventIndex = 0;
+    //#     for (chosenAction = 0; chosenAction < eventCount; chosenAction++) {
+    //#         scriptEvents[eventIndex] = eventNames[script[scriptPosition++]];
+    //#         eventOffsets[eventIndex] = (short) (script[scriptPosition++] & 0xFF);
+    //#         eventOffsets[eventIndex] = (short) (eventOffsets[eventIndex]
+    //#                 | (short) (script[scriptPosition++] & 0xFF) << 8);
+    //#         eventIndex++;
+    //#     }
+    //# }
+    //#
+    //# public void setItems(StringBuffer[] entries, byte count) {
+    //#     itemCount = 0;
+    //#     for (counter = 0; counter < count; counter++) {
+    //#         items[itemCount].setLength(0);
+    //#         items[itemCount++].append(entries[counter]);
+    //#     }
+    //# }
+    //#
+    //# /** Break a text into lines of at most the given width. */
+    //# void wrapText(Vector lines, String text, int width) {
+    //#     textLength = text.length();
+    //#     textPosition = 0;
+    //#     lineLength = width / 5;
+    //#     lines.removeAllElements();
+    //#     while (textPosition < textLength) {
+    //#         lineBuffer.setLength(0);
+    //#         lineComplete = false;
+    //#         breaks = -1;
+    //#         c = text.charAt(textPosition);
+    //#         if (c == ' ' || c == '\n') {
+    //#             textPosition++;
+    //#         }
+    //#         lineStart = textPosition;
+    //#         for (int i = 0; i < lineLength; i++) {
+    //#             if (textPosition < textLength) {
+    //#                 c = text.charAt(textPosition++);
+    //#                 if (c == '\n' || textPosition > textLength) {
+    //#                     break;
+    //#                 }
+    //#                 if (c == ' ' || c == '-') {
+    //#                     lineBreaks[++breaks] = (short) (i + 1);
+    //#                 }
+    //#                 lineBuffer.append(c);
+    //#             } else if (i > 0) {
+    //#                 lineComplete = true;
+    //#             }
+    //#         }
+    //#         if (c == ' ' || c == '\n' || c == '-') {
+    //#             lineComplete = true;
+    //#         } else if (textPosition < textLength && (text.charAt(textPosition) == ' '
+    //#                 || text.charAt(textPosition) == '\n' || text.charAt(textPosition) == '-')) {
+    //#             lineComplete = true;
+    //#         }
+    //#         lineWidth = font.stringWidth(lineBuffer.toString());
+    //#         if (lineWidth <= width && lineComplete) {
+    //#             lines.addElement(lineBuffer.toString());
+    //#         } else {
+    //#             while (true) {
+    //#                 if (breaks != -1) {
+    //#                     lineBuffer.setLength(lineBreaks[breaks--]);
+    //#                     if (font.stringWidth(lineBuffer.toString()) <= width) {
+    //#                         lines.addElement(lineBuffer.toString());
+    //#                         textPosition = lineStart + lineBreaks[breaks + 1];
+    //#                         break;
+    //#                     }
+    //#                 } else {
+    //#                     lineBuffer.setLength(20);
+    //#                     textPosition = lineStart + 21 - 1;
+    //#                     lineBuffer.append('-');
+    //#                     lines.addElement(lineBuffer.toString());
+    //#                     break;
+    //#                 }
+    //#             }
+    //#         }
+    //#     }
+    //# }
+    //#
+    //# // ---- Saved game ----
+    //#
+    //# /** Save the variables, room and character, and both inventories as text. */
+    //# void saveGame() {
+    //#     inventoryText.setLength(0);
+    //#     for (position = 0; position < inventoryCounts[Person.MULDER]; position++) {
+    //#         if (position != 0) {
+    //#             inventoryText.append("|");
+    //#         }
+    //#         inventoryText.append(inventory[Person.MULDER][position].toString());
+    //#     }
+    //#     // Entries are separated by |, and the two inventories by ||
+    //#     if (inventoryCounts[Person.SCULLY] > 0) {
+    //#         inventoryText.append("|");
+    //#         for (position = 0; position < inventoryCounts[Person.SCULLY]; position++) {
+    //#             inventoryText.append("|");
+    //#             inventoryText.append(inventory[Person.SCULLY][position].toString());
+    //#         }
+    //#     }
+    //#     for (position = 0; position < k; position++) {
+    //#         stateBytes[position] = (byte) (variables[position].byteValue & 0xFF);
+    //#     }
+    //#     stateBytes[position] = room;
+    //#     stateBytes[position + 1] = character;
+    //#     savedState = new String(stateBytes);
+    //#     owner.putSetting("1", savedState, false);
+    //#     owner.putSetting("2", inventoryText.toString(), true);
+    //# }
+    //#
+    //# /** Settings 1 and 2 are the two parts of the saved game. */
+    //# public void readSavedGame() {
+    //#     savedState = owner.getSetting("1");
+    //#     savedInventory = owner.getSetting("2");
+    //# }
+    //#
+    //# /** The reverse of saveGame. */
+    //# public void restoreGame() {
+    //#     stateBytes = savedState.getBytes();
+    //#     savedItem.setLength(0);
+    //#
+    //#     for (position = 0; position < k; position++) {
+    //#         variables[position].type = Type.BYTE;
+    //#         variables[position].byteValue = stateBytes[position];
+    //#         convert(variables[position]);
+    //#     }
+    //#     nextRoom.setLength(0);
+    //#     nextRoom.append(roomNames[stateBytes[position]]);
+    //#     character = stateBytes[position + 1];
+    //#
+    //#     inventoryText.setLength(0);
+    //#     inventoryText.append(savedInventory);
+    //#
+    //#     int person = Person.MULDER;
+    //#     while (inventoryText.length() > 0) {
+    //#         if (inventoryText.charAt(0) != '|') {
+    //#             savedItem.append(inventoryText.charAt(0));
+    //#             inventoryText.deleteCharAt(0);
+    //#         } else {
+    //#             inventory[person][inventoryCounts[person]].setLength(0);
+    //#             inventory[person][inventoryCounts[person]++].append(savedItem.toString());
+    //#             savedItem.setLength(0);
+    //#             inventoryText.deleteCharAt(0);
+    //#             if (inventoryText.charAt(0) == '|') {
+    //#                 person = Person.SCULLY;
+    //#                 inventoryText.deleteCharAt(0);
+    //#             }
+    //#         }
+    //#     }
+    //#     if (!savedInventory.equals("") && !savedInventory.equals(" ")) {
+    //#         inventory[person][inventoryCounts[person]].setLength(0);
+    //#         inventory[person][inventoryCounts[person]++].append(savedItem.toString());
+    //#     }
+    //#     itemCounts[Menu.INVENTORY] = inventoryCounts[character];
+    //# }
+    //#
+    //# // ---- Script values and stack ----
+    //#
+    //# byte readByte() {
+    //#     return script[codePosition++];
+    //# }
+    //#
+    //# void pushByte(byte value) {
+    //#     stack[++stackPosition] = value;
+    //# }
+    //#
+    //# byte popByte() {
+    //#     return stack[stackPosition--];
+    //# }
+    //#
+    //# ScriptValue readVariable() {
+    //#     ScriptValue value = new ScriptValue();
+    //#     value.type = Type.VARIABLE;
+    //#     value.byteValue = readByte();
+    //#     return convert(value);
+    //# }
+    //#
+    //# /** Values are on the stack with their type last. Strings are backwards or have a length. */
+    //# ScriptValue pop() {
+    //#     int data;
+    //#     int count;
+    //#     int left;
+    //#     ScriptValue value = new ScriptValue();
+    //#     value.type = popByte();
+    //#     if (value.type == Type.STRING) {
+    //#         left = 255;
+    //#         count = 0;
+    //#         data = stack[stackPosition--] & 0xFF;
+    //#         while (data != 0) {
+    //#             if (left <= 0) {
+    //#                 left = 255;
+    //#             }
+    //#             value.stringValue.append((char) data);
+    //#             count++;
+    //#             left--;
+    //#             data = stack[stackPosition--] & 0xFF;
+    //#         }
+    //#     } else if (value.type >= Type.LONG_STRING && value.type <= Type.LONG_STRING_LAST) {
+    //#         data = value.type - Type.LONG_STRING << 8;
+    //#         count = data + (popByte() & 0xFF);
+    //#         value.stringValue.append(new String(stack, stackPosition - count + 1, count));
+    //#         stackPosition -= count;
+    //#     } else {
+    //#         switch (value.type) {
+    //#             case Type.BYTE:
+    //#             case Type.VARIABLE:
+    //#             case Type.NUMBER:
+    //#                 value.byteValue = popByte();
+    //#                 break;
+    //#             case Type.BOOLEAN:
+    //#                 count = 0;
+    //#                 data = 0;
+    //#                 for (; count < 4; count++) {
+    //#                     data += (popByte() & 0xFF) << 8 * count;
+    //#                 }
+    //#                 value.booleanValue = data != 0;
+    //#         }
+    //#     }
+    //#     return convert(value);
+    //# }
+    //#
+    //# /** Push a value; strings go backwards after a zero byte. */
+    //# void push(ScriptValue pushed) {
+    //#     int position;
+    //#     int number;
+    //#     int data = 0;
+    //#     pushed = convert(pushed);
+    //#     if (pushed.type == Type.STRING) {
+    //#         pushByte((byte) 0);
+    //#         for (position = pushed.stringValue.length(); position > 0; position--) {
+    //#             stack[++stackPosition] = (byte) (pushed.stringValue.charAt(position - 1) & 0xFF);
+    //#         }
+    //#     } else {
+    //#         switch (pushed.type) {
+    //#             case Type.BYTE:
+    //#             case Type.VARIABLE:
+    //#             case Type.NUMBER:
+    //#                 pushByte(pushed.byteValue);
+    //#                 break;
+    //#             case Type.BOOLEAN:
+    //#                 number = pushed.booleanValue ? 1 : 0;
+    //#                 data = number;
+    //#                 for (position = 0; position < 4; position++, data <<= 8) {
+    //#                     pushByte((byte) ((data & 0xFF000000) >> 24));
+    //#                 }
+    //#         }
+    //#     }
+    //#     pushByte(pushed.type);
+    //# }
+    //#
+    //# /** Fill in the other forms of a value from the one that its type says is valid. */
+    //# ScriptValue convert(ScriptValue converted) {
+    //#     switch (converted.type) {
+    //#         case Type.BYTE:
+    //#             converted.booleanValue = converted.byteValue != 0;
+    //#             converted.stringValue.setLength(0);
+    //#             converted.stringValue.append(converted.byteValue);
+    //#             break;
+    //#         case Type.STRING:
+    //#             converted.booleanValue = converted.stringValue.equals("true");
+    //#             converted.byteValue = 0;
+    //#             break;
+    //#         case Type.BOOLEAN:
+    //#             converted.byteValue = converted.booleanValue ? (byte) 1 : (byte) 0;
+    //#             if (converted.booleanValue) {
+    //#                 converted.stringValue.setLength(0);
+    //#                 converted.stringValue.append("true");
+    //#             } else {
+    //#                 converted.stringValue.setLength(0);
+    //#                 converted.stringValue.append("false");
+    //#             }
+    //#             break;
+    //#         case Type.NUMBER:
+    //#             converted.stringValue.setLength(0);
+    //#             converted.stringValue.append(converted.byteValue);
+    //#     }
+    //#     return converted;
+    //# }
+    //#
+    //# // ---- Script interpreter ----
+    //#
+    //# /**
+    //#  * Run the script of an event, or go on with a script that was interrupted
+    //#  * to show a text.
+    //#  */
+    //# void interpret(String name) {
+    //#     int i;
+    //#     int opcode;
+    //#     int number;
+    //#     int low;
+    //#     ScriptValue register = new ScriptValue();
+    //#     ScriptValue second = new ScriptValue();
+    //#     ScriptValue first = new ScriptValue();
+    //#     ScriptValue result = new ScriptValue();
+    //#     if (!scriptRunning) {
+    //#         timerSet = eventFound = false;
+    //#         if (name.equals("")) {
+    //#             codePosition = numbers[scriptKind];
+    //#             eventFound = true;
+    //#         } else {
+    //#             for (i = 0; i < eventIndex; i++) {
+    //#                 if (scriptEvents[i].equals(name)) {
+    //#                     codePosition = numbers[scriptKind] + eventOffsets[i];
+    //#                     eventFound = true;
+    //#                     break;
+    //#                 }
+    //#             }
+    //#         }
+    //#     }
+    //#     if (name.equals("on_enter")) {
+    //#         saveGame();
+    //#     }
+    //#     while (eventFound || scriptRunning) {
+    //#         scriptRunning = true;
+    //#         opcode = readByte() & 0xFF;
+    //#         if (opcode >= Op.PUSH_STRING && opcode <= Op.PUSH_STRING_LAST) {
+    //#             number = opcode - Op.PUSH_STRING << 8;
+    //#             low = readByte() & 0xFF;
+    //#             System.arraycopy(script, codePosition, stack, ++stackPosition, number + low);
+    //#             codePosition += number + low;
+    //#             // The string is copied as it is, followed by its length and type
+    //#             stackPosition += number + low - 1;
+    //#             pushByte((byte) (low & 0xFF));
+    //#             pushByte((byte) (opcode - (Op.PUSH_STRING - Type.LONG_STRING) & 0xFF));
+    //#         } else if (opcode >= Op.CALL && opcode <= Op.CALL_LAST) {
+    //#             ScriptValue value = new ScriptValue();
+    //#             switch (opcode - Op.CALL) {
+    //#                 case Call.PUSH_ROOM_NAME:
+    //#                     value.type = Type.STRING;
+    //#                     value.stringValue.append(scriptNames[ScriptKind.ROOM]);
+    //#                     push(value);
+    //#                     reaction = Reaction.NONE;
+    //#                     break;
+    //#                 case Call.SET_TIMER:
+    //#                     byte slot = 0;
+    //#                     if (timerCount > 0) {
+    //#                         for (byte free = 0; free < timerCount; free++) {
+    //#                             if (timerDelays[free] == 0) {
+    //#                                 slot = free;
+    //#                                 break;
+    //#                             }
+    //#                         }
+    //#                         if (slot == timerCount) {
+    //#                             timerCount++;
+    //#                         }
+    //#                     } else {
+    //#                         timerCount++;
+    //#                     }
+    //#                     timerEvents[slot] = pop().stringValue.toString();
+    //#                     timerDelays[slot] = pop().byteValue;
+    //#                     timerSet = true;
+    //#                     timerStarts[slot] = System.currentTimeMillis();
+    //#                     reaction = Reaction.NONE;
+    //#                     break;
+    //#                 case Call.CHANGE_ROOM:
+    //#                     nextRoom.setLength(0);
+    //#                     nextRoom.append(roomNames[pop().byteValue]);
+    //#                     reaction = Reaction.NONE;
+    //#                     break;
+    //#                 case Call.WIN:
+    //#                     gameWon = true;
+    //#                     reaction = Reaction.NONE;
+    //#                     break;
+    //#                 case Call.SET_MESSAGE:
+    //#                     messageText.setLength(0);
+    //#                     messageText = pop().stringValue;
+    //#                     setTitle(messageText.toString());
+    //#                     reaction = Reaction.NONE;
+    //#                     break;
+    //#                 case Call.SET_LONG_TEXT:
+    //#                     longText.setLength(0);
+    //#                     longText.append(pop().stringValue);
+    //#                     textPending = 1;
+    //#                     reaction = Reaction.NONE;
+    //#                     if (script[codePosition] != Op.END) {
+    //#                         return;
+    //#                     }
+    //#                     break;
+    //#                 case Call.SET_BACKGROUND:
+    //#                     System.gc();
+    //#                     backgroundId = parseHex(pop().stringValue.toString());
+    //#                     try {
+    //#                         backgroundImage = loadImage(backgroundId);
+    //#                     } catch (Exception e) {
+    //#                     }
+    //#                     reaction = Reaction.NONE;
+    //#                     break;
+    //#                 // There are no sprites and overlays in this version: only take the operands off the stack
+    //#                 case Call.SHOW_PICTURE:
+    //#                     String shownPicture = pop().stringValue.toString();
+    //#                     reaction = Reaction.NONE;
+    //#                     break;
+    //#                 case Call.HIDE_PICTURE:
+    //#                     String hiddenPicture = pop().stringValue.toString();
+    //#                     reaction = Reaction.NONE;
+    //#                     break;
+    //#                 case Call.PUSH_OBJECT:
+    //#                     value.type = Type.STRING;
+    //#                     value.stringValue.append(arguments[Argument.OBJECT]);
+    //#                     push(value);
+    //#                     break;
+    //#                 case Call.PUSH_SECOND_OBJECT:
+    //#                     value.type = Type.STRING;
+    //#                     value.stringValue.append(arguments[Argument.SECOND_OBJECT]);
+    //#                     push(value);
+    //#                     break;
+    //#                 case Call.ADD_WALK:
+    //#                     itemCounts[Menu.WALK] = addItem(walkItems, itemCounts[Menu.WALK], Menu.WALK);
+    //#                     break;
+    //#                 case Call.REMOVE_WALK:
+    //#                     itemCounts[Menu.WALK] = removeItem(walkItems, itemCounts[Menu.WALK], Menu.WALK);
+    //#                     break;
+    //#                 case Call.ADD_LOOK:
+    //#                     itemCounts[Menu.LOOK] = addItem(lookItems, itemCounts[Menu.LOOK], Menu.LOOK);
+    //#                     break;
+    //#                 case Call.REMOVE_LOOK:
+    //#                     itemCounts[Menu.LOOK] = removeItem(lookItems, itemCounts[Menu.LOOK], Menu.LOOK);
+    //#                     break;
+    //#                 case Call.ADD_USE:
+    //#                     itemCounts[Menu.USE] = addItem(useItems, itemCounts[Menu.USE], Menu.USE);
+    //#                     break;
+    //#                 case Call.REMOVE_USE:
+    //#                     itemCounts[Menu.USE] = removeItem(useItems, itemCounts[Menu.USE], Menu.USE);
+    //#                     break;
+    //#                 case Call.ADD_TAKE:
+    //#                     itemCounts[Menu.TAKE] = addItem(takeItems, itemCounts[Menu.TAKE], Menu.TAKE);
+    //#                     break;
+    //#                 case Call.REMOVE_TAKE:
+    //#                     itemCounts[Menu.TAKE] = removeItem(takeItems, itemCounts[Menu.TAKE], Menu.TAKE);
+    //#                     break;
+    //#                 case Call.ADD_LOOK2:
+    //#                     itemCounts[Menu.LOOK] = addItem(lookItems, itemCounts[Menu.LOOK], Menu.LOOK);
+    //#                     break;
+    //#                 case Call.REMOVE_LOOK2:
+    //#                     itemCounts[Menu.LOOK] = removeItem(lookItems, itemCounts[Menu.LOOK], Menu.LOOK);
+    //#                     break;
+    //#                 case Call.ADD_TALK:
+    //#                     itemCounts[Menu.TALK] = addItem(talkItems, itemCounts[Menu.TALK], Menu.TALK);
+    //#                     break;
+    //#                 case Call.REMOVE_TALK:
+    //#                     itemCounts[Menu.TALK] = removeItem(talkItems, itemCounts[Menu.TALK], Menu.TALK);
+    //#                     break;
+    //#                 case Call.ADD_INVENTORY:
+    //#                     inventoryCounts[character] = addItem(inventory[character], inventoryCounts[character],
+    //#                             Menu.INVENTORY);
+    //#                     itemCounts[Menu.INVENTORY] = inventoryCounts[character];
+    //#                     break;
+    //#                 case Call.REMOVE_INVENTORY:
+    //#                     inventoryCounts[character] = removeItem(inventory[character], inventoryCounts[character],
+    //#                             Menu.INVENTORY);
+    //#                     itemCounts[Menu.INVENTORY] = inventoryCounts[character];
+    //#                     break;
+    //#                 case Call.SHOW_FIRST_STEP:
+    //#                 case Call.SHOW_LAST_STEP:
+    //#                     byte stepSprite = pop().byteValue;
+    //#                     reaction = Reaction.NONE;
+    //#                     break;
+    //#                 case Call.PLAY_SPRITE:
+    //#                     boolean loop = pop().booleanValue;
+    //#                 case Call.HIDE_SPRITE:
+    //#                     byte sprite = pop().byteValue;
+    //#                     reaction = Reaction.NONE;
+    //#                     break;
+    //#                 case Call.SET_CHARACTER:
+    //#                     character = pop().byteValue;
+    //#                     itemCounts[Menu.INVENTORY] = inventoryCounts[character];
+    //#                     reaction = Reaction.NONE;
+    //#                     break;
+    //#                 case Call.ADD_SPRITE:
+    //#                     byte newSprite = pop().byteValue;
+    //#                     newSprite = pop().byteValue;
+    //#                     String spriteName = pop().stringValue.toString();
+    //#                     reaction = Reaction.NONE;
+    //#                     break;
+    //#                 case Call.AWAIT_SPRITE:
+    //#                     byte awaited = pop().byteValue;
+    //#                     reaction = Reaction.NONE;
+    //#             }
+    //#         } else {
+    //#             switch (opcode) {
+    //#                 case Op.LOAD:
+    //#                     second = readVariable();
+    //#                     result.booleanValue = variables[second.byteValue].booleanValue;
+    //#                     result.byteValue = variables[second.byteValue].byteValue;
+    //#                     result.stringValue = variables[second.byteValue].stringValue;
+    //#                     result.type = variables[second.byteValue].type;
+    //#                     push(result);
+    //#                     break;
+    //#                 case Op.STORE:
+    //#                     second = pop();
+    //#                     first = pop();
+    //#                     if (first.type == Type.VARIABLE) {
+    //#                         variables[first.byteValue].booleanValue = second.booleanValue;
+    //#                         variables[first.byteValue].byteValue = second.byteValue;
+    //#                         variables[first.byteValue].stringValue = second.stringValue;
+    //#                         variables[first.byteValue].type = second.type;
+    //#                     }
+    //#                     break;
+    //#                 case Op.POP_REGISTER:
+    //#                     register = pop();
+    //#                     break;
+    //#                 case Op.PUSH_REGISTER:
+    //#                     push(register);
+    //#                     break;
+    //#                 case Op.TO_BOOLEAN:
+    //#                     second = pop();
+    //#                     result = second;
+    //#                     result.type = Type.BOOLEAN;
+    //#                     if (second.type == Type.BYTE) {
+    //#                         result.booleanValue = second.byteValue != 0;
+    //#                     }
+    //#                     push(result);
+    //#                     break;
+    //#                 case Op.OR:
+    //#                     second = pop();
+    //#                     first = pop();
+    //#                     result = first;
+    //#                     if (first.type == Type.BOOLEAN) {
+    //#                         result.booleanValue = second.booleanValue || first.booleanValue;
+    //#                     }
+    //#                     push(result);
+    //#                     break;
+    //#                 case Op.AND:
+    //#                     second = pop();
+    //#                     first = pop();
+    //#                     result = first;
+    //#                     if (first.type == Type.BOOLEAN) {
+    //#                         result.booleanValue = second.booleanValue && first.booleanValue;
+    //#                     }
+    //#                     push(result);
+    //#                     break;
+    //#                 case Op.NOT:
+    //#                     second = pop();
+    //#                     result = second;
+    //#                     if (second.type == Type.BOOLEAN) {
+    //#                         result.booleanValue = !second.booleanValue;
+    //#                     }
+    //#                     push(result);
+    //#                     break;
+    //#                 // Make a boolean variable true, add one to a number, or add a space to a text
+    //#                 case Op.INCREMENT:
+    //#                     second = readVariable();
+    //#                     switch (variables[second.byteValue].type) {
+    //#                         case Type.BOOLEAN:
+    //#                             variables[second.byteValue].booleanValue = true;
+    //#                             break;
+    //#                         case Type.BYTE:
+    //#                             variables[second.byteValue].byteValue++;
+    //#                             break;
+    //#                         case Type.STRING:
+    //#                             variables[second.byteValue].stringValue.append(" ");
+    //#                     }
+    //#                     break;
+    //#                 case Op.JUMP:
+    //#                     number = readByte() & 0xFF;
+    //#                     number |= (readByte() & 0xFF) << 8;
+    //#                     codePosition = numbers[scriptKind] + number;
+    //#                     break;
+    //#                 case Op.JUMP_IF_FALSE:
+    //#                     number = (short) (readByte() & 0xFF);
+    //#                     number += (short) (readByte() & 0xFF) << 8;
+    //#                     second = pop();
+    //#                     if (!second.booleanValue) {
+    //#                         codePosition = numbers[scriptKind] + number;
+    //#                     }
+    //#                     break;
+    //#                 case Op.EQUAL:
+    //#                     second = pop();
+    //#                     first = pop();
+    //#                     result.type = Type.BOOLEAN;
+    //#                     switch (first.type) {
+    //#                         case Type.BOOLEAN:
+    //#                             result.booleanValue = second.booleanValue == first.booleanValue;
+    //#                             break;
+    //#                         case Type.BYTE:
+    //#                             result.booleanValue = second.byteValue == first.byteValue;
+    //#                             break;
+    //#                         case Type.STRING:
+    //#                             result.booleanValue = first.stringValue.toString()
+    //#                                     .equals(second.stringValue.toString());
+    //#                     }
+    //#                     push(result);
+    //#                     break;
+    //#                 case Op.PUSH_BYTE:
+    //#                     pushByte(readByte());
+    //#                     pushByte((byte) Type.BYTE);
+    //#                     break;
+    //#                 case Op.PUSH_NUMBER:
+    //#                     pushByte(readByte());
+    //#                     pushByte((byte) Type.NUMBER);
+    //#                     break;
+    //#                 case Op.PUSH_VARIABLE:
+    //#                     pushByte(readByte());
+    //#                     pushByte((byte) Type.VARIABLE);
+    //#                     break;
+    //#                 case Op.END:
+    //#                     scriptRunning = false;
+    //#                     if (!timerSet) {
+    //#                         saveGame();
+    //#                     }
+    //#                     System.gc();
+    //#                     return;
+    //#                 default:
+    //#                     return;
+    //#             }
+    //#         }
+    //#     }
+    //# }
+    //#
+    //# // ---- Menu entries ----
+    //#
+    //# /** Insert the name on the stack in alphabetical order; returns the new count. */
+    //# byte addItem(StringBuffer[] list, byte count, int id) {
+    //#     String added = pop().stringValue.toString();
+    //#     reaction = Reaction.NONE;
+    //#     byte place = 0;
+    //#     position = 0;
+    //#     found = false;
+    //#     for (; position < count; position++) {
+    //#         found = list[position].toString().equals(added);
+    //#         if (list[position].toString().compareTo(added) < 0) {
+    //#             place++;
+    //#         }
+    //#         if (found) {
+    //#             break;
+    //#         }
+    //#     }
+    //#     if (!found) {
+    //#         for (position = ++count; position > place; position--) {
+    //#             list[position].setLength(0);
+    //#             list[position].append(list[position - 1].toString());
+    //#         }
+    //#         list[place].setLength(0);
+    //#         list[place].append(added);
+    //#     }
+    //#     updateItems(id, list, count);
+    //#     return count;
+    //# }
+    //#
+    //# byte removeItem(StringBuffer[] list, byte count, int id) {
+    //#     String removed = pop().stringValue.toString();
+    //#     reaction = Reaction.NONE;
+    //#     for (position = 0; position < count; position++) {
+    //#         if (list[position].toString().equals(removed)) {
+    //#             list[position].setLength(0);
+    //#             if (position < --count) {
+    //#                 for (position2 = position; position2 < count; position2++) {
+    //#                     list[position2].setLength(0);
+    //#                     list[position2].append(list[position2 + 1]);
+    //#                 }
+    //#             }
+    //#
+    //#             break;
+    //#         }
+    //#     }
+    //#     updateItems(id, list, count);
+    //#     return count;
+    //# }
+    //#
+    //# void updateItems(int id, StringBuffer[] list, byte newCount) {
+    //#     if (id == menu && itemCount != newCount) {
+    //#         setItems(list, newCount);
+    //#         selection = 0;
+    //#     }
+    //# }
+    //#
+    //# /** Read a number of two hex digits. */
+    //# int parseHex(String hexText) {
+    //#     position2 = 0;
+    //#     hexText = hexText.toUpperCase();
+    //#     digit = "0123456789ABCDEF".indexOf(hexText.charAt(1));
+    //#     position2 += digit;
+    //#     digit = "0123456789ABCDEF".indexOf(hexText.charAt(0));
+    //#     position2 += 16 * digit;
+    //#     return position2;
+    //# }
+    //#
+    //# /** The game itself asks about a saved game; see MODE_START. */
+    //# public boolean hasSavedGame() {
+    //#     return false;
+    //# }
+    //#
+    //# public void newGame() {
+    //#     mode = MODE_START;
+    //# }
+    //#else
     // ---- Events and scripts ----
 
     public void initGame(DeserterMidlet midlet) throws IOException {
@@ -7312,6 +9705,7 @@ public class GameScreen extends GameCanvas implements PlayerListener, Runnable, 
     public void paintLoaded(Graphics g) {
         paintArrow(g);
     }
+    //#endif
     //#endif
     //#endif
 }

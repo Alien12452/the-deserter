@@ -6,11 +6,11 @@
 # "simulated" imitates everything after the compiler.
 PIPELINE := simulated
 
-VERSIONS := 1.7.3 1.3.1 1.1.8 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128
+VERSIONS := 1.7.3 1.3.1 1.1.8 1.1.5 1.1.8-128x128 1.1.3-132x176 1.1.3-128x128 1.1.3-nokia
 
 # Classes that are not decompiled yet. The source must have them for the others to
 # compile, but the comparison and the packaged jar use the original ones.
-UNFINISHED_1.1.3-128x128 :=
+UNFINISHED_1.1.3-nokia :=
 
 T    := toolchain
 LIBS := $(T)/cldcapi11.jar $(T)/midpapi20.jar $(T)/mmapi.jar
@@ -40,6 +40,10 @@ API_1.3.1 := api/1.3.1/javax/microedition/lcdui/Canvas.java
 API_1.1.8 := $(API_1.3.1)
 API_1.1.8-128x128 := $(API_1.3.1)
 API_1.1.3-128x128 := $(API_1.3.1)
+API_1.1.3-nokia   := $(API_1.3.1) $(wildcard api/nokia/com/nokia/mid/*/*.java)
+
+# API packages that are in none of the jars; the tools after the compiler need them too.
+PACKAGES_1.1.3-nokia := com
 
 .PHONY: all clean toolchain-check $(VERSIONS)
 all: $(VERSIONS)
@@ -52,8 +56,9 @@ $(VERSIONS): toolchain-check
 	mkdir -p $(BUILD)/$@/api $(BUILD)/$@/javac $(BUILD)/$@/classes
 	python3 tools/preprocess.py $@ src $(BUILD)/$@/src
 	$(if $(API_$@),$(JAVAC) -bootclasspath $(BOOT) -d $(BUILD)/$@/api $(API_$@))
+	$(if $(PACKAGES_$@),cd $(BUILD)/$@/api && python3 -m zipfile -c ../api.jar $(PACKAGES_$@))
 	$(JAVAC) -bootclasspath $(BUILD)/$@/api:$(BOOT) -d $(BUILD)/$@/javac $(BUILD)/$@/src/*.java
-	python3 tools/postprocess.py $(BUILD)/$@/javac mappings/$@ $(BUILD)/$@/classes --lib $(LIBS) $(REAL)
+	python3 tools/postprocess.py $(BUILD)/$@/javac mappings/$@ $(BUILD)/$@/classes --lib $(LIBS) $(if $(PACKAGES_$@),$(BUILD)/$@/api.jar) $(REAL)
 	python3 tools/package.py orig orig/SHA256SUMS-$@ $(BUILD)/$@/classes $(BUILD)/$@/deserted.jar \
 	    --unfinished $(UNFINISHED_$@)
 

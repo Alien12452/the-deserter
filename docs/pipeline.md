@@ -28,7 +28,7 @@ and logs in `retroguard/`, `proguard/` and `preverify/` in `build/original/<vers
 
 - The targets are versions 1.7.3, 1.3.1, 1.1.8 and 1.1.5, the build of 1.1.8 for 128×128
   screens, called `1.1.8-128x128` here, and the builds of 1.1.3 for 132×176 and 128×128
-  screens, called `1.1.3-132x176` and `1.1.3-128x128`. Put the jars in `orig/`; the file
+  screens and for Nokia phones, called `1.1.3-132x176`, `1.1.3-128x128` and `1.1.3-nokia`. Put the jars in `orig/`; the file
   names do not matter, because `tools/findjar.py` finds each jar by its contents.
 - `UNFINISHED_<version>` in the `Makefile` lists classes that are not decompiled yet for
   that version. They are compiled, since other classes need them, but the original class
@@ -69,11 +69,16 @@ Any version should do (tried with glibc 2.44), so they are not checked.
 The first two are third-party uploads, not downloads from Oracle. The compiler is plain
 Java and runs on a current JVM.
 
-`GameScreen.getWidth` of 1.3.1, both builds of 1.1.8 and `1.1.3-128x128` refers to `Canvas.getWidth`, but in
+`GameScreen.getWidth` of 1.3.1, both builds of 1.1.8 and `1.1.3-128x128`, and the calls in `1.1.3-nokia`, refer to `Canvas.getWidth`, but in
 the Wireless Toolkit only `Displayable` declares that method. The original must have been
 compiled with the API classes of another phone SDK. [api/1.3.1/](../api/1.3.1/) has our own declaration of
 `Canvas` with the method, which `make` puts before the jars. It is used for compiling only.
 1.1.5 and `1.1.3-132x176` refer to `Displayable.getWidth` and do not need it.
+
+`1.1.3-nokia` also uses the Nokia UI API, which is in none of the jars. [api/nokia/](../api/nokia/) declares
+the part that it needs. The tools after the compiler look at those classes too, so `make` packs
+them into `api.jar` in the build directory and passes that along. The game refers to `addCommand` as a
+method of `FullCanvas`, so the original API classes declared it there.
 
 ## The original toolchain
 
@@ -95,7 +100,7 @@ four shipped classes and regenerating it: every file came back identical.
 ### Checked against the real RetroGuard
 
 With the names from the maps, RetroGuard 1.1.16 gives the same bytes as our own step for all
-classes of all seven versions, and ProGuard and `preverify` turn its output into the original
+classes of all eight versions, and ProGuard and `preverify` turn its output into the original
 classes. RetroGuard 1.1 of May 2000 does the same for 1.7.3. When the builds of August 2004
 were made, 1.1.14 was current. According to its change log, 1.1.15 and 1.1.16 only added an
 option for `Deprecated` and support for Java 5.
@@ -114,7 +119,7 @@ RetroGuard follows these rules:
   which field gets which depends on the original names, which are lost.
 - Classes only get lower case letters: `a`, `b`, `c`, …
 
-The maps of all seven versions follow these rules for all classes. Nearly every field then fills
+The maps of all eight versions follow these rules for all classes. Nearly every field then fills
 one blank entry, so the shipped constant pool limits how many different local names come before
 each point. To fit, the source needed changes that leave no other trace:
 
@@ -128,6 +133,11 @@ each point. To fit, the source needed changes that leave no other trace:
 - `1.1.3-128x128` has the constants in the same order. It has four more removed fields and a
   removed method, `g`, and some parameters have other names than in the other versions. Its
   `DeserterMidlet` had at least 36 fields: `GameScreen` uses its field `v`, the 36th name.
+- `1.1.3-nokia` got back a pixel buffer that it does not use, with its fields and the methods that
+  draw into it. The order of the types shows that the pixels were `short`, as in the Nokia API,
+  and a flag, 65536 and 65535 are used before any code that is left. It also has a removed method for
+  sounds and seven removed fields without a known purpose. Three fields, `c`, `h` and `k`, have their
+  original names.
 - In 1.7.3, 1.3.1 and 1.1.8, some of the constants between `MODE_TEXT` and `MODE_TARGETS`
   are now called `h`, `i`, `j` or `l`, and some removed methods share those names.
 - Some removed methods moved, call each other or have other arguments, and 1.7.3 got two more.
@@ -142,7 +152,7 @@ The ProGuard step was compared with [ProGuard 2.1](https://sourceforge.net/proje
 the current release when the builds of August 2004 were made. Its input was the output of our
 RetroGuard step, and the results were compared before `preverify`.
 
-- With the names from the maps, all classes of all seven versions are byte-for-byte identical
+- With the names from the maps, all classes of all eight versions are byte-for-byte identical
   to ours. The options were `-overloadaggressively`, `-dontusemixedcaseclassnames`,
   `-applymapping` and a `-keep` for the public subclass of `MIDlet`.
 - Without the maps, it keeps the same members in the same order (compared for 1.7.3).
@@ -163,7 +173,7 @@ write `    1:1:int a -> b`.
 ### Checked against the real preverify
 
 `preverify1.0` from the Wireless Toolkit 2.5.2, run on the output of ProGuard 2.1, gives the
-original classes of all seven versions, byte for byte. The toolkit is newer than the game, so
+original classes of all eight versions, byte for byte. The toolkit is newer than the game, so
 the original build must have had another copy. `preverify1.1` from the same toolkit has not
 been tried.
 
@@ -229,6 +239,18 @@ without the newer API:
 - `#` and `*` work as the two soft keys, and `1` also selects.
 - A new sound interrupts the one that is playing.
 
+`1.1.3-nokia` was built between those two, at 16:03, for Nokia phones with a screen of 128×128
+pixels. Its jar has less than half the size of the others, and it has only three classes. The second
+half of `GameScreen`, from the events to the script interpreter, is its own code with smaller
+types:
+
+- `GameScreen` extends Nokia's `FullCanvas`. The code for sound uses Nokia's `Sound`, but its arrays
+  stay empty and nothing plays a sound. There are no options.
+- There is no `AnimatedSprite`, and scripts cannot add pictures.
+- `openResource` reads `res.raw` from the jar each time, instead of keeping it in memory.
+- Texts are drawn with a font of the phone, not with one of the game.
+- An error while drawing is shown on the screen for a minute.
+
 ## Reading the constant pool
 
 When the bytecode matches but the pool does not, the order says something about
@@ -241,6 +263,10 @@ the original source:
   name that is also used elsewhere. This is how `setImage` in `AnimatedSprite`,
   `getString` in `DeserterMidlet`, and `set`, `start`, `stop` and `getString` in
   `GameScreen` are known.
+- **A single letter sits right before a new type.** It is the original name of the first field of
+  that type. In `1.1.3-nokia`, `c` comes before `C`, so its only `char` field was called `c`. `h` and
+  `k` are names of `byte` fields there: the same letters are the new names of two other fields, which
+  took no entry of their own.
 - **A method kept its name.** RetroGuard and ProGuard do not rename methods that override one of
   the phone's API. `setTitle` in `GameScreen` of `1.1.3-132x176` must be a real original name: it
   shows the line above the text, but `Displayable` happens to have a method with this name and type.

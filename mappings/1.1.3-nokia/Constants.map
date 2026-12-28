@@ -1,0 +1,24 @@
+# The classes in src/Constants.java only give names to numbers. They are not part of the
+# original game, and a final name of "-" keeps them out of the output.
+class   Button       -  -  -
+class   Input        -  -  -
+class   Menu         -  -  -
+class   ObjectMenu   -  -  -
+class   Person       -  -  -
+class   Argument     -  -  -
+class   ScriptKind   -  -  -
+class   Reaction     -  -  -
+class   Type         -  -  -
+class   Op           -  -  -
+class   Call         -  -  -
+class   Text         -  -  -
+class   Resource     -  -  -
+class   Icon         -  -  -
+class   Limit        -  -  -
+class   Layout       -  -  -
+class   Color        -  -  -
+class   NameBox      -  -  -
+class   Archive      -  -  -
+class   SpriteFile   -  -  -
+class   ImageInfo    -  -  -
+class   Scale        -  -  -
