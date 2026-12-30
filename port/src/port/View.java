@@ -24,8 +24,9 @@ import javax.swing.Timer;
 
 /** The screen of the phone in the window, and its keys. */
 public final class View extends JPanel {
-    public static final int WIDTH = 240;
-    public static final int HEIGHT = 320;
+    /** The size depends on the version, so the game has to be open before this class is used. */
+    public static final int WIDTH = Resources.version().width();
+    public static final int HEIGHT = Resources.version().height();
 
     /** X11 reports a held key as many short presses; a release only counts after this many milliseconds. */
     private static final int RELEASE_DELAY = 30;

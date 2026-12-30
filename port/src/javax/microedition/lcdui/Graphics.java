@@ -46,6 +46,15 @@ public class Graphics {
         g.setClip(clipX, clipY, clipWidth, clipHeight);
     }
 
+    /** Make the clip area smaller: only what is in both stays. */
+    public void clipRect(int x, int y, int width, int height) {
+        int left = Math.max(clipX, x);
+        int top = Math.max(clipY, y);
+        int right = Math.min(clipX + clipWidth, x + width);
+        int bottom = Math.min(clipY + clipHeight, y + height);
+        setClip(left, top, right - left, bottom - top);
+    }
+
     public int getClipX() {
         return clipX;
     }

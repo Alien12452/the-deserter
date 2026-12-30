@@ -15,6 +15,7 @@ import java.util.Map;
 import java.util.TreeMap;
 
 import port.DataFolder;
+import port.Resources;
 
 /**
  * Numbered records, which is how a phone saves data. Each store is one file: the next
@@ -34,8 +35,7 @@ public class RecordStore {
     }
 
     public static RecordStore openRecordStore(String name, boolean create) throws RecordStoreException {
-        Path file = DataFolder.resolve("saves")
-                .resolve(URLEncoder.encode(name, StandardCharsets.UTF_8).replace("*", "%2A") + ".rms");
+        Path file = fileOf(name);
         RecordStore store = new RecordStore(file);
         if (Files.exists(file)) {
             try {
@@ -47,6 +47,21 @@ public class RecordStore {
             throw new RecordStoreException("No store " + name);
         }
         return store;
+    }
+
+    public static void deleteRecordStore(String name) throws RecordStoreException {
+        try {
+            if (!Files.deleteIfExists(fileOf(name))) {
+                throw new RecordStoreException("No store " + name);
+            }
+        } catch (IOException e) {
+            throw new RecordStoreException("Cannot delete " + name, e);
+        }
+    }
+
+    private static Path fileOf(String name) {
+        return DataFolder.resolve(Resources.savesFolder())
+                .resolve(URLEncoder.encode(name, StandardCharsets.UTF_8).replace("*", "%2A") + ".rms");
     }
 
     private void read(byte[] data) throws IOException {

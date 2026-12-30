@@ -40,14 +40,9 @@ public final class Main {
         Thread warmUp = new Thread(Main::prepareSounds, "prepare-sounds");
         warmUp.setDaemon(true);
         warmUp.start();
-        MIDlet midlet = createGame();
+        MIDlet midlet = Resources.version().createGame();
         SwingUtilities.invokeAndWait(() -> openWindow(midlet));
         EventLoop.post(midlet::startApp);
-    }
-
-    /** The game is in the unnamed package, which other packages cannot refer to by name. */
-    static MIDlet createGame() throws ReflectiveOperationException {
-        return (MIDlet) Class.forName("DeserterMidlet").getConstructor().newInstance();
     }
 
     // ---- The player's copy of the game ----
@@ -73,7 +68,7 @@ public final class Main {
             }
         }
         JFileChooser chooser = new JFileChooser();
-        chooser.setDialogTitle("Choose the jar of " + TITLE + " 1.7.3");
+        chooser.setDialogTitle("Choose the jar of " + TITLE);
         chooser.setFileFilter(new FileNameExtensionFilter("Java games (*.jar)", "jar"));
         while (chooser.showOpenDialog(null) == JFileChooser.APPROVE_OPTION) {
             try {
@@ -99,9 +94,9 @@ public final class Main {
             System.err.println("No music: " + e.getMessage());
         }
         for (String name : Resources.names()) {
-            if (name.endsWith(".amr")) {
+            if (name.endsWith(".amr") || name.endsWith(".wav")) {
                 try (InputStream in = Resources.open(name)) {
-                    AmrDecoder.decode(in.readAllBytes());
+                    SoundDecoder.decode(in.readAllBytes(), name.substring(name.length() - 3));
                 } catch (IOException | MediaException e) {
                     return;
                 }
@@ -114,8 +109,8 @@ public final class Main {
     private static void openWindow(MIDlet midlet) {
         JFrame frame = new JFrame(TITLE);
         int height = GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds().height;
-        // As large as fits, with some room for the title bar
-        View view = new View(Math.max(1, Math.min(3, (height - 60) / View.HEIGHT)));
+        // As large as fits, but not huge, with some room for the title bar
+        View view = new View(Math.max(1, Math.min(960, height - 60) / View.HEIGHT));
         frame.add(view);
         frame.pack();
         frame.setLocationRelativeTo(null);

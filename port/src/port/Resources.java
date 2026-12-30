@@ -1,6 +1,7 @@
 package port;
 
 import java.io.ByteArrayInputStream;
+import java.io.DataInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
@@ -11,6 +12,7 @@ import java.util.jar.JarFile;
 /** The files in the player's copy of the game. */
 public final class Resources {
     private static JarFile jar;
+    private static Version version;
 
     private Resources() {
     }
@@ -24,10 +26,21 @@ public final class Resources {
                 throw new IOException("This is not the game: it has no " + name);
             }
         }
+        Version found = Version.of(opened);
+        if (found == null) {
+            opened.close();
+            throw new IOException("The port does not support this version of the game; see its README");
+        }
         jar = opened;
+        version = found;
     }
 
-    /** What the game gets instead of Class.getResourceAsStream; see tools/RedirectResources.java. */
+    /** The version of the game that is open. */
+    public static Version version() {
+        return version;
+    }
+
+    /** What the game gets instead of Class.getResourceAsStream; see tools/AdaptGame.java. */
     public static InputStream open(Class<?> ignored, String name) {
         return open(name);
     }
@@ -42,6 +55,21 @@ public final class Resources {
             try (InputStream in = jar.getInputStream(entry)) {
                 return new ByteArrayInputStream(in.readAllBytes());
             }
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    /** Saved games are kept apart, since all copies use the same names for them. */
+    public static String savesFolder() {
+        // This was the first version in the port, when there was only one folder
+        if (version.name().equals("1.7.3")) {
+            return "saves";
+        }
+        // The texts start with the number of languages, which is 1, and then their names
+        try (DataInputStream in = new DataInputStream(open("sr.ini"))) {
+            in.readInt();
+            return "saves-" + version.name() + "-" + in.readUTF().replaceAll("[^A-Za-z_]", "");
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }

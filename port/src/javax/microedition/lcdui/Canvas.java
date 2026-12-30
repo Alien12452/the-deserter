@@ -81,12 +81,29 @@ public abstract class Canvas extends Displayable {
         } finally {
             g.dispose();
         }
+        copyFrame();
+    }
+
+    private void copyFrame() {
         synchronized (front) {
             Graphics2D copy = front.createGraphics();
             copy.drawImage(back, 0, 0, null);
             copy.dispose();
         }
         View.refresh();
+    }
+
+    /** For GameCanvas: something to draw with outside of paint. */
+    protected final Graphics createGraphics() {
+        return new Graphics(back);
+    }
+
+    /** For GameCanvas: show what was drawn, and wait like serviceRepaints. */
+    protected final void showFrame() {
+        if (isShown()) {
+            copyFrame();
+        }
+        waitForNextFrame();
     }
 
     /** Draw the last frame in the window. */

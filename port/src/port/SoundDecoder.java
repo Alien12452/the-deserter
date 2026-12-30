@@ -11,23 +11,27 @@ import java.util.HexFormat;
 import javax.microedition.media.MediaException;
 import javax.sound.sampled.AudioFormat;
 
-/** Turns the sound effects into plain samples with ffmpeg, once, and keeps the result. */
-public final class AmrDecoder {
+/**
+ * Turns the sound effects into plain samples with ffmpeg, once, and keeps the result.
+ * Java cannot play AMR, nor the compressed kind of WAV that the game has.
+ */
+public final class SoundDecoder {
     public static final AudioFormat FORMAT = new AudioFormat(44100, 16, 1, true, false);
 
     private static boolean warned;
 
-    private AmrDecoder() {
+    private SoundDecoder() {
     }
 
-    public static synchronized byte[] decode(byte[] amr) throws MediaException {
+    /** The format is "amr" or "wav". */
+    public static synchronized byte[] decode(byte[] sound, String format) throws MediaException {
         try {
-            String hash = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(amr), 0, 8);
+            String hash = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(sound), 0, 8);
             Path file = DataFolder.resolve("sounds").resolve(hash + ".pcm");
             if (Files.exists(file)) {
                 return Files.readAllBytes(file);
             }
-            byte[] samples = convert(amr);
+            byte[] samples = convert(sound, format);
             DataFolder.write(file, samples);
             return samples;
         } catch (IOException e) {
@@ -35,19 +39,19 @@ public final class AmrDecoder {
                 warned = true;
                 System.err.println("No sound effects; is ffmpeg installed? " + e.getMessage());
             }
-            throw new MediaException("Cannot decode AMR", e);
+            throw new MediaException("Cannot decode a sound effect", e);
         } catch (NoSuchAlgorithmException e) {
             throw new AssertionError(e);
         }
     }
 
-    private static byte[] convert(byte[] amr) throws IOException {
-        Process process = new ProcessBuilder("ffmpeg", "-v", "error", "-f", "amr", "-i", "pipe:0",
+    private static byte[] convert(byte[] sound, String format) throws IOException {
+        Process process = new ProcessBuilder("ffmpeg", "-v", "error", "-f", format, "-i", "pipe:0",
                 "-f", "s16le", "-ac", "1", "-ar", "44100", "pipe:1")
                 .redirectError(ProcessBuilder.Redirect.INHERIT).start();
-        // The files are only about a kilobyte, so this cannot block before the output is read
+        // The files are only a few kilobytes, so this cannot block before the output is read
         try (OutputStream out = process.getOutputStream()) {
-            out.write(amr);
+            out.write(sound);
         }
         byte[] samples = process.getInputStream().readAllBytes();
         try {

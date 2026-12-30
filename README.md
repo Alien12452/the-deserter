@@ -54,7 +54,7 @@ Several builds share a version number, so compare the size of your jar with this
 | Name for `make` | Screen | Built | Jar size in bytes |
 |---|---|---|---|
 | [`1.7.3`](orig/SHA256SUMS-1.7.3) | 240×320 | 7 February 2005 | 196,436 |
-| [`1.3.1`](orig/SHA256SUMS-1.3.1) | 176×208 | 12 October 2004 | 193,936 |
+| [`1.3.1`](orig/SHA256SUMS-1.3.1) | 176×208, Spanish | 12 October 2004 | 193,936 |
 | [`1.1.8`](orig/SHA256SUMS-1.1.8) | 176×208, German | 26 August 2004 | 195,355 |
 | [`1.1.8-128x128`](orig/SHA256SUMS-1.1.8-128x128) | 128×128 | 26 August 2004 | 108,573 |
 | [`1.1.5`](orig/SHA256SUMS-1.1.5) | 128×160 | 30 August 2004 | 110,881 |
@@ -69,7 +69,7 @@ Other copies are not accepted, even if their classes are the same.
 ## Playing it on a computer
 
 [port/](port/README.md) has a desktop port: the same source, running in a window with
-current Java. It needs neither the original compiler nor a phone emulator.
+current Java. It plays the English, Spanish and German versions, and needs neither the original compiler nor a phone emulator.
 
 ## How it works
 
